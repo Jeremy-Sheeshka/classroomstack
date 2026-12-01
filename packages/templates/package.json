@@ -1,0 +1,16 @@
+{
+  "name": "@classroomstack/templates",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Starter templates that ship with Classroom Stack (original content).",
+  "exports": {
+    ".": "./src/index.js",
+    "./meta": "./src/meta.js"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "sideEffects": false
+}

@@ -1,0 +1,122 @@
+---
+// Hero floating items — bold, colourful autogram.id-style display around the title.
+// Vivid app-icon tiles (white glyphs), advertisement snippet cards (Teacher Templates,
+// Smartboard Tools, Calendar…), article cards, white text pills, stat cards and mini
+// timetable/agenda cards — all clear of the central title zone.
+
+import { APP, tools } from '../site.js';
+const line1 = 'Classroom Stack';
+const line2 = 'Plan. Stack. Teach.';
+
+// item.kind: 'tile' (app icon), 'snip' (advert snippet), 'article', 'card' (screenshot),
+// 'mini', 'stat', 'pill', 'avatar', 'blob'
+const mainItems = [
+  { kind:'tile',  src:'timer.svg',         label:'Timer',      tint:'blue',    pos:'left:216px;top:306px;scale:0.94;rotate:-12', delay:0.912, fx:-188, fy:2 },
+  { kind:'snip',  label:'Teacher Templates',logo:'timetable.svg', lg:'blue',   pos:'left:247px;top:705px;scale:0.78;rotate:7',  delay:1.012, fx:-199, fy:-56 },
+  { kind:'article',title:'Smartboard Tools',logo:'draw.svg', lg:'orange', meta:'Interactive whiteboard kit', pos:'left:1060px;top:726px;scale:0.72;rotate:-9', delay:1.222, fx:127, fy:-86 },
+  { kind:'tile',  src:'group-maker.svg',   label:'Groups',     tint:'green',   pos:'left:150px;top:150px;scale:0.84;rotate:14', delay:1.032, fx:-145, fy:-105 },
+  { kind:'stat',  label:'Tools', num:String(tools.length), pct:'free',       pos:'left:951px;top:92px;scale:0.86;rotate:-6',     delay:1.142, fx:126, fy:-208 },
+  { kind:'tile',  src:'sound-level.svg',    label:'Noise',      tint:'pink',    pos:'left:590px;top:50px;scale:0.82;rotate:9',  delay:1.332, fx:-48, fy:-253 },
+  { kind:'mini',  label:'Calm period',     kind2:'timetable',  pos:'left:1175px;top:446px;scale:0.94;rotate:11',     delay:0.972, fx:232, fy:-78 },
+  { kind:'tile',  src:'scoreboard.svg',    label:'Scoreboard', tint:'amber',   pos:'left:351px;top:31px;scale:0.8;rotate:-10', delay:1.182, fx:-164, fy:-297 },
+  { kind:'snip',  label:'Calendar',        logo:'calendar.svg', lg:'teal',     pos:'left:858px;top:682px;scale:0.74;rotate:15',  delay:0.892, fx:181, fy:-32 },
+  { kind:'tile',  src:'dice.svg',          label:'Random',     tint:'orange',  pos:'left:454px;top:708px;scale:0.72;rotate:-8', delay:1.022, fx:-185, fy:-74 },
+  { kind:'tile',  src:'qr-code.svg',        label:'Share',     tint:'indigo',  pos:'left:31px;top:451px;scale:0.8;rotate:6', delay:1.122, fx:-327, fy:26 },
+  { kind:'tile',  src:'poll.svg',          label:'Poll',       tint:'teal',    pos:'left:1149px;top:269px;scale:0.86;rotate:-14', delay:1.042, fx:246, fy:-31 },
+  { kind:'tile',  src:'calendar.svg',      label:'Calendar',   tint:'purple',  pos:'left:574px;top:708px;scale:0.72;rotate:7', delay:1.382, fx:-24, fy:-74 },
+  { kind:'stat',  label:'Screens', num:'5', pct:'today',       pos:'left:98px;top:574px;scale:0.8;rotate:-5',     delay:1.382, fx:-134, fy:57 },
+  { kind:'article',title:'Daily agenda',   logo:'timer.svg', lg:'green', meta:'5 screens ready today', pos:'left:1173px;top:618px;scale:0.68;rotate:12', delay:1.302, fx:255, fy:24 },
+];
+
+const secondaryItems = [
+  { kind:'tile',  src:'clock.svg',         label:'Clock',      tint:'indigo',  pos:'left:548px;top:108px;scale:0.52;rotate:-13',   delay:1.012, fx:-150, fy:-195 },
+  { kind:'snip',  label:'Poll',             logo:'poll.svg',   lg:'pink',       pos:'left:308px;top:599px;scale:0.6;rotate:8',  delay:1.182, fx:-250, fy:65 },
+  { kind:'tile',  src:'stopwatch.svg',      label:'Stopwatch', tint:'red',      pos:'left:808px;top:168px;scale:0.5;rotate:-11',   delay:1.182, fx:174, fy:-267 },
+  { kind:'mini',  label:'Timetable',        kind2:'timetable', pos:'left:669px;top:117px;scale:0.64;rotate:5',           delay:0.972, fx:-103, fy:-303 },
+  { kind:'tile',  src:'random-name.svg',    label:'Random',    tint:'cyan',     pos:'left:448px;top:248px;scale:0.52;rotate:-15', delay:1.282, fx:-160, fy:-246 },
+  { kind:'tile',  src:'video.svg',          label:'Video',     tint:'green',    pos:'left:993px;top:288px;scale:0.52;rotate:-7',   delay:1.132, fx:281, fy:-219 },
+  { kind:'avatar',name:'Sam',               tint:'#12A5A0',    pos:'left:1039px;top:550px;scale:0.5;rotate:13',       delay:1.142, fx:253, fy:61 },
+  { kind:'tile',  src:'draw.svg',           label:'Draw',      tint:'purple',   pos:'left:288px;top:508px;scale:0.52;rotate:-9', delay:1.332, fx:-120, fy:65 },
+  { kind:'snip',  label:'3 groups',         logo:'group-maker.svg', lg:'green', pos:'left:530px;top:740px;scale:0.62;rotate:6',   delay:1.252, fx:-64, fy:-76 },
+  { kind:'tile',  src:'traffic-light.svg',  label:'Traffic',   tint:'amber',    pos:'left:1078px;top:648px;scale:0.5;rotate:-14', delay:1.042, fx:132, fy:14 },
+  { kind:'mini',  label:'Plan',             kind2:'agenda',    pos:'left:648px;top:597px;scale:0.66;rotate:10',           delay:1.062, fx:-114, fy:42 },
+  { kind:'tile',  src:'work-symbols.svg',   label:'Symbols',   tint:'orange',   pos:'left:1224px;top:94px;scale:0.68;rotate:-8',  delay:1.212, fx:213, fy:-240 },
+  { kind:'tile',  src:'text.svg',           label:'Text',      tint:'cyan',     pos:'left:1024px;top:704px;scale:0.66;rotate:15',  delay:1.302, fx:269, fy:-50 },
+  { kind:'stat',  label:'Classes', num:'9', pct:'today',       pos:'left:803px;top:713px;scale:0.72;rotate:-6',       delay:1.402, fx:213, fy:-75 },
+  { kind:'tile',  src:'random-name.svg',    label:'Name picker', tint:'red',    pos:'left:204px;top:683px;scale:0.56;rotate:12',  delay:0.832, fx:-239, fy:-24 },
+  { kind:'mini',  label:'Stack',            kind2:'timetable', pos:'left:508px;top:711px;scale:0.66;rotate:-11',            delay:0.862, fx:-84, fy:-72 },
+];
+
+const minicolors = ['#CDE6D3','#E3DBFB','#FBDFD2','#FBEBC8','#CBE6F4','#E3DBFB','#CDE6D3','#FBEBC8','#FBDFD2','#CBE6F4'];
+const miniChip = { timetable:'#2B5CE6', calendar:'#E4552E', agenda:'#12A5A0' };
+const snipEmblem = { 'Teacher Templates':true, 'Calendar':true, 'Smartboard Tools':false };
+---
+<section class="hero" data-od-id="hero">
+  <div class="hero-overlay" aria-hidden="true">
+    <div class="hero-overlay-canvas">
+      {mainItems.map((it, i) => (
+        <div style={it.pos}>
+          <div class="hero-overlay-item" style={'--hero-item-delay:' + it.delay + 's;--hero-item-from-x:' + it.fx + 'px;--hero-item-from-y:' + it.fy + 'px'}>
+            {it.kind === 'tile' && <div class={'hero-tile hero-tile--' + it.tint} title={it.label}><img src={'/widgets-new/' + it.src} alt="" loading="eager" decoding="async" /></div>}
+            {it.kind === 'snip' && (
+              <div class="hero-snip">
+                <span class={'hero-snip-logo' + (snipEmblem[it.label] ? ' emblem' : '')} style={'background:' + ({blue:'#2B5CE6',pink:'#E13A8A',green:'#12A05A',teal:'#0E9E9A',orange:'#E8611B',purple:'#8A3FE0',amber:'#E0A106'} [it.lg] || '#2B5CE6')}><img src={'/widgets-new/' + it.logo} alt="" loading="eager" decoding="async" /></span>
+                <span class="hero-snip-text"><span class="hero-snip-label">{it.label}</span></span>
+              </div>
+            )}
+            {it.kind === 'article' && (
+              <div class="hero-article">
+                <div class="hero-article-top"><span class="hero-article-logo" style={'background:' + ({blue:'#2B5CE6',green:'#12A05A',orange:'#E8611B',teal:'#0E9E9A',pink:'#E13A8A',purple:'#8A3FE0'} [it.lg] || '#2B5CE6')}></span><span class="hero-article-title">{it.title}</span></div>
+                <div class="hero-article-meta">{it.meta}</div>
+              </div>
+            )}
+            {it.kind === 'card' && <div class="hero-card" style="width:{it.w}px"><img src={'/' + it.src} alt="" loading="eager" decoding="async" /></div>}
+            {it.kind === 'mini' && (
+              <div class="hero-mini">
+                <div class="hero-mini-head"><span class="hero-mini-chip" style={'background:' + miniChip[it.kind2]}></span><span>{it.label}</span></div>
+                <div class="hero-mini-cells">{[1,2,3,4,5,6,7,8,9,10].map((x) => <div class="hero-mini-cell" style={'background:' + minicolors[(x + i) % 10]}></div>)}</div>
+              </div>
+            )}
+            {it.kind === 'stat' && <div class="hero-stat"><div class="hero-stat-label">{it.label}</div><div class="hero-stat-num">{it.num}<span class="hero-stat-pill">{it.pct}</span></div></div>}
+            {it.kind === 'avatar' && <div class="hero-snippet"><span class="hero-avatar"><span class="hero-avatar-dot" style={'background:' + it.tint}></span><span class="hero-snippet-text">{it.name}</span></span></div>}
+          </div>
+        </div>
+      ))}
+      {secondaryItems.map((it, i) => (
+        <div style={it.pos}>
+          <div class="hero-overlay-item hero-overlay-item--secondary" style={'--hero-item-delay:' + it.delay + 's;--hero-item-from-x:' + it.fx + 'px;--hero-item-from-y:' + it.fy + 'px'}>
+            {it.kind === 'tile' && <div class={'hero-tile hero-tile--sm hero-tile--' + it.tint} title={it.label}><img src={'/widgets-new/' + it.src} alt="" loading="eager" decoding="async" /></div>}
+            {it.kind === 'snip' && (
+              <div class="hero-snip hero-snip--sm">
+                <span class="hero-snip-logo" style={'background:' + ({blue:'#2B5CE6',pink:'#E13A8A',green:'#12A05A',teal:'#0E9E9A',orange:'#E8611B',purple:'#8A3FE0',amber:'#E0A106'} [it.lg] || '#2B5CE6')}><img src={'/widgets-new/' + it.logo} alt="" loading="eager" decoding="async" /></span>
+                <span class="hero-snip-text"><span class="hero-snip-label">{it.label}</span></span>
+              </div>
+            )}
+            {it.kind === 'mini' && (
+              <div class="hero-mini" style="width:96px">
+                <div class="hero-mini-head"><span class="hero-mini-chip" style={'background:' + miniChip[it.kind2]}></span><span style="font-size:10px">{it.label}</span></div>
+                <div class="hero-mini-cells">{[1,2,3,4,5,6,7,8,9,10].map((x) => <div class="hero-mini-cell" style={'background:' + minicolors[(x + i) % 10]}></div>)}</div>
+              </div>
+            )}
+            {it.kind === 'stat' && <div class="hero-stat"><div class="hero-stat-label">{it.label}</div><div class="hero-stat-num">{it.num}<span class="hero-stat-pill">{it.pct}</span></div></div>}
+            {it.kind === 'avatar' && <div class="hero-snippet hero-snippet--sm"><span class="hero-avatar"><span class="hero-avatar-dot" style={'background:' + it.tint}></span><span class="hero-snippet-text">{it.name}</span></span></div>}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="hero-center-content">
+    <h1 class="hero-title">{line1}</h1>
+    <p class="hero-tagline">
+      <span class="tag-word tag-word--blue">Plan.</span>
+      <span class="tag-word tag-word--red">Stack.</span>
+      <span class="tag-word tag-word--yellow">Teach.</span>
+    </p>
+    <p class="hero-sub">The classroom screen your day runs on. Free in your browser, with nothing to install.</p>
+    <div class="hero-ctas">
+      <a href={APP} class="btn btn-primary" data-od-id="cta-start-free">Start free</a>
+      <a href="/tools/" class="btn btn-secondary" data-od-id="cta-tools">See every tool</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,28 @@
+---
+// The notices are THIRD_PARTY_NOTICES.md (npm run notices), the same file the repo ships.
+import Page from '../../layouts/Page.astro';
+import { APP } from '../../site.js';
+import * as notices from '../../../../../THIRD_PARTY_NOTICES.md';
+const html = (await notices.compiledContent())
+  .replace(/<h1[^>]*>[\s\S]*?<\/h1>/, '')
+  .replaceAll('href="apps/web/public/licenses/', `href="${APP}licenses/`)
+  .replaceAll('href="apps/site/public/licenses/', 'href="/licenses/')
+  .replace(/>apps\/(web|site)\/public\/licenses\/([^<]+)</g, '>$2<');
+---
+<Page title="Credits" heading="Credits"
+  description="The fonts and open-source software Classroom Stack is built with, and their licences."
+  lede="Classroom Stack stands on a lot of generous open-source work. Thank you.">
+  <article class="prose">
+    <h2>This website</h2>
+    <p>
+      Set in Inter Tight and Geist (SIL Open Font License 1.1; see Fonts, below), and built
+      with <a href="https://astro.build">Astro</a> (MIT).
+    </p>
+    <h2>Ideas</h2>
+    <p>
+      Spectrogram, Sound waves, Chords and Melody maker take their ideas from Google's Chrome Music Lab.
+      They're written from scratch: no code, art or sounds come from it.
+    </p>
+    <Fragment set:html={html} />
+  </article>
+</Page>

@@ -1,0 +1,30 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import Intro from '../components/Intro.astro';
+import Features from '../components/Features.astro';
+import Moments from '../components/Moments.astro';
+import Products from '../components/Products.astro';
+import Pricing from '../components/Pricing.astro';
+import FAQ from '../components/FAQ.astro';
+import CTA from '../components/CTA.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout>
+  <div class="page-clip">
+    <Nav />
+    <main id="main-content">
+      <Hero />
+      <Intro />
+      <Moments />
+      <Features />
+      <Products />
+      <Pricing />
+      <FAQ />
+      <CTA />
+    </main>
+    <Footer />
+  </div>
+</Layout>

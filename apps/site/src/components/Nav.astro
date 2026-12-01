@@ -1,0 +1,83 @@
+---
+import { APP, SIGN_IN, OPEN } from '../site.js';
+const { active = '' } = Astro.props;
+const links = [['/tools/', 'Tools', 'tools'], ['/pricing/', 'Pricing', 'pricing'], ['/privacy/', 'Privacy', 'privacy'], ['/self-host/', 'Self-host', 'self-host']];
+---
+<header class="site-nav" data-od-id="nav">
+  <div class="container nav-inner" id="navInner">
+    <a href="/" class="brand" id="brandMark" data-od-id="nav-brand" aria-label="Classroom Stack home">
+      <svg class="brand-mark" viewBox="0 0 200 200" aria-hidden="true">
+        <g class="bm-card bm-c1"><rect x="-59" y="-42" width="118" height="84" rx="20" fill="var(--brand-red)"/></g>
+        <g class="bm-card bm-c2"><rect x="-59" y="-42" width="118" height="84" rx="20" fill="var(--brand-yellow)"/></g>
+        <g class="bm-card bm-c3">
+          <rect x="-59" y="-42" width="118" height="84" rx="20" fill="var(--signal)"/>
+          <rect x="-34" y="2" width="68" height="11" rx="5.5" fill="#FDFDFC"/>
+          <rect x="-34" y="19" width="48" height="11" rx="5.5" fill="#FDFDFC"/>
+        </g>
+      </svg>
+      Classroom Stack
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      {links.map(([href, label, id]) => <a href={href} class={active === id ? 'active' : undefined} aria-current={active === id ? 'page' : undefined}>{label}</a>)}
+      {OPEN.paid && <a href={SIGN_IN} class="nav-links-signin">Sign in</a>}
+    </nav>
+    <div class="nav-actions">
+      {OPEN.paid && <a href={SIGN_IN} class="nav-signin">Sign in</a>}
+      <a href={APP} class="nav-cta" data-od-id="nav-cta">Start free</a>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="navInner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<style>
+  /* Resting deck — three fanned cards, matching the dual-tone black+red brand */
+  .brand-mark .bm-card{
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .brand-mark .bm-c1{ transform: translate(86px,90px) rotate(-14deg); }
+  .brand-mark .bm-c2{ transform: translate(114px,89px) rotate(12deg); }
+  .brand-mark .bm-c3{ transform: translate(100px,108px) rotate(-3deg); }
+
+  /* Click: spring "deal the cards" animation (bouncy, like the original brand toggle) */
+  .brand.is-spring .bm-c1{ animation: cs-spring-c1 .95s cubic-bezier(.34,1.56,.64,1) both; }
+  .brand.is-spring .bm-c2{ animation: cs-spring-c2 .95s cubic-bezier(.34,1.56,.64,1) both; }
+  .brand.is-spring .bm-c3{ animation: cs-spring-c3 .95s cubic-bezier(.34,1.56,.64,1) both; }
+
+  @keyframes cs-spring-c1{
+    0%{ transform: translate(86px,90px) rotate(-14deg); }
+    35%{ transform: translate(66px,112px) rotate(-32deg); }
+    68%{ transform: translate(92px,84px) rotate(-6deg); }
+    100%{ transform: translate(86px,90px) rotate(-14deg); }
+  }
+  @keyframes cs-spring-c2{
+    0%{ transform: translate(114px,89px) rotate(12deg); }
+    35%{ transform: translate(134px,112px) rotate(30deg); }
+    68%{ transform: translate(110px,84px) rotate(4deg); }
+    100%{ transform: translate(114px,89px) rotate(12deg); }
+  }
+  @keyframes cs-spring-c3{
+    0%{ transform: translate(100px,108px) rotate(-3deg); }
+    35%{ transform: translate(100px,120px) rotate(-8deg); }
+    68%{ transform: translate(100px,100px) rotate(1deg); }
+    100%{ transform: translate(100px,108px) rotate(-3deg); }
+  }
+</style>
+
+<script>
+  const brandMark = document.getElementById('brandMark');
+  if (brandMark) {
+    brandMark.addEventListener('click', (e) => {
+      e.preventDefault();
+      brandMark.classList.remove('is-spring');
+      void brandMark.getBoundingClientRect(); // force reflow to restart animation
+      brandMark.classList.add('is-spring');
+      brandMark.addEventListener('animationend', function reset() {
+        brandMark.classList.remove('is-spring');
+        brandMark.removeEventListener('animationend', reset);
+      }, { once: true });
+    });
+  }
+</script>

@@ -1,0 +1,85 @@
+---
+// Every tool, from the same catalog the app's dock reads, so the list is never out of date.
+import Page from '../../layouts/Page.astro';
+import { APP, tools, serverTools, serverWhere, categories, toolIcon, openTool } from '../../site.js';
+---
+<Page title="Every tool" active="tools" heading={`All ${tools.length} tools`}
+  description={`Every tool in Classroom Stack: ${tools.length} timers, signals, people tools, math manipulatives, word games, music tools and more, free in your browser.`}
+  lede="Every one is free in your browser, with nothing to install. Add as many as you like to a screen, and arrange them the way your lesson runs.">
+  <div class="tools container">
+    <label class="tools-search">
+      <span class="visually-hidden">Find a tool</span>
+      <input id="toolSearch" type="search" placeholder="Find a tool: fractions, timer, French…" autocomplete="off" />
+    </label>
+    {categories.map((c) => (
+      <section class="tools-cat" data-cat={c.id}>
+        <h2>{c.label} <span>{c.tools.length}</span></h2>
+        <ul class="tools-grid">
+          {c.tools.map((t) => (
+            <li class="tool" data-text={`${t.name} ${t.description} ${c.label}`.toLowerCase()} id={t.type}>
+              <span class="tool-icon" aria-hidden="true"><Fragment set:html={toolIcon(t, 40)} /></span>
+              <span class="tool-text"><a class="tool-name" href={`/tools/${t.type}/`}>{t.name}</a><span>{t.description}</span><a class="tool-try" href={openTool(t)} aria-label={`Try ${t.name}`}>Try it</a></span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    {serverTools.length > 0 && (
+      <section class="tools-cat" data-cat="server">
+        <h2>With Pro or your school's own server</h2>
+        <p class="tools-cat-note">Students take part on their own devices, so these need a Classroom Stack server: <Fragment set:html={serverWhere} />.</p>
+        <ul class="tools-grid">
+          {serverTools.map((t) => (
+            <li class="tool" data-text={`${t.name} ${t.description}`.toLowerCase()} id={t.type}>
+              <span class="tool-icon" aria-hidden="true"><Fragment set:html={toolIcon(t, 40)} /></span>
+              <span class="tool-text"><a class="tool-name" href={`/tools/${t.type}/`}>{t.name}</a><span>{t.description}</span></span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+    <p id="toolNone" class="tools-none" hidden>Nothing matches that yet. Try another word.</p>
+    <p class="tools-start"><a class="btn btn-primary" href={APP}>Start free</a></p>
+  </div>
+</Page>
+
+<script>
+  const input = document.getElementById('toolSearch');
+  const none = document.getElementById('toolNone');
+  input?.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    let shown = 0;
+    document.querySelectorAll('.tools-cat').forEach((cat) => {
+      let here = 0;
+      cat.querySelectorAll('.tool').forEach((el) => {
+        const hit = !q || el.dataset.text.includes(q);
+        el.hidden = !hit;
+        if (hit) here++;
+      });
+      cat.hidden = !here;
+      shown += here;
+    });
+    if (none) none.hidden = shown > 0;
+  });
+</script>
+
+<style>
+  .tools-search { display: block; max-width: 520px; margin: 0 auto 30px; }
+  .tools-search input { width: 100%; font: 400 16px/1.3 var(--font-body); padding: 12px 18px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); }
+  .tools-search input:focus { outline: 2px solid var(--signal); outline-offset: 2px; }
+  .tools-cat { margin-bottom: 34px; }
+  .tools-cat h2 { font-family: var(--font-head); font-weight: 500; font-size: 24px; letter-spacing: -0.02em; margin-bottom: 14px; }
+  .tools-cat h2 span { color: var(--faint); font-size: 18px; margin-left: 6px; }
+  .tools-cat-note { color: var(--muted); font-size: 15px; margin: -6px 0 14px; }
+  .tools-cat-note a { color: var(--signal-ink); text-decoration: underline; text-underline-offset: 2px; }
+  .tools-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .tool { display: flex; gap: 14px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 14px; }
+  .tool-icon { flex: none; width: 48px; height: 48px; border-radius: 12px; background: var(--cloud); display: grid; place-items: center; color: var(--ink); }
+  .tool-text { display: flex; flex-direction: column; gap: 3px; font-size: 14px; color: var(--muted); line-height: 1.4; }
+  .tool-name { color: var(--ink); font-weight: 500; font-size: 15px; text-decoration: none; }
+  .tool-name:hover { text-decoration: underline; text-underline-offset: 2px; }
+  .tool-try { align-self: flex-start; margin-top: 4px; font-size: 13.5px; font-weight: 500; color: var(--signal-ink); text-decoration: underline; text-underline-offset: 2px; }
+  .tools-none { text-align: center; color: var(--muted); }
+  .tools-start { text-align: center; margin-top: 10px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>

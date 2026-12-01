@@ -1,0 +1,33 @@
+{
+  "name": "@classroomstack/core",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Classroom Stack data model, storage interface and domain operations (shared by the browser app and the server).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./backup": "./src/backup.ts",
+    "./legacy": "./src/legacy/import.ts",
+    "./contract": "./test/contract.ts",
+    "./dexie": "./src/drivers/dexie.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.0.4",
+    "fake-indexeddb": "^6.2.5",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.4"
+  },
+  "dependencies": {
+    "dexie": "^4.4.6",
+    "fflate": "^0.8.3",
+    "zod": "^4.6.7"
+  },
+  "sideEffects": false
+}

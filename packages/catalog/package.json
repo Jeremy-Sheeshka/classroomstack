@@ -1,0 +1,15 @@
+{
+  "name": "@classroomstack/catalog",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Metadata for every Classroom Stack widget, tool and activity. Feeds the in-app dock and picker, the marketing site catalog and the competitor parity check.",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "sideEffects": false
+}

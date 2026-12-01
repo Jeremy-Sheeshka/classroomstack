@@ -1,0 +1,202 @@
+#!/usr/bin/env node
+// Production deploy (W5-06): the site at classroomstack.com and the free app at app.classroomstack.com,
+// both on Cloudflare Pages. It never deploys without the owner's say-so.
+//   node scripts/deploy-production.mjs              a dry run: build both, serve them here the way Pages does
+//                                                   (with their _headers files) and smoke-test them
+//   node scripts/deploy-production.mjs --staging    the dry run, then both as previews (the "staging" branch),
+//                                                   smoke-tested there
+//   node scripts/deploy-production.mjs --production --confirm=classroomstack.com
+//                                                   the owner's go-ahead: from a clean main that CI has passed,
+//                                                   the dry run, then both to production, smoke-tested live
+// The site is built as LAUNCH in apps/site/src/site.js says (or OPEN=... for one build). Cloudflare:
+// `npx wrangler login` once (owner action O02), or CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (the
+// Deploy action). The Pages projects: classroomstack-site and classroomstack-app (docs/admin-runbook.md).
+import { spawnSync } from 'node:child_process';
+import { createServer } from 'node:http';
+import { readFileSync, existsSync, statSync, writeFileSync } from 'node:fs';
+import { join, extname, basename } from 'node:path';
+import { OPEN } from '../apps/site/src/site.js';
+import { PLAN_BY_ID } from '../packages/catalog/src/index.js';
+
+const args = process.argv.slice(2);
+const mode = args.includes('--production') ? 'production' : args.includes('--staging') ? 'staging' : 'dry run';
+const SITE = { name: 'site', dir: 'apps/site/dist', project: 'classroomstack-site', live: 'https://classroomstack.com/' };
+const APP = { name: 'app', dir: 'apps/web/dist', project: 'classroomstack-app', live: 'https://app.classroomstack.com/' };
+const WRANGLER = ['--yes', 'wrangler@4'];
+const STATE = [OPEN.paid && 'paid', OPEN.code && 'code'].filter(Boolean).join(',') || 'none';
+const run = (cmd, a, opts = {}) => spawnSync(cmd, a, { encoding: 'utf8', ...opts });
+const stop = (msg) => { console.error(`deploy (${mode}): ${msg}`); process.exit(1); };
+
+if (mode === 'production' && !args.includes('--confirm=classroomstack.com')) {
+  stop('production needs the owner\'s go-ahead: --production --confirm=classroomstack.com');
+}
+
+// ---- before production: a clean main, the same as GitHub's, that CI has passed
+if (mode === 'production') {
+  if (run('git', ['status', '--porcelain']).stdout.trim()) stop('there are uncommitted changes: deploy from a clean main');
+  const branch = run('git', ['rev-parse', '--abbrev-ref', 'HEAD']).stdout.trim();
+  if (branch !== 'main') stop(`this is ${branch}, not main`);
+  run('git', ['fetch', '-q', 'origin', 'main']);
+  const head = run('git', ['rev-parse', 'HEAD']).stdout.trim();
+  if (head !== run('git', ['rev-parse', 'origin/main']).stdout.trim()) stop('main isn\'t the same as GitHub\'s: push or pull first');
+  const ci = run('gh', ['run', 'list', '--workflow', 'CI', '--commit', head, '--limit', '1', '--json', 'status,conclusion']);
+  const last = ci.status === 0 ? JSON.parse(ci.stdout || '[]')[0] : null;
+  if (!last || last.conclusion !== 'success') stop(`CI hasn't passed for ${head.slice(0, 7)} (${last ? `${last.status} ${last.conclusion || ''}`.trim() : 'no run found'})`);
+}
+if (mode !== 'dry run') {
+  const signedIn = process.env.CLOUDFLARE_API_TOKEN || run('npx', [...WRANGLER, 'whoami']).status === 0;
+  if (!signedIn) stop('Cloudflare isn\'t signed in here: `npx wrangler login` once (owner action O02), or set CLOUDFLARE_API_TOKEN');
+}
+
+// ---- build both, with the checks a build must pass
+console.log(`Building the site (hosted service ${OPEN.paid ? 'open' : 'not open yet'}, code ${OPEN.code ? 'public' : 'not public yet'}) and the free app.`);
+for (const ws of ['apps/site', 'apps/web']) if (run('npm', ['run', 'build', '-w', ws, '--silent'], { stdio: 'inherit' }).status !== 0) stop(`${ws} didn't build`);
+for (const t of [SITE, APP]) if (!existsSync(join(t.dir, '_headers'))) stop(`${t.dir}/_headers is missing`);
+for (const [script, ...more] of [['scripts/check-site.mjs', '--no-build'], ['scripts/check-budgets.mjs']]) {
+  if (run('node', [script, ...more], { stdio: 'inherit', env: { ...process.env, OPEN: STATE } }).status !== 0) stop(`${script} failed`);
+}
+
+// ---- the dry run: both served here the way Pages serves them, then the smoke tests
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.xml': 'application/xml', '.txt': 'text/plain', '.wasm': 'application/wasm' };
+/** Pages' _headers file: a path pattern (* for anything, :name for one part), then its headers, indented. */
+function headerRules(dir) {
+  const rules = [];
+  for (const line of readFileSync(join(dir, '_headers'), 'utf8').split('\n')) {
+    if (!line.trim() || line.trim().startsWith('#')) continue;
+    if (!/^\s/.test(line)) {
+      const pattern = line.trim().replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/:\w+/g, '[^/]+');
+      rules.push({ re: new RegExp(`^${pattern}$`), headers: {} });
+    } else {
+      const at = line.indexOf(':');
+      rules.at(-1).headers[line.slice(0, at).trim().toLowerCase()] = line.slice(at + 1).trim();
+    }
+  }
+  return rules;
+}
+/** Serves a build the way Pages does: its _headers, folders' index.html, and for a missing page the
+ *  404.html with a 404 (or, with no 404.html, the app's index.html: a single-page app). */
+function servePages(dir) {
+  const rules = headerRules(dir);
+  const server = createServer((req, res) => {
+    const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let file = join(dir, path);
+    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+    let status = 200;
+    if (path.includes('..') || !existsSync(file) || basename(file).startsWith('_')) {
+      if (existsSync(join(dir, '404.html'))) { file = join(dir, '404.html'); status = 404; } else file = join(dir, 'index.html');
+    }
+    const headers = { 'content-type': TYPES[extname(file)] || 'application/octet-stream' };
+    for (const r of rules) if (r.re.test(path)) Object.assign(headers, r.headers);
+    res.writeHead(status, headers);
+    res.end(readFileSync(file));
+  });
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ server, url: `http://127.0.0.1:${server.address().port}/` })));
+}
+
+/** The smoke tests, over the network: both answer, with their headers, and the app starts in a browser. */
+async function smoke(siteUrl, appUrl, { https }) {
+  const problems = [];
+  const get = async (url) => {
+    try { return await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(20_000) }); } catch (e) { problems.push(`${url}: ${e.cause?.code || e.message}`); return null; }
+  };
+  const SECURITY = ['content-security-policy', 'x-content-type-options', 'referrer-policy', 'permissions-policy', ...(https ? ['strict-transport-security'] : [])];
+  const headersOn = (res, what) => { for (const h of SECURITY) if (!res.headers.get(h)) problems.push(`${what}: no ${h} header`); };
+  const keptAYear = async (url, what) => {
+    const res = await get(url);
+    if (res && (res.status !== 200 || !/immutable/.test(res.headers.get('cache-control') || ''))) problems.push(`${what} isn't kept for a year (${res.status}, ${res.headers.get('cache-control')})`);
+  };
+
+  // the site: every page in its sitemap, a missing page, the headers, and what's open
+  const home = await get(siteUrl);
+  const homeHtml = home ? await home.text() : '';
+  if (home) { if (home.status !== 200) problems.push(`site: ${home.status}`); headersOn(home, 'site'); }
+  const sitemap = await get(siteUrl + 'sitemap.xml');
+  const pages = sitemap && sitemap.ok ? [...(await sitemap.text()).matchAll(/<loc>https:\/\/classroomstack\.com(\/[^<]*)<\/loc>/g)].map((m) => m[1]) : [];
+  if (pages.length < 50) problems.push(`site: its sitemap lists ${pages.length} pages`);
+  for (const p of pages) { const res = await get(new URL(p.slice(1), siteUrl).href); if (res && res.status !== 200) problems.push(`site ${p}: ${res.status}`); }
+  const missing = await get(siteUrl + 'no-such-page/');
+  if (missing && missing.status !== 404) problems.push(`site: a missing page answers ${missing.status}, not 404`);
+  const pricing = await get(siteUrl + 'pricing/');
+  const priced = pricing ? (await pricing.text()).includes(`$${PLAN_BY_ID.pro.monthly}`) : false;
+  if (priced !== OPEN.paid) problems.push(`site: the pricing page ${priced ? 'shows' : 'doesn\'t show'} Pro's price, but the hosted service is ${OPEN.paid ? 'open' : 'not open yet'}`);
+  const siteAsset = (homeHtml.match(/\/_astro\/[^"'\s]+\.(?:css|js)/) || [])[0];
+  if (siteAsset) await keptAYear(new URL(siteAsset.slice(1), siteUrl).href, `site ${siteAsset}`);
+
+  // the free app: the page and its headers (the same as the Classroom Stack server's), the join page,
+  // the offline copy's files, and no server mark (there's no server behind it)
+  const app = await get(appUrl);
+  const appHtml = app ? await app.text() : '';
+  if (app) {
+    if (app.status !== 200 || !appHtml.includes('<div id="app">')) problems.push(`app: ${app.status}, ${appHtml.includes('<div id="app">') ? '' : 'not the app\'s page'}`);
+    headersOn(app, 'app');
+    const csp = headerRules(APP.dir).find((r) => r.re.test('/')).headers['content-security-policy'];
+    if (app.headers.get('content-security-policy') !== csp) problems.push('app: its Content-Security-Policy isn\'t the one in apps/web/public/_headers');
+    if (/<meta name="classroomstack-server"/.test(appHtml)) problems.push('app: it has a server mark, but the free app has no server');
+  }
+  for (const p of ['join/', 'sw.js', 'manifest.webmanifest']) { const res = await get(appUrl + p); if (res && res.status !== 200) problems.push(`app ${p}: ${res.status}`); }
+  const appAsset = (appHtml.match(/\/assets\/[^"'\s]+\.js/) || [])[0];
+  if (appAsset) await keptAYear(new URL(appAsset.slice(1), appUrl).href, `app ${appAsset}`); else problems.push('app: no /assets/ script on its page');
+
+  // the app in a browser: it starts with no errors, and a tool opens on its own
+  try {
+    const { chromium } = await import('@playwright/test');
+    const executablePath = process.env.CS_CHROMIUM || (process.env.CI ? undefined : '/usr/bin/chromium');
+    const browser = await chromium.launch({ ...(executablePath ? { executablePath } : {}), args: ['--no-sandbox'] });
+    const page = await browser.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    await page.goto(appUrl);
+    await page.getByRole('button', { name: 'Templates' }).first().waitFor({ timeout: 20_000 });
+    await page.goto(appUrl + '?solo=timer');
+    await page.locator('.solo-widget[data-widget-type="timer"]').waitFor({ timeout: 20_000 });
+    await browser.close();
+    if (errors.length) problems.push(`app: errors in the browser: ${errors.slice(0, 3).join(' | ')}`);
+  } catch (e) { problems.push(`app: it didn't start in a browser (${e.message.split('\n')[0]})`); }
+  return { problems, pages: pages.length };
+}
+
+function report(where, { problems, pages }) {
+  if (problems.length) {
+    console.log(problems.map((p) => '  ✗ ' + p).join('\n'));
+    stop(`${where}: ${problems.length} problem(s)`);
+  }
+  console.log(`deploy (${mode}): ${where}: PASS (the site's ${pages} pages, the free app, the headers, the browser)`);
+}
+
+const site = await servePages(SITE.dir);
+const app = await servePages(APP.dir);
+report('served here the way Pages does', await smoke(site.url, app.url, { https: false }));
+site.server.close();
+app.server.close();
+if (mode === 'dry run') process.exit(0);
+
+// ---- deploy: previews on the staging branch, or production
+function deploy(t, branch) {
+  const d = run('npx', [...WRANGLER, 'pages', 'deploy', t.dir, `--project-name=${t.project}`, `--branch=${branch}`, '--commit-dirty=true']);
+  process.stdout.write(d.stdout + d.stderr);
+  const url = (d.stdout.match(/https:\/\/[\w.-]+\.pages\.dev\S*/) || [])[0];
+  if (d.status !== 0 || !url) stop(`the ${t.name} didn't deploy (does the Pages project ${t.project} exist? docs/admin-runbook.md)`);
+  return url.replace(/\/?$/, '/');
+}
+if (mode === 'staging') {
+  const siteUrl = deploy(SITE, 'staging');
+  const appUrl = deploy(APP, 'staging');
+  report('the staging previews', await smoke(siteUrl, appUrl, { https: true }));
+  writeFileSync('staging.json', JSON.stringify({ site: siteUrl, app: appUrl }, null, 2) + '\n');
+  console.log('deploy (staging): wrote staging.json; `node scripts/check-staging.mjs` will read it');
+  process.exit(0);
+}
+deploy(SITE, 'main');
+deploy(APP, 'main');
+// the real addresses serve what was just built (give Pages a minute), then the smoke tests there
+for (const t of [SITE, APP]) {
+  const built = readFileSync(join(t.dir, 'index.html'), 'utf8');
+  let live = '';
+  for (let i = 0; i < 30 && live !== built; i++) {
+    try { live = await (await fetch(t.live, { signal: AbortSignal.timeout(10_000) })).text(); } catch { /* not yet */ }
+    if (live !== built) await new Promise((r) => setTimeout(r, 2000));
+  }
+  if (live !== built) stop(`${t.live} isn't serving the new ${t.name} yet: check the Pages project's custom domain`);
+}
+report('classroomstack.com and app.classroomstack.com', await smoke(SITE.live, APP.live, { https: true }));

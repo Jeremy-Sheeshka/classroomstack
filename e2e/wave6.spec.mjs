@@ -1,0 +1,336 @@
+// Wave 6 tools (the owner's ideas and the best of Lesson Launchpad): each one is added, used, and still
+// right after a reload. Made-up names only.
+import { test, expect } from '@playwright/test';
+import { newStack, widget, settle } from './helpers.mjs';
+
+async function addTool(page, name) {
+  await page.getByRole('button', { name: 'All tools' }).click();
+  await page.getByRole('dialog', { name: 'All tools' }).getByRole('button', { name, exact: true }).click();
+}
+async function reopen(page) {
+  await settle(page);
+  await page.reload();
+  await page.locator('.deck-card').first().click();
+}
+async function addStudents(page, w, names = ['Ava', 'Ben', 'Chloé', 'Dev']) {
+  await w.getByRole('button', { name: 'Add students' }).click();
+  await page.getByLabel('Student names, one per line').fill(names.join('\n'));
+  await page.getByRole('button', { name: 'Save students' }).click();
+}
+
+test('Do now: the weekday task, the answer, the next day, and a list that moves on', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 9, 26, 8, 30)); // a Monday
+  await newStack(page);
+  await addTool(page, 'Do now');
+  const w = widget(page, 'do-now');
+  await expect(w).toContainText('What is 6 × 7?');
+  await expect(w).toContainText('Monday');
+  await w.getByRole('button', { name: 'Show the answer' }).click();
+  await expect(w.getByRole('status')).toHaveText('42');
+  await w.getByRole('button', { name: /05:00/ }).click(); // its timer
+  await expect(w.getByRole('button', { name: 'Pause' })).toBeVisible();
+  await page.clock.setFixedTime(new Date(2026, 9, 27, 8, 30)); // Tuesday
+  await reopen(page);
+  await expect(widget(page, 'do-now')).toContainText('rhyme with "snow"');
+  await expect(widget(page, 'do-now').getByRole('status')).toHaveCount(0); // the answer hides again
+  // a list: one a school day, from today
+  await widget(page, 'do-now').getByRole('button', { name: 'Edit' }).click();
+  await widget(page, 'do-now').getByRole('radio', { name: 'The next one each school day' }).click();
+  await widget(page, 'do-now').getByLabel('Tasks, one per line').fill('First task\nSecond task\nThird task | 3');
+  await widget(page, 'do-now').getByRole('button', { name: 'Save' }).click();
+  await expect(widget(page, 'do-now')).toContainText('First task');
+  await widget(page, 'do-now').getByRole('button', { name: 'Next task' }).click();
+  await expect(widget(page, 'do-now')).toContainText('Second task');
+  await page.clock.setFixedTime(new Date(2026, 9, 28, 8, 30)); // Wednesday: it moves on by itself
+  await reopen(page);
+  await expect(widget(page, 'do-now')).toContainText('Third task');
+});
+
+test('Agenda: check off steps, time a step, go to the next', async ({ page }) => {
+  await newStack(page);
+  await addTool(page, 'Agenda');
+  const w = widget(page, 'agenda');
+  await expect(w).toContainText("Today's agenda");
+  await expect(w).toContainText('Mini lesson');
+  await w.getByRole('button', { name: 'Start: Do now' }).click();
+  await expect(w.getByRole('timer')).toContainText(/0[45]:\d\d/);
+  await w.getByRole('button', { name: 'Next ›' }).click();
+  await expect(w.getByRole('checkbox', { name: 'Done: Do now' })).toHaveAttribute('aria-checked', 'true');
+  await expect(w.getByRole('timer')).toContainText(/1[45]:\d\d/); // the next step's timer started
+  await w.getByRole('checkbox', { name: 'Done: Share' }).click();
+  await reopen(page);
+  await expect(widget(page, 'agenda').getByRole('checkbox', { name: 'Done: Share' })).toHaveAttribute('aria-checked', 'true');
+  // your own steps
+  await widget(page, 'agenda').getByRole('button', { name: 'Edit' }).click();
+  await widget(page, 'agenda').getByLabel('Steps, one per line').fill('Read aloud | 10\nCentres');
+  await widget(page, 'agenda').getByRole('button', { name: 'Save' }).click();
+  await expect(widget(page, 'agenda').locator('.ag-list li')).toHaveCount(2);
+  await expect(widget(page, 'agenda')).toContainText('10 min');
+});
+
+test('Participation tracker: tap names, who is next, counts hidden until shown, a new lesson', async ({ page }) => {
+  await newStack(page);
+  await addTool(page, 'Participation tracker');
+  const w = widget(page, 'participation');
+  await addStudents(page, w);
+  await w.getByRole('button', { name: 'Ava shared' }).click();
+  await w.getByRole('button', { name: 'Ava shared' }).click();
+  await expect(w).toContainText('1 of 4 has shared');
+  await expect(w.locator('.pt-count')).toHaveCount(0); // counts stay off the board
+  await w.getByRole('button', { name: 'Show counts' }).click();
+  await expect(w.locator('.pt-name', { hasText: 'Ava' }).locator('.pt-count')).toHaveText('2');
+  await w.getByRole('button', { name: "Who's next?" }).click();
+  await expect(w.getByRole('status')).not.toHaveText('Ava'); // never the one with the most turns
+  await expect(w).toContainText('2 of 4 have shared');
+  await w.getByRole('button', { name: 'Not yet' }).click();
+  await expect(w.locator('.pt-name')).toHaveCount(2);
+  await reopen(page);
+  await expect(widget(page, 'participation')).toContainText('2 of 4 have shared');
+  await widget(page, 'participation').getByRole('button', { name: 'New lesson' }).click();
+  await expect(widget(page, 'participation')).toContainText('0 of 4 have shared');
+});
+
+test('Soundboard: twelve sounds, keys 1 to 9', async ({ page }) => {
+  await newStack(page);
+  await addTool(page, 'Soundboard');
+  const w = widget(page, 'soundboard');
+  await expect(w.locator('.sb-pad')).toHaveCount(12);
+  await w.getByRole('button', { name: /Applause/ }).click();
+  await expect(w.locator('.sb')).toHaveAttribute('data-last', 'applause');
+  await w.locator('.sb').focus();
+  await page.keyboard.press('2');
+  await expect(w.locator('.sb')).toHaveAttribute('data-last', 'drumroll');
+});
+
+test('Music: built-in music plays and keeps playing on another screen, with a stop in the corner', async ({ page }) => {
+  await newStack(page);
+  await addTool(page, 'Music');
+  const w = widget(page, 'music');
+  await w.getByRole('button', { name: 'Calm', exact: true }).click();
+  await expect(w).toContainText('Calm music (built in)');
+  await w.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.music)).toBe('builtin:calm');
+  await page.getByRole('button', { name: 'Add screen', exact: true }).click(); // another screen: the music goes on
+  await expect(w).toHaveCount(0); // the board has moved on (until then the Music tool's own Stop is there too)
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.music)).toBe('builtin:calm');
+  await page.getByRole('button', { name: 'Stop the music' }).click();
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.music || '')).toBe('');
+  // a streaming playlist by link shows the service's own player (a second Music tool, on this screen)
+  await addTool(page, 'Music');
+  await widget(page, 'music').getByRole('button', { name: /A streaming playlist/ }).click();
+  await widget(page, 'music').getByLabel('Paste a playlist link').fill('https://open.spotify.com/playlist/37i9dQZF1DX8NTLI2TtZa6');
+  await widget(page, 'music').getByRole('button', { name: 'Show' }).click();
+  await expect(widget(page, 'music').locator('iframe')).toHaveAttribute('src', 'https://open.spotify.com/embed/playlist/37i9dQZF1DX8NTLI2TtZa6');
+});
+
+test('Groups: random groups, move a name by hand, name a group, save and switch sets', async ({ page }) => {
+  await newStack(page);
+  await addTool(page, 'Groups');
+  const w = widget(page, 'group-maker');
+  await addStudents(page, w, ['Ava', 'Ben', 'Chloé', 'Dev', 'Eli', 'Fay']);
+  await w.getByLabel('Number of groups').fill('2');
+  await w.getByRole('button', { name: 'Make groups' }).click();
+  await expect(w.locator('.group')).toHaveCount(2);
+  const first = w.locator('.group').nth(0), second = w.locator('.group').nth(1);
+  const name = (await first.locator('.member').first().textContent()).trim();
+  await first.locator('.member').first().click();
+  await expect(w.getByRole('status')).toContainText(`move ${name}`);
+  await second.getByRole('button', { name: 'Move here' }).click();
+  await expect(second).toContainText(name);
+  await expect(second.locator('.member')).toHaveCount(4);
+  await first.getByRole('button', { name: 'Group 1' }).click();
+  await w.getByLabel('Name of group 1').fill('Owls');
+  await w.getByLabel('Name of group 1').press('Enter');
+  await w.getByRole('button', { name: 'Save these groups' }).click();
+  await w.getByLabel('A name for these groups').fill('Reading groups');
+  await w.getByRole('button', { name: 'Save', exact: true }).click();
+  await w.getByRole('button', { name: 'New groups' }).click(); // random again: the saved set stays
+  await reopen(page);
+  const g = widget(page, 'group-maker');
+  await g.getByLabel('Saved groups').selectOption('Reading groups');
+  await expect(g.locator('.group').nth(0)).toContainText('Owls');
+  await expect(g.locator('.group').nth(1)).toContainText(name);
+});
+
+test('Noise meter: decibels with a calibration, a graph and quiet stars', async ({ page }) => {
+  await newStack(page);
+  await addTool(page, 'Noise meter');
+  const w = widget(page, 'noise-meter');
+  await w.getByRole('button', { name: 'Start listening' }).click();
+  await w.getByRole('button', { name: 'Show decibels' }).click();
+  await expect(w.getByRole('meter', { name: /About \d+ decibels/ })).toBeVisible();
+  await w.getByRole('button', { name: 'This is quiet' }).click();
+  await expect(w.getByRole('img', { name: 'The noise level over the last five minutes' })).toBeVisible({ timeout: 8000 });
+  await expect(w).toContainText(/Quiet for \d+:\d\d/);
+  await w.getByRole('button', { name: 'Stop' }).click();
+});
+
+test('Text: scrolls across like a news ticker', async ({ page }) => {
+  await newStack(page);
+  await page.locator('.dock').getByTitle('Text').click();
+  const w = widget(page, 'text');
+  await w.getByLabel('Text').fill('Picture day is Friday\nBring your library book');
+  await w.hover();
+  await page.getByRole('button', { name: 'Settings for Text' }).click();
+  await page.getByRole('dialog', { name: 'Tool settings' }).getByLabel('Scroll across like a news ticker').check();
+  await page.getByRole('dialog', { name: 'Tool settings' }).getByRole('button', { name: 'Save' }).click();
+  await expect(w.getByRole('marquee')).toHaveAttribute('aria-label', 'Picture day is Friday   •   Bring your library book');
+  await reopen(page);
+  await expect(widget(page, 'text').getByRole('marquee')).toBeVisible();
+});
+
+test('Embed: a Google Slides edit link shows its embed view', async ({ page }) => {
+  await newStack(page);
+  await addTool(page, 'Embed');
+  const w = widget(page, 'embed');
+  await w.getByLabel('Show a web page, slides or a doc').fill('https://docs.google.com/presentation/d/1AbCdEf/edit#slide=id.p');
+  await w.getByRole('button', { name: 'Show' }).click();
+  await expect(w.locator('iframe')).toHaveAttribute('src', 'https://docs.google.com/presentation/d/1AbCdEf/embed?start=false&loop=false&delayms=5000');
+});
+
+test('Journal: topics, today\'s prompt that stays all day, used prompts, your own prompts', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 9, 28, 9, 0));
+  await newStack(page);
+  await addTool(page, 'Journal');
+  const w = widget(page, 'journal');
+  await w.getByLabel('Topic').selectOption({ label: 'Opinions' });
+  await w.getByRole('button', { name: "★ Today's prompt" }).click();
+  const prompt = (await w.locator('.prompt').textContent()).trim();
+  await expect(w.locator('.badge')).toContainText("Today's prompt");
+  await expect(w).toContainText('1 of 6 used');
+  await reopen(page);
+  await expect(widget(page, 'journal').locator('.prompt')).toHaveText(prompt);
+  await widget(page, 'journal').getByRole('button', { name: "★ Today's prompt" }).click(); // the same one all day
+  await expect(widget(page, 'journal').locator('.prompt')).toHaveText(prompt);
+  await expect(widget(page, 'journal')).toContainText('1 of 6 used');
+  // your own prompts, with a topic
+  await widget(page, 'journal').getByRole('button', { name: 'Edit' }).click();
+  await widget(page, 'journal').getByRole('textbox').fill('Science | Why do we have seasons?');
+  await widget(page, 'journal').getByRole('button', { name: 'Save prompts' }).click();
+  await widget(page, 'journal').getByLabel('Topic').selectOption({ label: 'Science' });
+  await expect(widget(page, 'journal').locator('.prompt')).toHaveText('Why do we have seasons?');
+});
+
+test('Rhythm builder: add notes, take one out, random bars, play', async ({ page }) => {
+  await newStack(page);
+  await addTool(page, 'Rhythm builder');
+  const w = widget(page, 'rhythm-builder');
+  await w.getByRole('button', { name: 'Clear' }).click();
+  await w.getByRole('button', { name: 'Add ta', exact: true }).click();
+  await w.getByRole('button', { name: 'Add ti ti' }).click();
+  await expect(w.getByRole('group', { name: 'Bar 1: 2 of 4 beats' })).toBeVisible();
+  await w.getByRole('button', { name: 'Take out ti ti' }).click();
+  await expect(w.getByRole('group', { name: 'Bar 1: 1 of 4 beats' })).toBeVisible();
+  await w.getByRole('button', { name: /Random/ }).click();
+  await expect(w.getByRole('group', { name: 'Bar 1: 4 of 4 beats' })).toBeVisible();
+  await expect(w.getByRole('group', { name: 'Bar 2: 4 of 4 beats' })).toBeVisible();
+  await w.getByLabel('Under the notes').selectOption('counting');
+  await expect(w.locator('.label').first()).toHaveText(/^\(?1\)?$/); // a rest on beat 1 reads (1)
+  await w.getByRole('button', { name: /Play/ }).click();
+  await expect(w.getByRole('button', { name: /Stop/ })).toBeVisible();
+  await expect(w.locator('.note.now')).toHaveCount(1, { timeout: 8000 });
+  await w.getByRole('button', { name: /Stop/ }).click();
+  await reopen(page);
+  await expect(widget(page, 'rhythm-builder').getByRole('group', { name: 'Bar 2: 4 of 4 beats' })).toBeVisible();
+});
+
+test('Map of Canada: tap to name, colour, and the find-it quiz', async ({ page }) => {
+  await newStack(page);
+  await addTool(page, 'Map of Canada');
+  const w = widget(page, 'canada-map');
+  await w.getByRole('button', { name: 'British Columbia' }).click();
+  await expect(w.getByRole('status')).toHaveText('British Columbia · capital: Victoria');
+  await w.getByRole('radio', { name: 'Colour' }).click();
+  await w.getByRole('button', { name: 'Manitoba' }).click();
+  await expect(w.getByRole('button', { name: 'Manitoba' })).toHaveCSS('fill', 'rgb(225, 58, 138)');
+  await w.getByRole('radio', { name: 'Quiz' }).click();
+  const q = (await w.locator('.q').textContent()).replace('Find: ', '').trim();
+  const order = ['British Columbia', 'Alberta', 'Saskatchewan', 'Manitoba', 'Ontario', 'Quebec', 'New Brunswick', 'Nova Scotia', 'Prince Edward Island', 'Newfoundland and Labrador', 'Yukon', 'Northwest Territories', 'Nunavut'];
+  await w.getByRole('button', { name: `Place ${order.indexOf(q) + 1}`, exact: true }).press('Enter'); // places are numbered, so the answer isn't given away; Enter, because a spread-out shape's middle can be water
+  await expect(w).toContainText('1 of 1 right');
+  await reopen(page);
+  await expect(widget(page, 'canada-map').getByRole('button', { name: /^Place / }).first()).toBeVisible();
+});
+
+test('World map: continents and oceans, and the quiz', async ({ page }) => {
+  await newStack(page);
+  await addTool(page, 'World map');
+  const w = widget(page, 'world-map');
+  await w.getByRole('button', { name: 'Africa' }).click();
+  await expect(w.getByRole('status')).toHaveText('Africa');
+  await w.getByRole('radio', { name: 'Quiz' }).click();
+  await w.getByLabel('Questions about').selectOption('continents');
+  const q = (await w.locator('.q').textContent()).replace('Find: ', '').trim();
+  const order = ['North America', 'South America', 'Europe', 'Africa', 'Asia', 'Oceania', 'Antarctica'];
+  await w.getByRole('button', { name: `Place ${order.indexOf(q) + 1}`, exact: true }).press('Enter');
+  await expect(w).toContainText('1 of 1 right');
+});
+
+test('Compass rose: tap a direction, and the quiz', async ({ page }) => {
+  await newStack(page);
+  await addTool(page, 'Compass rose');
+  const w = widget(page, 'compass');
+  await w.getByRole('button', { name: 'southwest' }).click();
+  await expect(w.getByRole('status')).toHaveText('southwest');
+  await w.getByRole('button', { name: 'Quiz' }).click();
+  const dir = (await w.locator('.q').textContent()).replace('Tap ', '').replace('.', '').trim();
+  const short = { north: 'N', northeast: 'NE', east: 'E', southeast: 'SE', south: 'S', southwest: 'SW', west: 'W', northwest: 'NW' }[dir];
+  await w.getByRole('button', { name: short, exact: true }).click();
+  await expect(w).toContainText('1 of 1 right');
+});
+
+test('Screen shade while presenting: cover the board, then reveal it bit by bit', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Quiet work time/ }).click();
+  await page.getByRole('button', { name: 'Present', exact: true }).click();
+  await page.getByRole('button', { name: 'Shade' }).click();
+  const grip = page.getByRole('slider', { name: /Screen shade/ });
+  await expect(grip).toHaveAttribute('aria-valuenow', '0');
+  await grip.focus();
+  for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowDown');
+  await expect(grip).toHaveAttribute('aria-valuenow', '30');
+  await page.keyboard.press('s'); // S takes it away
+  await expect(page.locator('.shade')).toHaveCount(0);
+  await page.keyboard.press('s');
+  await expect(page.locator('.shade')).toHaveCount(1);
+});
+
+test('Get your room ready: ticks off what is done, takes you there, and can be put away', async ({ page }) => {
+  page.on('dialog', (d) => d.accept());
+  await page.goto('/');
+  await page.getByRole('button', { name: /Morning meeting/ }).click();
+  await page.getByRole('button', { name: 'Back to all stacks' }).click();
+  const list = page.getByRole('region', { name: 'Get your room ready' });
+  await expect(list).toContainText('0 of 5 done');
+  await list.getByRole('button', { name: 'Add students' }).click();
+  await page.getByRole('button', { name: 'Make a class' }).click();
+  await page.getByRole('button', { name: 'Add the class list' }).first().click();
+  await page.getByLabel('Student names, one per line').fill('Ava\nBen');
+  await page.getByRole('button', { name: 'Save students' }).click();
+  await settle(page);
+  await page.getByRole('button', { name: 'My stacks' }).first().click();
+  await expect(list).toContainText('1 of 5 done');
+  await list.getByRole('button', { name: 'Hide this list' }).click();
+  await expect(list).toHaveCount(0);
+  await settle(page);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'My stacks' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Get your room ready' })).toHaveCount(0);
+});
+
+test('Birthdays: set in a profile, a Happy birthday note on the day', async ({ page }) => {
+  page.on('dialog', (d) => d.accept());
+  await page.clock.setFixedTime(new Date(2026, 9, 28, 8, 30));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'My class' }).first().click();
+  await page.getByRole('button', { name: 'Make a class' }).click();
+  await page.getByRole('button', { name: 'Add the class list' }).first().click();
+  await page.getByLabel('Student names, one per line').fill('Ava\nBen');
+  await page.getByRole('button', { name: 'Save students' }).click();
+  await page.getByRole('button', { name: 'Open the profile for Ava' }).click();
+  await page.getByLabel('Month').selectOption('10');
+  await page.getByLabel('Day').selectOption('28');
+  await expect(page.getByRole('status').filter({ hasText: 'Happy birthday, Ava!' })).toBeVisible();
+  await page.getByRole('button', { name: 'Hide the birthday note' }).click();
+  await expect(page.getByText('Happy birthday, Ava!')).toHaveCount(0);
+});

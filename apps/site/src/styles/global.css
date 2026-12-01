@@ -1,0 +1,797 @@
+/* ============================================================
+   Classroom Stack — autogram-style landing
+   Fonts: Inter Tight (display) + Geist (body), both SIL OFL 1.1
+   ============================================================ */
+
+/* Page-level overflow clamp. Everything lives inside .page-clip, so any widget that
+   rotates past the screen width (horizontally) or past the bottom of the document
+   gets HIDDEN here — it never widens the screen and never lengthens the page. Within
+   the page, widgets still bleed over the sections above/below (the clip is only at the
+   document's own edges), so the footer orbit keeps rotating into Pricing/Footer without
+   a hard cut line. */
+.page-clip{ overflow: clip; }
+
+/* The site's two typefaces, self-hosted so nothing is fetched from a font service: Inter Tight for
+   headings and Geist for text, both under the SIL Open Font License 1.1 (via Fontsource; see
+   THIRD_PARTY_NOTICES.md). Only Latin and Latin Extended, as in the app. */
+@font-face{
+  font-family: "Inter Tight";
+  src: url("@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face{
+  font-family: "Inter Tight";
+  src: url("@fontsource-variable/inter-tight/files/inter-tight-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face{
+  font-family: "Geist";
+  src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face{
+  font-family: "Geist";
+  src: url("@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+:root{
+  --bg: #FDFDFC;
+  --ink: #111111;
+  --ink-strong: #000000;
+  --surface: #ffffff;
+  --muted: rgba(17,17,17,0.62);     /* 5.2:1 on the page: WCAG AA for body text */
+  --faint: rgba(17,17,17,0.58);     /* 4.6:1: the lightest grey that still passes AA */
+  --border: rgba(17,17,17,0.10);
+  --border-strong: rgba(17,17,17,0.18);
+  --cloud: #F5F5F5;
+  --signal: #2B5CE6;            /* accent — a single professional blue hue */
+  --signal-ink: #1F45B4;          /* darker shade of the accent */
+  --signal-soft: #E3EAFB;         /* lighter tint of the accent */
+  --accent: var(--signal);        /* alias (primary CTA accent) */
+  --accent-hover: var(--signal-ink);
+  --accent-soft: rgba(43,92,230,0.10);
+  --brand-red: #E0442B;            /* logo card behind — Google red */
+  --brand-yellow: #F5B311;         /* logo card behind — Google yellow */
+  --brand-yellow-text: #B98300;    /* the same yellow, deep enough to read as large text (3.3:1) */
+  --ink-soft: rgba(17,17,17,0.06);
+  --ink-softer: rgba(17,17,17,0.04);
+
+  --font-body: "Geist", "Helvetica Neue", Arial, sans-serif;
+  --font-head: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+
+  --r: 14px;
+  --gutter: 24px;
+  --container: 1100px;
+  --shadow-sm: 0 1px 2px rgba(17,17,17,0.05);
+  --shadow-lg: 0 2px 4px rgba(17,17,17,0.05), 0 16px 40px rgba(17,17,17,0.10);
+}
+
+*{ box-sizing: border-box; margin: 0; padding: 0; }
+
+html{ scroll-behavior: smooth; }
+
+body{
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+  font-size: 15px;
+  letter-spacing: -0.1px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a{ color: inherit; text-decoration: none; }
+ul{ list-style: none; }
+img, svg{ display: block; }
+
+.container{
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.skip-link{
+  position: absolute; left: -999px; top: 8px; z-index: 100;
+  background: var(--ink); color: var(--bg);
+  padding: 10px 18px; border-radius: 999px;
+  font-size: 14px; font-weight: 500;
+}
+.skip-link:focus{ left: 8px; }
+
+/* ---------- typography ---------- */
+h1, h2, h3{ font-family: var(--font-head); font-weight: 500; line-height: 1.08; letter-spacing: -0.02em; }
+h1{ font-size: clamp(2.5rem, 6vw, 4.25rem); letter-spacing: -0.03em; }
+h2{ font-size: clamp(1.7rem, 3.4vw, 2.5rem); letter-spacing: -0.02em; }
+h3{ font-size: 20px; letter-spacing: -0.01em; }
+
+.eyebrow, .kicker{
+  display: inline-block;
+  font-size: 12px; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--faint);
+}
+.section-label{
+  display: flex; flex-direction: column; gap: 12px;
+  margin-bottom: 40px; text-align: center; align-items: center;
+}
+.section-label .lede{ color: var(--muted); font-size: 17px; max-width: 52ch; }
+.section-head{ text-align: center; margin-bottom: 46px; }
+.section-head h2{ margin: 8px 0 12px; }
+.section-head .section-sub{ color: var(--muted); max-width: 58ch; margin: 0 auto; line-height: 1.55; }
+
+/* ---------- buttons ---------- */
+.btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 12px 24px;
+  border-radius: 999px;
+  font-size: 15px; font-weight: 500; letter-spacing: -0.01em;
+  border: 1px solid transparent; cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, transform .05s ease, color .15s ease;
+  white-space: nowrap;
+}
+.btn:active{ transform: translateY(1px) scale(0.98); }
+.btn-primary{ background: var(--ink-strong); color: #fff; }
+.btn-primary:hover{ background: #262626; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(17,17,17,0.18); }
+.btn-secondary{ background: transparent; color: var(--ink); border-color: var(--border-strong); }
+.btn-secondary:hover{ border-color: var(--ink); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(17,17,17,0.10); }
+
+
+/* ---------- nav ---------- */
+.site-nav{ position: fixed; top: 0; left: 0; right: 0; z-index: 50; }
+/* transparent navbar — soft fade scrim that blends into the page background */
+.site-nav::before{
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 72px; z-index: -1;
+  background: linear-gradient(to bottom, rgba(253,253,252,0.74), rgba(253,253,252,0));
+  pointer-events: none;
+}
+.nav-inner{
+  display: flex; align-items: center; justify-content: space-between;
+  height: 68px; gap: 16px; position: relative;
+}
+.brand{
+  display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  font-family: var(--font-head); font-size: 20px; font-weight: 500;
+  letter-spacing: -0.02em; color: var(--ink-strong);
+  transition: opacity .28s ease, transform .28s ease;
+}
+.brand-mark{ width: 24px; height: 24px; flex: none; }
+/* centre menu — absolutely centred so it stays put when brand/actions fade out */
+.nav-links{
+  position: absolute; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center;
+  background: rgba(17,17,17,0.04);
+  border-radius: 999px; padding: 4px;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: background .28s ease, box-shadow .28s ease;
+}
+.nav-links a{
+  font-size: 14px; font-weight: 500; color: var(--faint);
+  padding: 6px 16px; border-radius: 999px;
+  transition: color .15s ease, background .15s ease; white-space: nowrap;
+}
+.nav-links a:hover{ color: var(--ink); }
+.nav-links .nav-links-signin{ display: none; }
+.nav-links a.active{ background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(17,17,17,0.06); }
+.nav-actions{ display: flex; align-items: center; gap: 4px; transition: opacity .28s ease, transform .28s ease; }
+.nav-signin{ font-size: 14px; font-weight: 500; color: var(--ink); padding: 8px 16px; border-radius: 999px; }
+.nav-signin:hover{ background: rgba(17,17,17,0.05); }
+.nav-cta{
+  min-height: 40px; padding: 8px 18px; font-size: 14px; white-space: nowrap; display: inline-flex; align-items: center;
+  background: var(--ink-strong); color: #fff; border-radius: 999px;
+}
+.nav-cta:hover{ background: #262626; }
+/* On scroll: logo + title (left) and Sign in / Start free (right) fade away;
+   the centred menu stays. Nav gets a slightly stronger scrim so it stays legible. */
+.site-nav.scrolled .brand,
+.site-nav.scrolled .nav-actions{ opacity: 0; transform: translateY(-6px); pointer-events: none; }
+.site-nav.scrolled .nav-links{ background: rgba(17,17,17,0.06); box-shadow: 0 1px 2px rgba(17,17,17,0.05), 0 8px 28px rgba(17,17,17,0.10); }
+.nav-toggle{
+  display: none; background: rgba(17,17,17,0.05); border: none;
+  border-radius: 999px; width: 40px; height: 40px; cursor: pointer; color: var(--ink);
+}
+.nav-toggle svg{ width: 20px; height: 20px; margin: auto; }
+
+/* ---------- hero ---------- */
+.hero{
+  position: relative;
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  overflow-x: clip;
+  overflow-y: visible;      /* let floating widgets bleed into the section below */
+  z-index: 2;               /* overflowing widgets draw above the next section */
+  padding: 0 24px;
+  text-align: center;
+}
+.hero-center-content{
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  max-width: 880px;
+}
+.hero-title{
+  font-family: var(--font-head);
+  font-size: clamp(2.75rem, 7vw, 4.6rem);
+  line-height: 0.98; font-weight: 500; letter-spacing: -0.04em;
+  color: var(--ink); max-width: 52rem; margin: 0 auto;
+  opacity: 0; filter: blur(10px); transform: translateY(12%);
+  animation: word-in 0.9s 0.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes word-in{ to{ opacity: 1; filter: blur(0); transform: none; } }
+.hero-tagline{
+  font-family: var(--font-head);
+  font-size: clamp(1.5rem, 2.4vw, 1.7rem); /* at least 24px, so it counts as large text */
+  line-height: 1.1; font-weight: 600; letter-spacing: -0.02em;
+  color: var(--accent); margin: 4px 0 0;
+  opacity: 0; transform: translateY(16px);
+  animation: rise-in 0.9s 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+/* Bold, colour-coded tagline — Plan/Stack/Teach echo the three cards of the logo */
+.tag-word{ font-weight: 600; }
+.tag-word--blue{ color: var(--signal); }
+.tag-word--red{ color: var(--brand-red); }
+.tag-word--yellow{ color: var(--brand-yellow-text); }
+.hero-sub{
+  max-width: 46ch; margin: 14px auto 0; text-wrap: balance;
+  font-size: clamp(1rem, 1.6vw, 1.15rem); line-height: 1.45; color: var(--muted);
+  opacity: 0; transform: translateY(16px);
+  animation: rise-in 0.9s 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.hero-ctas{
+  display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 16px;
+  opacity: 0; transform: translateY(16px);
+  animation: rise-in 0.8s 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes rise-in{ to{ opacity: 1; transform: none; } }
+
+/* hero floating widget canvas — matches autogram.id exactly.
+   autogram centers the canvas on the content block and zooms it to viewport width. */
+.hero-overlay{
+  position: absolute; top: 50%; left: 50%;
+  width: 100vw;
+  height: 62.5vw;           /* 900/1440 = 0.625 */
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  display: none;
+  z-index: 0;               /* behind the center content (z-index:2) */
+}
+.hero-overlay-canvas{
+  --hero-overlay-scale: calc(100vw / 1440px);
+  position: relative;
+  width: 1440px; height: 900px;
+  zoom: var(--hero-overlay-scale);
+}
+.hero-overlay-canvas > div{
+  position: absolute;
+}
+.hero-overlay-item{
+  animation:
+    hero-overlay-item-in 1.12s cubic-bezier(1, 0, 0.35, 0.95) forwards,
+    hero-overlay-item-fade-in 1.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: var(--hero-item-delay, 0s);
+  filter: blur(18px); opacity: 0;
+  transform: translate3d(var(--hero-item-from-x, 0), var(--hero-item-from-y, 24px), 0) scale(1.08);
+  transform-origin: 50% 50%;
+  will-change: transform, opacity, filter;
+}
+@keyframes hero-overlay-item-in{
+  0%{ transform: translate3d(var(--hero-item-from-x, 0), var(--hero-item-from-y, 24px), 0) scale(1.08); }
+  100%{ transform: none; }
+}
+@keyframes hero-overlay-item-fade-in{
+  0%{ opacity: 0; filter: blur(18px); }
+  100%{ opacity: 1; filter: blur(0); }
+}
+/* Widget icon tile (square card) */
+.hero-tile{
+  width: 72px; height: 72px;
+  display: grid; place-items: center;
+  background: var(--surface);
+  border: 2px solid rgba(17,17,17,0.06);
+  border-radius: 24px;
+  box-shadow: 0 1px 2px rgba(17,17,17,0.05), 0 16px 40px rgba(17,17,17,0.14);
+}
+.hero-tile img{ width: 84%; height: 84%; }
+.hero-tile--sm{ width: 52px; height: 52px; border-radius: 18px; }
+.hero-tile--sm img{ width: 84%; height: 84%; }
+
+/* Snippet card (rectangular with text, like autogram's DOC-CARD) */
+.hero-snippet{
+  display: flex; align-items: center; justify-content: center;
+  padding: 12px 20px;
+  background: var(--surface);
+  border: 2px solid rgba(17,17,17,0.06);
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(17,17,17,0.05), 0 12px 32px rgba(17,17,17,0.12);
+  min-width: 100px;
+}
+.hero-snippet-text{
+  font-family: var(--font-body);
+  font-size: 14px; font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.hero-snippet--sm{
+  padding: 8px 14px; min-width: 72px; border-radius: 14px;
+}
+.hero-snippet--sm .hero-snippet-text{ font-size: 12px; }
+
+/* Text pill (rounded button, like autogram's TEXT-PILL) */
+.hero-pill{
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 8px 18px;
+  background: var(--ink);
+ color: var(--bg);
+  border-radius: 999px;
+  box-shadow: 0 1px 2px rgba(17,17,17,0.1), 0 8px 24px rgba(17,17,17,0.15);
+}
+.hero-pill span{
+  font-family: var(--font-body);
+  font-size: 13px; font-weight: 500;
+  white-space: nowrap;
+}
+.hero-pill--sm{
+  padding: 6px 14px;
+}
+.hero-pill--sm span{ font-size: 11px; }
+
+/* Bold app-icon tile — vivid rounded square with a saturated colour, white glyph on top,
+   like autogram's app icons (LinkedIn blue, WhatsApp green, Instagram pink). */
+.hero-tile{
+  --tile: #2B5CE6;               /* bold accent */
+  position: relative;
+  background: var(--tile);
+  border: none;
+  border-radius: 22px;
+  box-shadow: 0 2px 5px rgba(17,17,17,0.08), 0 18px 40px rgba(17,17,17,0.22);
+}
+.hero-tile::before{ content:''; position:absolute; inset:0; border-radius:inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22), inset 0 -10px 20px rgba(17,17,17,0.10); }
+.hero-tile img{ width: 100%; height: 100%; object-fit: contain; position:relative; z-index:1; }
+.hero-tile::after{ content:''; position:absolute; inset:0; border-radius:inherit; background: radial-gradient(120% 120% at 30% 20%, rgba(255,255,255,0.22) 0, rgba(255,255,255,0) 55%); z-index:0; }
+
+/* Vivid palette — balanced warm/cool set */
+.hero-tile--blue{ --tile:#2B5CE6; }
+.hero-tile--indigo{ --tile:#5B4BE0; }
+.hero-tile--green{ --tile:#12A05A; }
+.hero-tile--teal{ --tile:#0E9E9A; }
+.hero-tile--pink{ --tile:#E13A8A; }
+.hero-tile--purple{ --tile:#8A3FE0; }
+.hero-tile--orange{ --tile:#E8611B; }
+.hero-tile--amber{ --tile:#E0A106; }
+.hero-tile--red{ --tile:#E23B2E; }
+.hero-tile--cyan{ --tile:#1B7FE0; }
+.hero-tile--sm{ width: 48px; height: 48px; border-radius: 15px; }
+
+/* Content card — a rounded screenshot / mini-app-UI card, like autogram's PDF/article cards. */
+.hero-card{
+  position: relative; overflow: hidden;
+  background: var(--surface);
+  border: 1.5px solid rgba(17,17,17,0.06);
+  border-radius: 18px;
+  box-shadow: 0 2px 6px rgba(17,17,17,0.06), 0 20px 48px rgba(17,17,17,0.18);
+  width: 150px; height: 96px;
+}
+.hero-card img{ display:block; width:100%; height:100%; object-fit:cover; object-position:top center; }
+.hero-card--lg{ width: 180px; height: 112px; }
+
+/* Advertisement / snippet card — white card with a small colourful logo + label, like autogram's doc/article cards. */
+.hero-snip{
+  display:flex; align-items:center; gap:9px; padding: 10px 14px;
+  background: var(--surface);
+  border: 1.5px solid rgba(17,17,17,0.05);
+  border-radius: 14px;
+  box-shadow: 0 2px 6px rgba(17,17,17,0.05), 0 14px 34px rgba(17,17,17,0.14);
+  min-width: 0;
+}
+.hero-snip-logo{ width:26px; height:26px; border-radius:8px; flex:none; display:grid; place-items:center; }
+.hero-snip-logo img{ width:100%; height:100%; object-fit: contain; }
+.hero-snip-logo.emblem{ border-radius:50%; }
+.hero-snip-text{ display:flex; flex-direction:column; line-height:1.15; }
+.hero-snip-label{ font-family:var(--font-body); font-size:12px; font-weight:600; color:var(--ink); white-space:nowrap; }
+.hero-snip-sub{ font-size:10px; color:var(--muted); white-space:nowrap; }
+.hero-snip--sm{ padding:7px 11px; }
+.hero-snip--sm .hero-snip-logo{ width:20px; height:20px; border-radius:6px; }
+.hero-snip--sm .hero-snip-logo img{ width:12px; height:12px; }
+.hero-snip--sm .hero-snip-label{ font-size:11px; }
+
+/* Article card (wider, with a title + meta) like autogram's "Cybersecurity Sovereignty" */
+.hero-article{
+  display:flex; flex-direction:column; gap:4px; padding:12px 14px;
+  background: var(--surface);
+  border:1.5px solid rgba(17,17,17,0.05); border-radius:16px;
+  box-shadow: 0 2px 6px rgba(17,17,17,0.05), 0 14px 34px rgba(17,17,17,0.14);
+  width:168px;
+}
+.hero-article-top{ display:flex; align-items:center; gap:6px; }
+.hero-article-logo{ width:16px; height:16px; border-radius:4px; flex:none; }
+.hero-article-title{ font-family:var(--font-body); font-size:12px; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hero-article-meta{ font-size:10.5px; color:var(--muted); white-space:nowrap; }
+
+/* Stat card (like autogram's QR Scans) */
+.hero-stat{
+  padding: 10px 16px; min-width: 104px;
+  background: var(--surface); border: 1.5px solid rgba(17,17,17,0.06);
+  border-radius: 16px; text-align: left;
+  box-shadow: 0 2px 4px rgba(17,17,17,0.05), 0 14px 34px rgba(17,17,17,0.14);
+}
+.hero-stat-label{ font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing:.02em; }
+.hero-stat-num{ font-family: var(--font-head); font-size: 22px; font-weight: 500; letter-spacing:-.03em; color: var(--ink); line-height:1.05; margin-top:2px; }
+.hero-stat-pill{ display:inline-block; margin-left:6px; font-family: var(--font-body); font-size:11px; font-weight:600; color:#0F6A3C; background:#DFF3E4; padding:2px 7px; border-radius:999px; }
+
+/* Avatar label (like autogram's Eric / Bianca) */
+.hero-avatar{ display:inline-flex; align-items:center; gap:8px; }
+.hero-avatar-dot{ width:20px; height:20px; border-radius:50%; flex:none; }
+
+/* Colourful mini-app content card (built in HTML for crisp art) */
+.hero-mini{
+  display:flex; flex-direction:column; gap:6px;
+  padding:10px; background:var(--surface);
+  border:1.5px solid rgba(17,17,17,0.06); border-radius:16px;
+  box-shadow: 0 2px 4px rgba(17,17,17,0.05), 0 14px 34px rgba(17,17,17,0.13);
+  width:116px;
+}
+.hero-mini-head{ display:flex; align-items:center; gap:5px; font-family:var(--font-head); font-size:11px; font-weight:500; color:var(--ink); }
+.hero-mini-chip{ width:16px; height:16px; border-radius:5px; flex:none; }
+.hero-mini-cells{ display:grid; grid-template-columns:repeat(5,1fr); gap:3px; }
+.hero-mini-cell{ height:12px; border-radius:3px; }
+
+/* Secondary items — slightly more transparent */
+.hero-overlay-item--secondary{ opacity: 0; }
+.hero-overlay-item--secondary .hero-tile,
+.hero-overlay-item--secondary .hero-snippet{
+  box-shadow: 0 1px 2px rgba(17,17,17,0.04), 0 8px 20px rgba(17,17,17,0.08);
+}
+
+/* ---------- intro: what is classroom stack ---------- */
+.intro{ padding: 56px 0 88px; position: relative; z-index: 3; }
+.intro-copy{
+  max-width: 760px; margin: 0 auto; text-align: center;
+  font-family: var(--font-head);
+  font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+  line-height: 1.35; font-weight: 500; letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.intro-copy b{ font-weight: 500; }
+.intro-shot{
+  position: relative; max-width: 1000px; margin: 48px auto 0;
+}
+.intro-shot img{
+  width: 100%; height: auto; border-radius: 26px; border: 1px solid var(--border);
+  box-shadow: 0 30px 80px -30px rgba(17,17,17,0.28);
+}
+.intro-card{
+  position: absolute; z-index: 2;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 18px; padding: 14px 18px;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 2px 6px rgba(17,17,17,0.05), 0 16px 40px rgba(17,17,17,0.12);
+  font-size: 14px; font-weight: 500;
+}
+.intro-card img{ width: 24px; height: 24px; box-shadow: none; border: none; border-radius: 0; }
+.intro-card.tl{ top: 26px; left: -24px; }
+.intro-card.br{ bottom: 30px; right: -18px; }
+
+/* ---------- meet the stack (widgets) ---------- */
+.meet-stack{ padding: 88px 0; }
+.widget-grid{ display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+
+/* Bold widget-icon tile — vivid saturated rounded square with a white glyph,
+   matching the autogram-style hero/footer app icons. Cycles a balanced colour set. */
+.widget-icon-tile{
+  --wt: #2B5CE6;
+  position: relative; overflow: hidden;
+  display: grid; place-items: center;
+  background: var(--wt);
+  border-radius: 16px;
+  box-shadow: 0 2px 5px rgba(17,17,17,0.08), 0 12px 28px rgba(17,17,17,0.18);
+}
+.widget-icon-tile::before{ content:''; position:absolute; inset:0; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22), inset 0 -8px 16px rgba(17,17,17,0.10); }
+.widget-icon-tile::after{ content:''; position:absolute; inset:0; background: radial-gradient(120% 120% at 30% 20%, rgba(255,255,255,0.20) 0, rgba(255,255,255,0) 55%); }
+.widget-icon-tile img{ position:relative; z-index:1; filter: brightness(0) invert(1); }
+/* colour cycling */
+.widget-icon-tile:nth-child(8n+1){ --wt:#2B5CE6; }
+.widget-icon-tile:nth-child(8n+2){ --wt:#E13A8A; }
+.widget-icon-tile:nth-child(8n+3){ --wt:#12A05A; }
+.widget-icon-tile:nth-child(8n+4){ --wt:#E0A106; }
+.widget-icon-tile:nth-child(8n+5){ --wt:#E8611B; }
+.widget-icon-tile:nth-child(8n+6){ --wt:#0E9E9A; }
+.widget-icon-tile:nth-child(8n+7){ --wt:#8A3FE0; }
+.widget-icon-tile:nth-child(8n+8){ --wt:#5B4BE0; }
+.widget-card{
+  --wt: #2B5CE6;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+  padding: 18px; display: flex; flex-direction: column; gap: 10px;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.widget-card:hover{ transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--border-strong); }
+.widget-card .wc-icon{ width: 48px; height: 48px; }
+.widget-card .wc-icon img{ width: 24px; height: 24px; }
+.widget-card h3{ font-family: var(--font-body); font-size: 15px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.5; }
+.widget-card p{ font-size: 13px; color: var(--muted); line-height: 1.5; }
+.widget-card:nth-child(8n+1){ --wt:#2B5CE6; } .widget-card:nth-child(8n+2){ --wt:#E13A8A; }
+.widget-card:nth-child(8n+3){ --wt:#12A05A; } .widget-card:nth-child(8n+4){ --wt:#E0A106; }
+.widget-card:nth-child(8n+5){ --wt:#E8611B; } .widget-card:nth-child(8n+6){ --wt:#0E9E9A; }
+.widget-card:nth-child(8n+7){ --wt:#8A3FE0; } .widget-card:nth-child(8n+8){ --wt:#5B4BE0; }
+.widget-card .widget-icon-tile{ width:48px; height:48px; border-radius:14px; }
+
+/* ---------- products: cloud vs local ---------- */
+.products{ padding: 88px 0; }
+.products-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.product-card{
+  background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+  padding: 32px; display: flex; flex-direction: column; gap: 16px; position: relative;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.product-card:hover{ transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.product-card.featured{ border-color: rgba(17,17,17,0.25); }
+.product-tag{
+  position: absolute; top: 20px; right: 20px;
+  font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 5px 10px; border-radius: 999px;
+  background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+}
+.product-card.featured .product-tag{ background: var(--ink); color: #fff; border-color: var(--ink); }
+.product-icon{ width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border); display: grid; place-items: center; color: var(--ink); background: var(--bg); }
+.product-icon svg{ width: 22px; height: 22px; }
+.product-card h3{ font-size: 22px; }
+.product-desc{ color: var(--muted); font-size: 15px; }
+.product-feats{ display: flex; flex-direction: column; gap: 10px; }
+.product-feats li{ display: flex; align-items: flex-start; gap: 10px; font-size: 15px; }
+.product-feats svg{ width: 16px; height: 16px; flex: none; margin-top: 3px; color: var(--ink); }
+.product-card .btn{ margin-top: auto; align-self: flex-start; }
+
+/* ---------- pricing ---------- */
+.pricing{ position: relative; z-index: 3; padding: 88px 0; }
+.pricing-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
+.price-card{
+  background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+  padding: 30px 28px; display: flex; flex-direction: column; gap: 18px; position: relative;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.price-card:hover{ transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.price-card.popular{ border-color: rgba(17,17,17,0.28); }
+.price-popular{
+  position: absolute; top: -13px; left: 28px;
+  font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
+  background: var(--ink); color: #fff; border-radius: 999px; padding: 4px 12px;
+}
+.price-head{ display: flex; flex-direction: column; gap: 6px; }
+.price-head h3{ font-size: 20px; }
+.price-head .sub{ font-size: 13px; color: var(--muted); }
+.price{ display: flex; align-items: baseline; gap: 6px; }
+.price .amount{ font-size: 40px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
+.price .per{ font-size: 13px; color: var(--muted); }
+.price-note{ font-size: 12px; color: var(--muted); letter-spacing: 0.01em; }
+.price-feats{ display: flex; flex-direction: column; gap: 9px; }
+.price-feats li{ display: flex; align-items: flex-start; gap: 10px; font-size: 14px; }
+.price-feats svg{ width: 15px; height: 15px; flex: none; margin-top: 3px; color: var(--ink); }
+.price-card .btn{ width: 100%; }
+
+/* ---------- galaxy CTA (people-orbit port) ---------- */
+.people-orbit{
+  --orbit-outer: 170vw;
+  --orbit-middle: calc(var(--orbit-outer) * 0.7);
+  --orbit-inner: calc(var(--orbit-outer) * 0.52);
+  --orbit-far: calc(var(--orbit-outer) * 1.08);
+  --orbit-viewport-height: min(88vh, 900px);
+  --orbit-widget-inner: 30px;
+  --orbit-widget-middle: 42px;
+  --orbit-widget-outer: 60px;
+  --orbit-widget-far: 78px;
+  --orbit-fade-color: #FDFDFC;
+  position: relative;
+  /* Full-bleed as a direct child of <main> without relying on 100vw (which includes the
+     scrollbar and would widen the page). The widget rings keep rotating and bleed over the
+     Pricing section above and the Footer below, because vertical overflow is VISIBLE — the
+     rings never hard-clip. Horizontal overflow is clipped so the page never widens. The fixed
+     section height plus visible vertical overflow means the bleed paints over neighbours
+     without lengthening the page (same trusted pattern as the hero). */
+  width: 100%; max-width: none;
+  overflow-x: clip;
+  overflow-y: visible;
+  height: var(--orbit-viewport-height); max-height: var(--orbit-viewport-height);
+  z-index: 2;
+}
+@media (min-width: 640px){
+  .people-orbit{
+    --orbit-outer: min(calc(100vw - 4rem), 1320px);
+    --orbit-middle: calc(var(--orbit-outer) * 0.7);
+    --orbit-inner: calc(var(--orbit-outer) * 0.52);
+    --orbit-far: calc(var(--orbit-outer) * 1.08);
+    --orbit-widget-inner: 40px;
+    --orbit-widget-middle: 60px;
+    --orbit-widget-outer: 88px;
+    --orbit-widget-far: 128px;
+  }
+}
+@media (min-width: 1024px){
+  .people-orbit{
+    --orbit-outer: min(calc(100vw - 16rem), 1320px);
+    --orbit-viewport-height: min(90vh, 900px);
+    --orbit-widget-inner: 52px;
+    --orbit-widget-middle: 80px;
+    --orbit-widget-outer: 120px;
+    --orbit-widget-far: 150px;
+  }
+}
+.orbit-ring{
+  pointer-events: none;
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+}
+.orbit-ring .ring{ position: relative; height: 100%; width: 100%; }
+.orbit-ring-far{ width: var(--orbit-far); height: var(--orbit-far); animation: orbit-spin-cw 120s linear -37.5s infinite; }
+.orbit-ring-outer{ width: var(--orbit-outer); height: var(--orbit-outer); animation: orbit-spin-cw 100s linear -61.2s infinite; }
+.orbit-ring-middle{ width: var(--orbit-middle); height: var(--orbit-middle); animation: orbit-spin-cw 90.9091s linear -22.4s infinite; }
+.orbit-ring-inner{ width: var(--orbit-inner); height: var(--orbit-inner); animation: orbit-spin-cw 83.3333s linear -49.8s infinite; }
+@keyframes orbit-spin-cw{
+  from{ transform: translate(-50%, -50%) rotate(0deg); }
+  to{ transform: translate(-50%, -50%) rotate(360deg); }
+}
+.orbit-item{
+  position: absolute; top: 50%; left: 50%;
+  width: var(--s, 52px); height: var(--s, 52px);
+  margin: calc(var(--s, 52px) / -2) 0 0 calc(var(--s, 52px) / -2);
+  transform: rotate(var(--a, 0deg)) translateX(calc(var(--r, 0px) / 2)) rotate(calc(var(--a, 0deg) * -1));
+}
+.orbit-widget{ width: 100%; height: 100%; }
+/* colourful app tile behind each footer widget (autogram-like blobs) */
+.orbit-widget-tile{
+  --ot: #2B5CE6;
+  position: relative;
+  width: 100%; height: 100%;
+  display: grid; place-items: center;
+  background: var(--ot);
+  border-radius: 28%;
+  box-shadow: 0 2px 6px rgba(17,17,17,0.10), 0 14px 32px rgba(17,17,17,0.20);
+  overflow: hidden;
+}
+.orbit-widget-tile::after{
+  content:''; position:absolute; inset:0;
+  background: radial-gradient(120% 120% at 30% 20%, rgba(255,255,255,0.20) 0, rgba(255,255,255,0) 55%);
+  z-index:0;
+}
+.orbit-widget-tile img{ width: 100%; height: 100%; object-fit: contain; position:relative; z-index:1; }
+.orbit-tile--blue{ --ot:#2B5CE6; }    .orbit-tile--indigo{ --ot:#5B4BE0; }
+.orbit-tile--green{ --ot:#12A05A; }   .orbit-tile--teal{ --ot:#0E9E9A; }
+.orbit-tile--pink{ --ot:#E13A8A; }    .orbit-tile--purple{ --ot:#8A3FE0; }
+.orbit-tile--orange{ --ot:#E8611B; }  .orbit-tile--amber{ --ot:#E0A106; }
+.orbit-tile--red{ --ot:#E23B2E; }     .orbit-tile--cyan{ --ot:#1B7FE0; }
+/* gemini icon-pack icons rendered directly (colourful, standalone) */
+/* per-ring: inner crisp, then progressively larger + softer + blurred outward */
+.orbit-ring-inner .orbit-widget-tile{ opacity: 1; filter: blur(0) saturate(1.5); }
+.orbit-ring-middle .orbit-widget-tile{ opacity: 0.96; filter: blur(1px) saturate(1.7); }
+.orbit-ring-outer .orbit-widget-tile{ opacity: 0.85; filter: blur(2.5px) saturate(1.9); }
+.orbit-ring-far .orbit-widget-tile{ opacity: 0.5; filter: blur(6px) saturate(2); }
+.orbit-center{
+  position: absolute; inset: 0; z-index: 30;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center;                    /* the form is dead-center */
+  padding: 0 16px; pointer-events: none;
+}
+.orbit-center::before{
+  content:''; position:absolute; top:50%; left:50%;
+  width: 46rem; height: 20rem;
+  transform: translate(-50%,-50%);
+  background: radial-gradient(ellipse 50% 50% at 50% 50%,
+    var(--orbit-fade-color,#FDFDFC) 0%,
+    rgba(253,253,252,0.92) 40%,
+    rgba(253,253,252,0.45) 68%,
+    rgba(253,253,252,0) 100%);
+  filter: blur(16px);
+  z-index:-1;
+}
+.orbit-center > *{ pointer-events: auto; }
+.orbit-title{
+  position: absolute;                          /* title does NOT shift the form */
+  top: 50%; left: 50%;
+  transform: translate(-50%, calc(-50% - 84px));
+  font-family: var(--font-head);
+  font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+  line-height: 1.04; font-weight: 500; letter-spacing: -0.04em;
+  color: var(--ink); max-width: none; text-align: center;
+  margin: 0; white-space: nowrap;
+}
+@media (max-width: 640px){
+  .orbit-title{ white-space: normal; max-width: 17rem; }
+}
+.orbit-cta{
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; max-width: 400px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong); border-radius: 999px;
+  padding: 8px 8px 8px 18px;
+  box-shadow: 0 2px 4px rgba(17,17,17,0.06), 0 16px 40px rgba(17,17,17,0.10);
+}
+.orbit-cta input{
+  flex: 1; min-width: 0; border: none; background: transparent;
+  font-size: 16px; color: var(--ink); outline: none; font-family: var(--font-body);
+}
+.orbit-cta input::placeholder{ color: var(--faint); }
+.orbit-cta button{
+  border: none; border-radius: 999px;
+  background: var(--accent); color: #fff;
+  padding: 12px 20px; font-size: 15px; font-weight: 500;
+  cursor: pointer; white-space: nowrap;
+}
+.orbit-fade-left{
+  pointer-events: none; z-index: 20; position: absolute; top: 0; bottom: 0; left: -12vw;
+  width: 34vw; inset-block: 0;
+  background: linear-gradient(to right, var(--orbit-fade-color) 0, rgba(253,253,252,0.85) 45%, transparent 100%);
+}
+.orbit-fade-right{
+  pointer-events: none; z-index: 20; position: absolute; top: 0; bottom: 0; right: -12vw;
+  width: 34vw; inset-block: 0;
+  background: linear-gradient(to left, var(--orbit-fade-color) 0, rgba(253,253,252,0.85) 45%, transparent 100%);
+}
+
+/* ---------- footer ---------- */
+.site-footer{ position: relative; z-index: 5; padding: 0 0 28px; }
+.footer-line{
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+  max-width: var(--container); margin: 0 auto; padding: 0 var(--gutter);
+  font-size: 12px; color: var(--faint);
+}
+
+/* ---------- reveal on scroll ---------- */
+.js .reveal{ opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+.js .reveal.in{ opacity: 1; transform: none; }
+
+/* ---------- focus ---------- */
+:focus-visible{ outline: 2px solid var(--ink); outline-offset: 2px; }
+.btn:focus-visible{ outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html{ scroll-behavior: auto; }
+  .hero-overlay-item{ filter: none; opacity: 1; transform: none; }
+  .hero-title, .hero-tagline, .hero-sub, .hero-ctas{ opacity: 1; transform: none; filter: none; }
+  .orbit-ring-inner, .orbit-ring-middle, .orbit-ring-outer{ animation: none; }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 960px){
+  .pricing-grid{ grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; }
+  .products-grid{ grid-template-columns: 1fr; }
+  .nav-links, .nav-actions .nav-signin{ display: none; }
+  .nav-toggle{ display: grid; place-items: center; }
+  .nav-inner.open{ flex-wrap: wrap; height: auto; padding: 12px 0; }
+  .site-nav.menu-open{ background: var(--bg); box-shadow: 0 12px 32px rgba(17,17,17,0.10); }
+  .site-nav.menu-open .brand, .site-nav.menu-open .nav-actions{ opacity: 1; transform: none; pointer-events: auto; }
+  .nav-inner.open .nav-links{
+    order: 3;
+    position: static; left: auto; transform: none;
+    display: flex; flex-direction: column; width: 100%;
+    align-items: stretch; gap: 4px; padding: 8px 0 4px; background: transparent;
+  }
+  .nav-inner.open .nav-links a{ color: var(--ink); font-size: 16px; padding: 10px 14px; border-radius: 12px; }
+  .nav-inner.open .nav-links .nav-links-signin{ display: block; }
+  .intro-card{ display: none; }
+}
+@media (min-width: 768px){
+  .hero-overlay{ display: block; }
+}
+@media (max-width: 767px){
+  .hero-overlay{ display: none; }
+  .hero{ min-height: auto; padding: 96px 20px 56px; }
+  .hero-title{ font-size: clamp(2.25rem, 9vw, 3rem); }
+  .hero-tagline{ font-size: 1.5rem; }
+}
+@media (max-width: 640px){
+  .widget-grid{ grid-template-columns: repeat(2, 1fr); }
+  .footer-line{ flex-direction: column; align-items: flex-start; }
+  .intro-shot{ margin: 32px auto 0; }
+}
+
+/* The tools' icons (from the app's glyphs): outlines in the text colour over a soft fill. */
+.sketch { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.sketch-thin { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }

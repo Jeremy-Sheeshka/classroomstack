@@ -1,0 +1,22 @@
+---
+// The guide itself is docs/self-host.md, the same file the repo ships, so the two can't disagree.
+import Page from '../../layouts/Page.astro';
+import { OPEN, hearWhen } from '../../site.js';
+import * as guide from '../../../../../docs/self-host.md';
+const html = (await guide.compiledContent()).replace(/<h1[^>]*>[\s\S]*?<\/h1>/, '');
+---
+<Page title="Self-host" active="self-host" heading="Run it on your school's server"
+  description="Run Classroom Stack on a server your school controls: one Docker command, HTTPS included, every feature unlocked, and the data stays with you."
+  lede="The same Classroom Stack, on a server you control. Every feature is included, it's free, and your teachers' work never leaves your server.">
+  {!OPEN.code && (
+    <aside class="prose release-note" role="note">
+      <p><strong>Coming with the public release.</strong> The code and the Docker image this guide uses come out with Classroom Stack's public release. The guide is here so you can see what it takes. <a href={hearWhen('the Classroom Stack code is out')}>Email us to hear when it's out.</a></p>
+    </aside>
+  )}
+  <article class="prose" set:html={html} />
+</Page>
+
+<style>
+  .release-note { margin: 0 auto 28px; padding: 16px 20px; border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface); }
+  .release-note p { margin: 0; }
+</style>

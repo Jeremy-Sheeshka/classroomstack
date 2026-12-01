@@ -1,0 +1,22 @@
+---
+import { OPEN, CONTACT } from '../site.js';
+const links = [['/tools/', 'Tools'], ['/pricing/', 'Pricing'], ['/compare/', 'Compare'], ['/self-host/', 'Self-host'], ['/privacy/', 'Privacy'], ['/terms/', 'Terms'], ['/credits/', 'Credits'], ['/about/', 'About'], ['/changelog/', 'What\'s new']];
+if (OPEN.code) links.push([CONTACT, 'GitHub']);
+---
+<footer class="site-footer" role="contentinfo">
+  <nav class="footer-links" aria-label="More">
+    {links.map(([href, label]) => <a href={href}>{label}</a>)}
+  </nav>
+  <div class="footer-line reveal">
+    <span>&copy; 2026 Classroom Stack</span>
+    <span>Made by a teacher in Prince Rupert, BC.</span>
+  </div>
+</footer>
+
+<style>
+  /* The orbit above spins down behind the footer; a soft fade (no hard edge) keeps the links readable. */
+  .site-footer { padding-top: 56px; margin-top: -56px; background: linear-gradient(to bottom, rgba(253, 253, 252, 0), var(--bg) 56px); }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; padding: 0 var(--gutter) 18px; font-size: 14px; }
+  .footer-links a { color: var(--muted); text-decoration: none; }
+  .footer-links a:hover { color: var(--ink); }
+</style>

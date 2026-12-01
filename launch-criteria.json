@@ -1,0 +1,169 @@
+{
+  "$comment": "Launch-ready = every criterion passes. Evaluated by scripts/launch-check.mjs. A check whose script does not exist yet counts as FAIL (not built yet).",
+  "criteria": [
+    {
+      "id": "D01",
+      "title": "No captured third-party material in repo or builds",
+      "check": {
+        "type": "cmd",
+        "run": "node scripts/check-provenance.mjs apps/web/dist apps/site/dist server/dist"
+      }
+    },
+    {
+      "id": "D02",
+      "title": "Every workspace builds",
+      "check": {
+        "type": "cmd",
+        "run": "npm run build --silent",
+        "needsWorkspaces": true
+      }
+    },
+    {
+      "id": "D03",
+      "title": "Lint and typecheck clean",
+      "check": {
+        "type": "cmd",
+        "run": "npm run lint --silent && npm run typecheck --silent",
+        "needsWorkspaces": true
+      }
+    },
+    {
+      "id": "D04",
+      "title": "Unit tests pass; core coverage >= 80%",
+      "check": {
+        "type": "script",
+        "path": "scripts/check-coverage.mjs"
+      }
+    },
+    {
+      "id": "D05",
+      "title": "End-to-end suite passes",
+      "check": {
+        "type": "cmd",
+        "run": "npx playwright test",
+        "needsFile": "playwright.config.mjs"
+      }
+    },
+    {
+      "id": "D06",
+      "title": "Every launch catalog item is stable and passes its smoke test",
+      "check": {
+        "type": "script",
+        "path": "scripts/check-catalog.mjs"
+      }
+    },
+    {
+      "id": "D07",
+      "title": "Parity: every competitor feature (ClassroomScreen, TeacherStack, Lesson Launchpad, Gynzy, TeacherScreen) maps to stable items",
+      "check": {
+        "type": "script",
+        "path": "scripts/check-parity.mjs"
+      }
+    },
+    {
+      "id": "D08",
+      "title": "Busy-teacher scenarios S1-S8 within interaction budgets",
+      "check": {
+        "type": "script",
+        "path": "scripts/check-scenarios.mjs"
+      }
+    },
+    {
+      "id": "D09",
+      "title": "Accessibility: axe 0 serious/critical; keyboard-only works",
+      "check": {
+        "type": "cmd",
+        "run": "npx playwright test --grep @a11y",
+        "needsFile": "e2e/a11y.spec.mjs"
+      }
+    },
+    {
+      "id": "D10",
+      "title": "Bundle budgets and site Lighthouse >= 90",
+      "check": {
+        "type": "script",
+        "path": "scripts/check-budgets.mjs"
+      }
+    },
+    {
+      "id": "D11",
+      "title": "Free mode works fully offline",
+      "check": {
+        "type": "cmd",
+        "run": "npx playwright test --grep @offline",
+        "needsFile": "e2e/offline.spec.mjs"
+      }
+    },
+    {
+      "id": "D12",
+      "title": "Server: API, isolation, auth, billing, poll load test",
+      "check": {
+        "type": "script",
+        "path": "scripts/check-server.mjs"
+      }
+    },
+    {
+      "id": "D13",
+      "title": "Self-host: docker compose up + backup/restore drill",
+      "check": {
+        "type": "script",
+        "path": "scripts/check-selfhost.mjs"
+      }
+    },
+    {
+      "id": "D14",
+      "title": "Security: audit clean, review resolved, ASVS L1 checklist",
+      "check": {
+        "type": "script",
+        "path": "scripts/check-security.mjs"
+      }
+    },
+    {
+      "id": "D15",
+      "title": "Site: builds, 0 broken links, claims audit, pricing matches",
+      "check": {
+        "type": "script",
+        "path": "scripts/check-site.mjs"
+      }
+    },
+    {
+      "id": "D16",
+      "title": "Docs complete",
+      "check": {
+        "type": "script",
+        "path": "scripts/check-docs.mjs"
+      }
+    },
+    {
+      "id": "D17",
+      "title": "Visual review of every view and activity, no open UX issues",
+      "check": {
+        "type": "script",
+        "path": "scripts/check-visual-review.mjs"
+      }
+    },
+    {
+      "id": "D18",
+      "title": "Staging deployed and smoke-tested",
+      "check": {
+        "type": "script",
+        "path": "scripts/check-staging.mjs"
+      }
+    },
+    {
+      "id": "D19",
+      "title": "No open P0/P1 known issues",
+      "check": {
+        "type": "known-issues"
+      }
+    },
+    {
+      "id": "D20",
+      "title": "progress.md current; release notes written",
+      "check": {
+        "type": "file",
+        "path": "docs/release-notes.md"
+      }
+    }
+  ]
+}

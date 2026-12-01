@@ -1,0 +1,29 @@
+---
+// Owner action O16: rewrite this page in your own words. It says only what's true today.
+import Page from '../../layouts/Page.astro';
+import { APP, CONTACT, CONTACT_LABEL, OPEN, tools } from '../../site.js';
+---
+<Page title="About" heading="About Classroom Stack"
+  description="Classroom Stack is made by a classroom teacher in Prince Rupert, BC, for the screen at the front of the room."
+  lede="Made by a teacher, for the screen at the front of the room.">
+  <article class="prose">
+    <p>
+      Classroom Stack is made by a grade 4/5 teacher in Prince Rupert, British Columbia. It started as the
+      screen in one classroom: a timer for bell work, the day's timetable, a name picker and a noise meter,
+      all on the board at once, without juggling tabs.
+    </p>
+    <p>
+      It grew into {tools.length} tools, built for a busy school day. A few things guide it:
+    </p>
+    <ul>
+      <li><strong>Free where it can be.</strong> Every tool works in your browser, with no account. Pro{OPEN.paid ? '' : ', when it opens,'} pays only for what needs a server.</li>
+      <li><strong>Students come first.</strong> Students never need accounts, and their information stays on your computer unless you choose otherwise.</li>
+      <li><strong>It works on school computers.</strong> District laptops, Chromebooks, Macs, iPads and interactive whiteboards, with nothing to install.</li>
+      <li><strong>Canadian.</strong> Canadian spelling and money, English and French{OPEN.paid ? ', and accounts kept in Canada' : ''}.</li>
+      <li><strong>Yours to run.</strong> {OPEN.code ? 'A school can run Classroom Stack on its own server.' : 'With the public release of the code, a school can run Classroom Stack on its own server.'}</li>
+    </ul>
+    <p class="note">November 2026: a short draft for the first open release.</p>
+    <p>Ideas, problems or kind words: <a href={CONTACT}>{CONTACT_LABEL}</a>.</p>
+    <p><a class="btn btn-primary" href={APP}>Start free</a></p>
+  </article>
+</Page>

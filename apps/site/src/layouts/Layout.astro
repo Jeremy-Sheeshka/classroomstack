@@ -1,0 +1,81 @@
+---
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Classroom Stack: your classroom, on one screen',
+  description = 'The classroom screen your day runs on: timers, polls, name pickers, math tools and more. Free in your browser, with nothing to install.',
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL('/og.png', Astro.site).href;
+---
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="UTF-8">
+  <script is:inline>document.documentElement.classList.add('js')</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{title}</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="description" content={description}>
+  <link rel="canonical" href={canonical}>
+  <link rel="sitemap" href="/sitemap.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Classroom Stack">
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:image" content={image}>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <slot />
+  <script>
+    (function () {
+      var toggle = document.getElementById('navToggle');
+      var inner = document.getElementById('navInner');
+      var bar = document.querySelector('.site-nav');
+      if (toggle && inner) {
+        var setOpen = function (open) {
+          inner.classList.toggle('open', open);
+          if (bar) bar.classList.toggle('menu-open', open);
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+        toggle.addEventListener('click', function () { setOpen(!inner.classList.contains('open')); });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && inner.classList.contains('open')) { setOpen(false); toggle.focus(); }
+        });
+      }
+      var revealEls = document.querySelectorAll('.reveal');
+      if (revealEls.length && 'IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+          });
+        }, { threshold: 0.12 });
+        revealEls.forEach(function (el) { io.observe(el); });
+      }
+
+      // Sticky transparent nav: fade out the logo + Sign in / Start free on scroll.
+      var nav = document.querySelector('.site-nav');
+      if (nav) {
+        var onScroll = function () {
+          if (window.scrollY > 90) { nav.classList.add('scrolled'); }
+          else { nav.classList.remove('scrolled'); }
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+      }
+    })();
+  </script>
+</body>
+</html>
+
+<style is:global>
+  @import '../styles/global.css';
+</style>

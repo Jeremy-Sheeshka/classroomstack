@@ -1,0 +1,12 @@
+# Cloudflare Pages, for the free app at app.classroomstack.com (W5-06): the security headers the
+# Classroom Stack server sends (server/src/app.ts; server/test/app.test.ts keeps the two the same).
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(), payment=(), usb=()
+  Strict-Transport-Security: max-age=15552000
+
+# Build files carry their content's hash in their names, so they can be kept for a year.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -1,0 +1,30 @@
+// App features (not placeable widgets) and planned tools, with the backlog item that delivers each.
+// status: 'stable' | 'beta' | 'planned'. When a planned tool is built it moves into tools.js.
+export const FEATURES = [
+  { id: 'stacks', name: 'Stacks of screens, organised by class and unit', status: 'stable', item: 'A02-A03', parity: ['ts:boards', 'gz:lesson-builder'] },
+  { id: 'classes', name: 'Classes, each with its own stacks', status: 'stable', item: 'A02', parity: ['cs:folders'] },
+  { id: 'class-lists', name: 'Class lists shared by every widget in a class', status: 'stable', item: 'A08/A12', parity: ['cs:name-lists'] },
+  { id: 'annotate', name: 'Annotate over the whole screen', status: 'stable', item: 'A04', parity: ['cs:annotation-bar', 'gz:whiteboard'] },
+  { id: 'backgrounds', name: 'Screen backgrounds: colours, gradients and your own pictures', status: 'stable', item: 'A08', parity: ['cs:custom-backgrounds'] },
+  { id: 'undo', name: 'Undo and redo, plus Recently deleted (30 days)', status: 'stable', item: 'A03', parity: ['cs:undo-deletes'] },
+  { id: 'templates', name: 'Template library: starter templates and your own', status: 'stable', item: 'A11', parity: ['cs:template-library', 'll:screen-templates'] },
+  { id: 'library', name: 'Your teaching files: linked folders and stored files', status: 'stable', item: 'L01-L08', parity: ['ts:library'] },
+  { id: 'saved-widgets', name: 'Saved widgets (reuse a set-up widget anywhere)', status: 'stable', item: 'L10' },
+  { id: 'live-polls', name: 'Polls on students\' own devices', status: 'stable', item: 'S08', parity: ['cs:remote-poll'] },
+  { id: 'share-stacks', name: 'Share a stack by link', status: 'stable', item: 'S10', parity: ['cs:share-screens', 'tsc:public-link'] },
+  { id: 'team-workspaces', name: 'Team workspaces', status: 'stable', item: 'S10', parity: ['cs:shared-workspaces', 'ts:teams'] },
+  { id: 'student-profiles', name: 'Student profiles', status: 'stable', item: 'W3-06', parity: ['ts:students'] },
+  { id: 'planner', name: 'Planner (week view), with each class\'s periods and their times', status: 'stable', item: 'W3-01', parity: ['ts:planner', 'll:schedule'] },
+  { id: 'lessons', name: 'Lessons', status: 'stable', item: 'W3-02', parity: ['ts:lessons'] },
+  { id: 'attendance', name: 'Attendance', status: 'stable', item: 'W3-05', parity: ['ts:attendance', 'gz:attendance'] },
+  { id: 'behaviour-log', name: 'Behaviour log, with PDF and CSV export', status: 'stable', item: 'W3-03', parity: ['ts:behaviour-log', 'ts:behaviour-pdf', 'tsc:strikes'] },
+  { id: 'prize-store', name: 'Prize store', status: 'stable', item: 'W3-04', parity: ['ts:prize-store'] },
+  { id: 'routines', name: 'Routines: the right stack, music, timers and messages at set times, by the bell schedule', status: 'stable', item: 'W6-01/W6-02', parity: ['ll:auto-class-change', 'll:auto-music', 'll:auto-timers', 'll:auto-reminders', 'll:routine-templates', 'gz:morning-routine'] },
+  { id: 'quick-timer-keys', name: 'Number keys start a timer over the board while presenting', status: 'stable', item: 'W6-14', parity: ['ll:quick-timers'] },
+  { id: 'today', name: 'Today on the home screen, and the next routine in the side rail', status: 'stable', item: 'W4-03/W6-02', parity: ['ll:teacher-hub'] },
+  { id: 'spotlight', name: 'Spotlight while presenting', status: 'stable', item: 'W7-09', parity: ['gz:spotlight', 'tsc:spotlight'] },
+  { id: 'screen-shade', name: 'Screen shade while presenting', status: 'stable', item: 'W6-15', parity: ['ll:screen-cover', 'gz:curtain'] },
+  { id: 'get-ready', name: 'Get your room ready: a setup checklist for a new teacher', status: 'stable', item: 'W6-16', parity: ['ll:teacher-hub'] },
+  { id: 'birthdays', name: 'Student birthdays, celebrated on the day', status: 'stable', item: 'W6-18', parity: ['ll:birthdays'] },
+  // tools still to build
+];

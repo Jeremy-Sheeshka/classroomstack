@@ -1,0 +1,22 @@
+// The noise meter's picture for the site (part of npm run shots -- site-tools): it listens to Chromium's
+// stand-in microphone (a test beep; playwright.config.mjs starts Chromium with it), on the real clock,
+// so the picture shows a reading and a few seconds of its graph.
+import { test } from '@playwright/test';
+import { writeFileSync } from 'node:fs';
+import { siteWebp, SITE_STYLE } from './webp.mjs';
+
+const ONLY = process.env.TOOLS ? new Set(process.env.TOOLS.split(',')) : null;
+test.use({ permissions: ['microphone'] });
+
+test('noise meter site-tools', async ({ page }) => {
+  test.skip(!!ONLY && !ONLY.has('noise-meter'));
+  await page.setViewportSize({ width: 1200, height: 750 });
+  await page.goto('/?solo=noise-meter');
+  const w = page.locator('.solo-widget[data-widget-type="noise-meter"]');
+  await w.getByRole('button', { name: 'Start listening' }).click();
+  await page.addStyleTag({ content: SITE_STYLE });
+  await page.evaluate(() => document.fonts.ready);
+  await page.mouse.move(1, 1);
+  await page.waitForTimeout(12_000); // a stretch of graph
+  writeFileSync('apps/site/public/tools/noise-meter.webp', await siteWebp(page));
+});

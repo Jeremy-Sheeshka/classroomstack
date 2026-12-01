@@ -1,0 +1,40 @@
+{
+  "name": "classroomstack",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "version": "1.0.0",
+  "description": "Classroom Stack: the classroom screen for busy teachers. Free in the browser, Pro hosting, or self-host.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "server"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/web",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "e2e": "playwright test",
+    "provenance": "node scripts/check-provenance.mjs",
+    "verify": "node scripts/verify.mjs",
+    "verify:quick": "node scripts/verify.mjs --quick",
+    "launch-check": "node scripts/launch-check.mjs",
+    "shots": "node scripts/shots.mjs",
+    "notices": "node scripts/notices.mjs",
+    "classroom": "node scripts/classroom.mjs",
+    "french-review": "node scripts/french-review.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@eslint/js": "^9.0.0",
+    "@playwright/test": "^1.64.0",
+    "eslint": "^9.0.0",
+    "eslint-plugin-vue": "^10.0.0",
+    "globals": "^16.0.0"
+  }
+}

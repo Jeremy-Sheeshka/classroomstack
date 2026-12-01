@@ -1,0 +1,45 @@
+# dependencies and builds
+node_modules/
+dist/
+.astro/
+coverage/
+*.tsbuildinfo
+
+# copied from node_modules at build time
+apps/web/public/pdfjs/
+
+# test and screenshot output
+playwright-report/
+test-results/
+blob-report/
+.shots/
+.tmp/
+
+# local data, secrets, databases
+.env
+.env.*
+!.env.example
+/data/
+server/data/
+*.sqlite
+*.sqlite-*
+*.db
+*.zip
+
+# no font files in git: the builds bundle open-licence fonts from Fontsource packages
+*.woff
+*.woff2
+*.otf
+*.ttf
+
+# editors and OS
+.DS_Store
+.vscode/
+.idea/
+*.log
+*.pid
+staging.json
+# the classroom launcher's data (npm run classroom)
+/.classroom-data/
+# the French review sheet (npm run french-review -- export)
+/french-review.csv

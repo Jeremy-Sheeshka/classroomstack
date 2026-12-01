@@ -1,0 +1,43 @@
+---
+// Real screens from the app (npm run shots -- site site-math site-routines), each made from a starter template or a
+// couple of clicks: what a teacher actually puts up, not a mock-up.
+const moments = [
+  ['/shots/templates.png', 'Before the bell', 'Start from a template: morning meeting, quiet work, group work, a brain break, a guest teacher day. Each one is a full screen, ready to go, and yours to change.', 'The Templates page, with starter templates such as Morning meeting, Quiet work time, Group work, Tidy up and line up, Dice brain break and Feelings check-in'],
+  ['/shots/math.png', 'In the middle of math', 'Fraction strips and a hundreds chart, side by side, big enough for the back row. Shade pieces to compare, colour a pattern as the class counts.', 'Fraction strips with one half, two quarters and four eighths shaded, next to a hundreds chart with every fourth number coloured blue'],
+  ['/shots/routines.png', 'Right on time', 'Routines take care of the parts of the day that repeat. Two minutes before recess, the tidy-up message, a countdown and upbeat music come up by themselves. Set them up once in My class, for the days you choose.', 'A stack on the board with a routine running: the message "Materials away, chairs in. Line up when the timer ends." across the top, a two-minute Tidy up countdown in the corner, and upbeat music playing'],
+  ['/shots/all-tools.png', 'Whatever comes up next', 'Every tool is one search away, sorted the way a school day runs: time, people, signals and routines, math, words, maps, games, music, and things to make and print. Pin the ones you use every day, and they stay on your dock.', 'The All tools panel open over a screen, listing time tools and people tools such as Name picker, Groups, Seating chart and Station rotation'],
+];
+---
+<section class="moments" data-od-id="moments">
+  <div class="container">
+    <div class="section-label">
+      <span class="eyebrow">A real school day</span>
+      <h2>Set up in seconds. Up on the board all day.</h2>
+    </div>
+    <div class="moments-list">
+      {moments.map(([src, title, text, alt], i) => (
+        <article class={'moment reveal' + (i % 2 ? ' flip' : '')}>
+          <img src={src} width="1366" height="768" alt={alt} loading="lazy" decoding="async" />
+          <div class="moment-text">
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .moments { padding: 40px 0 90px; position: relative; z-index: 3; }
+  .moments-list { display: flex; flex-direction: column; gap: 56px; }
+  .moment { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+  .moment.flip img { order: 2; }
+  .moment img { width: 100%; height: auto; border-radius: 18px; border: 1px solid var(--border); box-shadow: 0 24px 60px -30px rgba(17, 17, 17, 0.3); }
+  .moment h3 { font-size: 26px; margin-bottom: 10px; }
+  .moment p { color: var(--muted); font-size: 16.5px; line-height: 1.55; }
+  @media (max-width: 860px) {
+    .moment { grid-template-columns: 1fr; gap: 18px; }
+    .moment.flip img { order: 0; }
+  }
+</style>

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Block commits that contain captured third-party material or licensed font files.
+node scripts/check-provenance.mjs --staged || {
+  echo "Commit blocked by the provenance guard (see CLAUDE.md, rule 1)." >&2
+  exit 1
+}

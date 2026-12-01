@@ -1,0 +1,67 @@
+name: Image
+# The self-host image, for amd64 and arm64 (Raspberry Pi 4 and 5), published to the GitHub Container
+# Registry when a version is tagged: git tag v1.0.0 && git push origin v1.0.0 (see docs/admin-runbook.md,
+# Releasing a version). Only the public repo publishes: in the private one, and when run by hand (Actions →
+# Image → Run workflow), it builds and checks the image without publishing it.
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: The image's name (the registry wants lower case)
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@v4
+      - name: Build it for this runner
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: classroomstack:release-check
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Check it the way docs/self-host.md uses it (start, set up, sync, restart, back up, restore)
+        run: node scripts/check-selfhost.mjs --image classroomstack:release-check
+      - uses: docker/metadata-action@v6
+        id: meta
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+          labels: |
+            org.opencontainers.image.title=Classroom Stack
+            org.opencontainers.image.description=A classroom screen for busy teachers, on your own server.
+      - uses: docker/login-action@v4
+        if: github.ref_type == 'tag' && !github.event.repository.private
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # The Dockerfile runs nothing as the target platform, so arm64 needs no emulation.
+      - name: Build for amd64 and arm64, and publish it (on a version tag)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.ref_type == 'tag' && !github.event.repository.private }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

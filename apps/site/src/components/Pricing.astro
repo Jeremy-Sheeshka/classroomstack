@@ -1,0 +1,81 @@
+---
+// Prices and limits come from the plans the server enforces (packages/catalog/src/plans.js). While the
+// hosted service isn't open (OPEN in site.js), Pro and School show as coming soon, with no prices (they're
+// placeholders until the owner sets them) and an email to hear when they open.
+import { APP, CONTACT, PLANS, OPEN, hearWhen, price, gb, tools } from '../site.js';
+const { heading = true } = Astro.props;
+const check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+const ownServer = OPEN.code ? 'Or run it on your school\'s own server, free' : 'Or your school\'s own server, free, with the public release';
+const askSchool = ['Ask about School', `${CONTACT}/new?title=${encodeURIComponent('Classroom Stack for our school')}`, 'btn-secondary'];
+const cards = OPEN.paid ? [
+  {
+    id: 'free', name: 'Free', sub: 'In your browser, with or without an account.', amount: '$0', per: '', note: 'No card, no time limit.',
+    feats: [`All ${tools.length} tools`, 'No account needed, or a free one', `Your stacks on every computer (${gb(PLANS.free.storageMb)})`, 'Class lists stay on your computer'],
+    cta: ['Start free', APP, 'btn-secondary'],
+  },
+  {
+    id: 'pro', name: 'Pro', sub: 'For a teacher who wants it all.', amount: price.monthly, per: `/ month, or ${price.yearly} a year`, note: 'Everything in Free, and:', badge: 'For your own account',
+    feats: ['Polls, exit tickets, word clouds, buzzers and the Class quiz on students\' devices', 'Share stacks by link', 'Teams with a shared library', `${gb(PLANS.pro.storageMb)} for pictures and files`],
+    cta: ['Start free, then get Pro', APP, 'btn-primary'],
+  },
+  {
+    id: 'school', name: 'School', sub: 'Pro for every teacher in a school.', amount: price.school, per: '/ teacher, a year', note: 'One invoice for the school.',
+    feats: ['Everything in Pro, for every teacher', 'Teams for grade groups and departments', ownServer, 'Help setting it up'],
+    cta: askSchool,
+  },
+] : [
+  {
+    id: 'free', name: 'Free', sub: 'In your browser, with no account.', amount: '$0', per: '', note: 'No card, no time limit.', badge: 'Ready now',
+    feats: [`All ${tools.length} tools`, 'No account, nothing to install', 'Works offline once it has opened', 'Class lists stay on your computer'],
+    cta: ['Start free', APP, 'btn-primary'],
+  },
+  {
+    id: 'pro', name: 'Pro', sub: 'For a teacher who wants it all.', amount: 'Soon', per: '', note: 'With an account, when they open:',
+    feats: ['Your stacks on every computer you use', 'Polls, exit tickets, word clouds, buzzers and the Class quiz on students\' devices', 'Share stacks by link, and teams', `${gb(PLANS.pro.storageMb)} for pictures and files`],
+    cta: ['Tell me when it opens', hearWhen('Classroom Stack Pro opens'), 'btn-secondary'],
+  },
+  {
+    id: 'school', name: 'School', sub: 'Pro for every teacher in a school.', amount: 'Soon', per: '', note: 'One invoice for the school.',
+    feats: ['Everything in Pro, for every teacher', 'Teams for grade groups and departments', ownServer, 'Help setting it up'],
+    cta: askSchool,
+  },
+];
+---
+<section class="pricing" id="pricing" data-od-id="pricing">
+  <div class="container">
+    {!heading && <h2 class="visually-hidden">Plans</h2>}
+    {heading && (
+      <div class="section-label">
+        <h2>Start free. Stay free if you like.</h2>
+        {OPEN.paid
+          ? <p class="lede">Every tool is free in your browser. Pro adds what needs a server: your stacks on every computer, students' own devices, and sharing.{OPEN.code && ' Running your own server is free too.'}</p>
+          : <p class="lede">Every tool is free in your browser, today. Accounts and Pro, for what needs a server (your stacks on every computer, students' own devices, sharing), open soon.{OPEN.code && ' Running your own server is free now.'}</p>}
+      </div>
+    )}
+    <div class="pricing-grid">
+      {cards.map((c) => (
+        <article class={'price-card' + (c.badge ? ' popular' : '')} data-od-id={'pricing-card-' + c.id}>
+          {c.badge && <span class="price-popular">{c.badge}</span>}
+          <div class="price-head">
+            <h3>{c.name}</h3>
+            <span class="sub">{c.sub}</span>
+          </div>
+          <div class="price"><span class="amount">{c.amount}</span><span class="per">{c.per}</span></div>
+          <span class="price-note">{c.note}</span>
+          <ul class="price-feats">
+            {c.feats.map((f) => <li><Fragment set:html={check} />{f}</li>)}
+          </ul>
+          <a href={c.cta[1]} class={'btn ' + c.cta[2]}>{c.cta[0]}</a>
+        </article>
+      ))}
+    </div>
+    <p class="pricing-fine">{OPEN.paid
+      ? 'Prices are in Canadian dollars, plus tax where it applies. If you stop paying, your account becomes Free: all your work stays.'
+      : 'Pro and School open soon, in Canadian dollars. What\'s free today stays free.'}</p>
+  </div>
+</section>
+
+<style>
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pricing-fine { text-align: center; color: var(--muted); font-size: 13.5px; margin-top: 22px; }
+</style>

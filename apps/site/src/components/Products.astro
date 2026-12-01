@@ -1,0 +1,59 @@
+---
+// The three ways to use it. A way that isn't open yet (OPEN in site.js) says so, with how to hear when.
+import { APP, OPEN, hearWhen, tools, price, PLANS, gb } from '../site.js';
+const check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+const ways = [
+  {
+    id: 'free', tag: 'Free', title: 'In your browser',
+    desc: 'Open it and start. No account and nothing to install. Your work stays in this browser, and you can back it up to a file.',
+    feats: [`All ${tools.length} tools`, 'Works offline once it has opened', 'Class lists stay on your computer', 'English or French'],
+    cta: ['Start free', APP, 'btn-primary'],
+  },
+  {
+    id: 'pro', tag: OPEN.paid ? 'Pro' : 'Pro · soon', title: 'With your account',
+    desc: 'Sign in on any computer and your stacks are there. Students answer polls, exit tickets, word clouds, buzzers and the Class quiz on their own devices.' + (OPEN.paid ? '' : ' Accounts open soon.'),
+    feats: ['Your stacks on every computer you use', 'Polls, exit tickets, word clouds, buzzers and the Class quiz on students\' devices', 'Share stacks by link and with your team', `${gb(PLANS.pro.storageMb)} for your pictures and files`],
+    cta: OPEN.paid ? [`${price.monthly} a month or ${price.yearly} a year`, '/pricing/', 'btn-secondary'] : ['Tell me when it opens', hearWhen('Classroom Stack Pro opens'), 'btn-secondary'],
+  },
+  {
+    id: 'self', tag: OPEN.code ? 'Self-host' : 'Self-host · soon', title: 'On your school\'s server',
+    desc: (OPEN.code ? 'Run the same Classroom Stack' : 'With the public release of the code, run the same Classroom Stack') + ' on a server your school controls. Every feature is included and the data stays with you.',
+    feats: ['One command with Docker, HTTPS included', 'One teacher, or the whole school', 'Sign-up limited to your school\'s email', 'Backups with one command'],
+    cta: ['Read the guide', '/self-host/', 'btn-secondary'],
+  },
+];
+const later = [!OPEN.paid && 'accounts', !OPEN.code && 'your school\'s own server'].filter(Boolean).join(' and ');
+const come = OPEN.paid && !OPEN.code ? 'comes' : 'come'; // "your school's own server comes", "accounts come"
+---
+---
+<section class="products" id="products" data-od-id="three-ways">
+  <div class="container">
+    <div class="section-label">
+      <h2>Three ways to use it. Same classroom.</h2>
+      <p class="lede">
+        {later
+          ? `Every way has every tool. Start in your browser today; ${later} ${come} soon, and your stacks will come with you.`
+          : 'Every way has every tool. Start in your browser today, and move to an account or your school\'s own server whenever you like. Your stacks come with you.'}
+      </p>
+    </div>
+    <div class="products-grid products-grid--three">
+      {ways.map((w) => (
+        <article class={'product-card' + (w.id === 'free' ? ' featured' : '')} data-od-id={'product-' + w.id}>
+          <span class="product-tag">{w.tag}</span>
+          <h3>{w.title}</h3>
+          <p class="product-desc">{w.desc}</p>
+          <ul class="product-feats">
+            {w.feats.map((f) => <li><Fragment set:html={check} />{f}</li>)}
+          </ul>
+          <a href={w.cta[1]} class={'btn ' + w.cta[2]}>{w.cta[0]}</a>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .products-grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .products-grid--three .product-tag { position: static; align-self: flex-start; margin-bottom: 4px; }
+  @media (max-width: 960px) { .products-grid--three { grid-template-columns: 1fr; } }
+</style>

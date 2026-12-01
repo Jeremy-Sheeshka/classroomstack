@@ -1,0 +1,63 @@
+---
+// A page for each tool (W4-09): a picture of it, what it's for, and buttons that open it in the app, on
+// its own (?solo=, nothing saved is touched) or on a new stack (?add=). Built from the catalog, like the
+// list of every tool.
+import Page from '../../layouts/Page.astro';
+import { APP, tools, serverTools, serverWhere, categories, toolIcon, toolPicture, openTool } from '../../site.js';
+
+export function getStaticPaths() {
+  return [...tools, ...serverTools].map((tool) => ({ params: { type: tool.type }, props: { tool } }));
+}
+const { tool } = Astro.props;
+const category = categories.find((c) => c.id === tool.category);
+const others = category.tools.filter((t) => t.type !== tool.type);
+const picture = toolPicture(tool);
+// "Free in your browser" is true of every tool but the ones that need a server (site.js); and the search
+// snippet stays within 170 characters
+const free = tool.needs !== 'server';
+const suffix = ' Free in your browser, with no account.';
+const description = free && tool.description.length + suffix.length <= 170 ? tool.description + suffix : tool.description;
+---
+<Page title={tool.name} active="tools" heading={tool.name} lede={tool.description}
+  description={description}>
+  <div class="tool-page container">
+    {picture
+      ? <img class="tool-picture" src={picture} alt={`${tool.name} in Classroom Stack`} width="960" height="600" />
+      : <div class="tool-picture tool-big-icon" aria-hidden="true"><Fragment set:html={toolIcon(tool, 120)} /></div>}
+    <p class="tool-actions">
+      <a class="btn btn-primary" href={openTool(tool)}>Open it</a>
+      <a class="btn btn-secondary" href={`${APP}?add=${tool.type}`}>Add it to a stack</a>
+    </p>
+    {free
+      ? <p class="tool-note">Free, with no account. It opens full screen, ready for the projector.</p>
+      : <p class="tool-note">Students play on their own devices, so it needs a Classroom Stack server: <Fragment set:html={serverWhere} />.</p>}
+    {others.length > 0 && (
+      <section class="tool-more">
+        <h2>More in {category.label}</h2>
+        <ul>
+          {others.map((t) => (
+            <li><a href={`/tools/${t.type}/`}><span class="tool-more-icon" aria-hidden="true"><Fragment set:html={toolIcon(t, 32)} /></span>{t.name}</a></li>
+          ))}
+        </ul>
+      </section>
+    )}
+    <p class="tool-all"><a href="/tools/">All {tools.length} tools</a></p>
+  </div>
+</Page>
+
+<style>
+  .tool-page { max-width: 1000px; }
+  .tool-picture { display: block; width: 100%; height: auto; aspect-ratio: 960 / 600; border-radius: var(--r); border: 1px solid var(--border); background: var(--cloud); }
+  .tool-big-icon { display: grid; place-items: center; color: var(--ink); background: var(--surface); aspect-ratio: 960 / 320; }
+  .tool-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 26px 0 10px; }
+  .tool-note { text-align: center; color: var(--muted); font-size: 15px; }
+  .tool-note a { color: var(--signal-ink); text-decoration: underline; text-underline-offset: 2px; }
+  .tool-more { margin-top: 48px; }
+  .tool-more h2 { font-family: var(--font-head); font-weight: 500; font-size: 24px; letter-spacing: -0.02em; margin-bottom: 14px; }
+  .tool-more ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .tool-more a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); color: var(--ink); text-decoration: none; font-size: 15px; }
+  .tool-more a:hover { border-color: var(--border-strong); }
+  .tool-more-icon { flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--cloud); color: var(--ink); display: grid; place-items: center; }
+  .tool-all { text-align: center; margin-top: 30px; }
+  .tool-all a { color: var(--signal-ink); text-decoration: underline; text-underline-offset: 2px; }
+</style>

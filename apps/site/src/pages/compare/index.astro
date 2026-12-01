@@ -1,0 +1,70 @@
+---
+// From the parity list the launch check enforces (packages/catalog/src/parity.js): every feature on
+// ClassroomScreen's and TeacherStack's own feature lists, Lesson Launchpad's main features, and Gynzy's
+// and TeacherScreen's board tools, and the stable tool or feature that covers each one; then what we left
+// out on purpose, and why. Dated, factual, and no one else's prices.
+import Page from '../../layouts/Page.astro';
+import { TOOLS, FEATURES, COMPETITOR_FEATURES } from '@classroomstack/catalog';
+import { APP, OPEN, tools, serverTools } from '../../site.js';
+const CHECKED = 'October 13, 2026';
+const CHECKED_LL = 'October 26, 2026';
+const CHECKED_W7 = 'October 27, 2026';
+const covers = (id) => [
+  ...TOOLS.filter((t) => t.status === 'stable' && (t.parity || []).includes(id)).map((t) => ({ name: t.name, href: [...tools, ...serverTools].some((s) => s.type === t.type) ? `/tools/${t.type}/` : '/tools/' })),
+  ...FEATURES.filter((f) => f.status === 'stable' && (f.parity || []).includes(id)).map((f) => ({ name: f.name })),
+];
+const rows = (prefix) => COMPETITOR_FEATURES.filter((f) => f.id.startsWith(prefix)).map((f) => ({ ...f, theirs: f.name.replace(/^[^:]+:\s*/, ''), ours: covers(f.id) }));
+const groups = [
+  ['ClassroomScreen', rows('cs:'), "Everything on ClassroomScreen's feature list"],
+  ['TeacherStack', rows('ts:'), "Everything on TeacherStack's feature list"],
+  ['Lesson Launchpad', rows('ll:'), "Lesson Launchpad's main features"],
+  ['Gynzy', rows('gz:'), "Gynzy's whiteboard tools"],
+  ['TeacherScreen', rows('tsc:'), "TeacherScreen's classroom widgets"],
+];
+const math = tools.filter((t) => t.category === 'math').length;
+---
+<Page title="Compared" active="" heading="Classroom Stack, compared"
+  description="What ClassroomScreen, TeacherStack, Lesson Launchpad, Gynzy and TeacherScreen offer, and where to find each one in Classroom Stack."
+  lede={`We read ClassroomScreen's and TeacherStack's own feature lists on ${CHECKED}, looked at Lesson Launchpad's website and app on ${CHECKED_LL}, and at Gynzy's and TeacherScreen's tools on ${CHECKED_W7}. Everything on the first three is in Classroom Stack, and so are Gynzy's and TeacherScreen's board tools; what we left out on purpose, and why, is below. All ${tools.length} tools in your browser are free.`}>
+  <article class="prose">
+    <h2>What's different</h2>
+    <ul>
+      <li><strong>Every tool in your browser is free</strong>, with no account. Saving stacks and organizing them by class is free too.</li>
+      <li><strong>Routines run the parts of the day that repeat</strong>: music, a timer, a message and the right stack at set times, on the days you choose. Free too.</li>
+      <li><strong>A class quiz on students' own devices</strong>, with nicknames and no accounts. {OPEN.code ? 'It can run from your laptop on your classroom\'s own network.' : OPEN.paid ? 'It comes with Pro.' : 'It comes with Pro and your school\'s own server, soon.'}</li>
+      <li><strong>It keeps working offline</strong> once it has opened, so a dropped Wi-Fi never stops a lesson.</li>
+      <li><strong>Student information stays on your computer</strong> unless you choose otherwise, class by class.</li>
+      <li><strong>Your school can run its own</strong>, on its own server, with every feature included{OPEN.code ? '' : ', with the public release of the code'}.</li>
+      <li><strong>{math} math tools</strong>: fraction strips and circles, base-ten blocks, a hundreds chart, Canadian money, geoboards, algebra tiles and more.</li>
+      <li><strong>English and French</strong>, the whole interface.</li>
+    </ul>
+    <p class="note">Features change. If something here is out of date, write to us and we'll fix it.</p>
+
+    {groups.map(([name, list, heading]) => (
+      <>
+        <h2>{heading}</h2>
+        <table>
+          <tr><th>{name}</th><th>In Classroom Stack</th></tr>
+          {list.map((r) => (
+            <tr>
+              <td>{r.theirs}</td>
+              <td>{r.ours.map((o, i) => (<>{i > 0 && ', '}{o.href ? <a href={o.href}>{o.name}</a> : o.name}</>))}</td>
+            </tr>
+          ))}
+        </table>
+      </>
+    ))}
+    <h2>What we left out, on purpose</h2>
+    <ul>
+      <li><strong>AI generators</strong> (pictures, videos, music, text, lessons and worksheets made by AI): they would send your class's work to an AI company, and our privacy promise rules that out.</li>
+      <li><strong>Tools that send your class's work to other companies</strong>, like live weather, Wolfram Alpha or Google Translate, for the same reason. Our Weather tool is the class's own look outside instead.</li>
+      <li><strong>Camera body tracking</strong> (air writing, gesture and pose games): it needs large models watching the camera, and we'd rather not point cameras at students.</li>
+      <li><strong>Each company's own video games</strong>: those are theirs to make. We have games of our own.</li>
+      <li><strong>A design and animation studio</strong>: a different kind of product from a board of classroom tools. Step by step reveals an explanation, or a story, one step at a time, and Embed shows an animation or a simulation from its link.</li>
+      <li><strong>Gynzy's lesson library</strong>: their content. Classroom Stack has templates of its own.</li>
+    </ul>
+
+    <p class="note">ClassroomScreen, TeacherStack, Lesson Launchpad, Gynzy and TeacherScreen are trademarks of their owners. Classroom Stack isn't connected with any of them. ClassroomScreen and TeacherStack checked {CHECKED}; Lesson Launchpad checked {CHECKED_LL}; Gynzy and TeacherScreen checked {CHECKED_W7}.</p>
+    <p><a class="btn btn-primary" href={APP}>Try it free</a></p>
+  </article>
+</Page>

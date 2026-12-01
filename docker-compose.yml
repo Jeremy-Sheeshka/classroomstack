@@ -1,0 +1,48 @@
+# Self-hosting Classroom Stack with automatic HTTPS (Caddy). Put your address in .env:
+#   DOMAIN=classroom.myschool.ca
+#   ADMIN_EMAIL=you@myschool.ca   ADMIN_PASSWORD=a long password   (or set up the owner on first visit)
+# then: docker compose up -d. See docs/self-host.md.
+services:
+  classroomstack:
+    # The published image (amd64 or arm64, whichever this computer is); if it can't be downloaded,
+    # Compose builds it from this folder. CLASSROOMSTACK_VERSION=1.0 in .env stays on 1.0 and its fixes.
+    image: ghcr.io/jeremy-sheeshka/classroomstack:${CLASSROOMSTACK_VERSION:-latest}
+    build: .
+    restart: unless-stopped
+    environment:
+      BASE_URL: https://${DOMAIN:?Set DOMAIN in .env, e.g. classroom.myschool.ca}
+      AUTH_MODE: ${AUTH_MODE:-single}
+      TRUST_PROXY: "1"
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      QUOTA_MB: ${QUOTA_MB:-0}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-100}
+      SIGNUP_DOMAINS: ${SIGNUP_DOMAINS:-}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      SMTP_URL: ${SMTP_URL:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - classroomstack-data:/data
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - classroomstack
+
+volumes:
+  classroomstack-data:
+  caddy-data:
+  caddy-config:

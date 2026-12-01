@@ -1,0 +1,111 @@
+---
+import Page from '../../layouts/Page.astro';
+import { CONTACT, CONTACT_LABEL, OPEN, price } from '../../site.js';
+const updated = 'November 30, 2026';
+---
+<Page title="Terms" heading="Terms of use"
+  description="The terms for using Classroom Stack at classroomstack.com, in plain language."
+  lede="The rules for using Classroom Stack, in plain language.">
+  <article class="prose">
+    <p class="note">Last updated {updated}. A short draft for the first open release.</p>
+
+    <h2>Who these terms are between</h2>
+    <p>
+      These terms are between you and Classroom Stack ("we"), based in Prince Rupert, British
+      Columbia. They cover the app at app.classroomstack.com and this website. A copy of Classroom Stack
+      that a school runs on its own server is covered by that school's rules and the software licence,
+      not by these terms.
+    </p>
+    <p>By using Classroom Stack, you agree to these terms and to our <a href="/privacy/">privacy policy</a>.</p>
+
+    <h2>Using it for free</h2>
+    <p>
+      You can use every tool for free, with or without an account. Without an account, your work is saved
+      only in your browser. Browsers can clear saved data (for example, when a school computer is reset),
+      so download a backup now and then. We can't recover work that was only in a browser.
+    </p>
+
+    <h2>Your account</h2>
+    <ul>
+      <li>An account is for one person. Keep your password to yourself.</li>
+      <li>You need to be an adult, such as a teacher, a parent or a school staff member, to make an account. Students never need one.</li>
+      <li>Tell us straight away if you think someone else has used your account.</li>
+    </ul>
+
+    <h2>Your work is yours</h2>
+    <p>
+      You own what you make and add: stacks, screens, notes and files. You give us permission to store it,
+      copy it between your computers, and show it to the people you share it with, only so the service
+      works. That permission ends when you delete the work or your account.
+    </p>
+    <p>
+      Only add files you have the right to use. When you share a stack by link or with a team, the people
+      you share it with can copy it.
+    </p>
+
+    <h2>Students' information</h2>
+    <p>
+      You decide what student information goes into Classroom Stack, so please follow your school's and
+      district's rules. By default, class lists, attendance and behaviour notes stay on your computer.
+      Keep only what you need, and use first names or initials where you can.
+    </p>
+
+    <h2>Things not to do</h2>
+    <ul>
+      <li>Break the law, or help someone else break it.</li>
+      <li>Upload anything harmful, hateful, sexual or that you don't have the right to share.</li>
+      <li>Try to get into accounts or data that aren't yours, or to disrupt the service.</li>
+      <li>Use automated tools to put heavy load on the service or copy it.</li>
+    </ul>
+    <p>If someone does, we may remove the content or suspend the account. Where we can, we'll tell you first.</p>
+
+    <h2>Pro</h2>
+    <ul>
+      {OPEN.paid
+        ? <li>Pro costs {price.monthly} a month or {price.yearly} a year (Canadian dollars, plus tax where it applies). Stripe processes the payments.</li>
+        : <li>Pro isn't open yet. When it opens, its price (in Canadian dollars, plus tax where it applies) will be here and on the pricing page, and Stripe will process the payments.</li>}
+      <li>It renews automatically until you cancel. Cancel any time: in Settings, choose Manage your plan. Pro then lasts until the end of the period you paid for.</li>
+      <li>We don't give refunds for part of a period, except where the law requires it. If something went wrong with a charge, write to us and we'll sort it out.</li>
+      <li>If a payment fails or Pro ends, your account becomes Free. Nothing is deleted.</li>
+      <li>If we change the price, we'll tell you by email at least 30 days before it applies to you.</li>
+    </ul>
+    <p>School plans are arranged by invoice, under these terms plus any written agreement with the school.</p>
+
+    <h2>Keeping it running</h2>
+    <p>
+      We work to keep Classroom Stack available and your work safe, with backups. But no service is
+      perfect, so it's provided "as is". The app keeps working offline, and you can download all your
+      work at any time.
+    </p>
+    <p>
+      We may change or remove features. If we ever shut the service down, we'll give account holders at
+      least 90 days' notice by email, so there's time to download everything.
+    </p>
+
+    <h2>Ending</h2>
+    <p>
+      You can stop using Classroom Stack and delete your account at any time, under Settings. We may close
+      an account that breaks these terms. Either way, the sections about your content, liability and the
+      law still apply.
+    </p>
+
+    <h2>Liability</h2>
+    <p>
+      As far as the law allows, we're not responsible for indirect losses, such as lost time or lost data,
+      and our total responsibility to you is limited to what you paid us in the 12 months before the
+      problem. Nothing here takes away rights you have under consumer protection law.
+    </p>
+
+    <h2>The law</h2>
+    <p>These terms are governed by the laws of British Columbia and the federal laws of Canada that apply there.</p>
+
+    <h2>Changes</h2>
+    <p>
+      If we change these terms, we'll update this page and its date. For a big change, we'll email
+      account holders at least 30 days before it applies.
+    </p>
+
+    <h2>Contact</h2>
+    <p>Questions about these terms: <a href={CONTACT}>{CONTACT_LABEL}</a>.</p>
+  </article>
+</Page>

@@ -1,0 +1,131 @@
+---
+import Page from '../../layouts/Page.astro';
+import { CONTACT, CONTACT_LABEL } from '../../site.js';
+const updated = 'November 30, 2026';
+---
+<Page title="Privacy" active="privacy" heading="Privacy"
+  description="How Classroom Stack handles your work and your students' information: in your browser by default, never sold, no ads, no tracking."
+  lede="Your work is yours. Student information stays on your computer unless you decide otherwise.">
+  <article class="prose">
+    <p class="note">Last updated {updated}. A short draft for the first open release.</p>
+
+    <h2>The short version</h2>
+    <ul>
+      <li>Without an account, everything stays in your browser, on your computer. We never receive it.</li>
+      <li>The app has no ads, no tracking and no analytics, and it makes no calls to other companies. The only exceptions are things you add yourself, like a YouTube video or a web page.</li>
+      <li>Students never need accounts. Only a class quiz or buzzers ask for a name to show on the board (a nickname is fine), and it's gone within two hours.</li>
+      <li>Class lists, attendance and behaviour notes stay on your computer. With an account, you can choose to keep one class's student information in your account too.</li>
+      <li>We never sell or rent anyone's information.</li>
+      <li>You can download everything, or delete your account, at any time.</li>
+    </ul>
+
+    <h2>Using Classroom Stack without an account</h2>
+    <p>
+      Your stacks, screens, files, class lists and settings are saved in your browser's own storage on
+      your computer. They don't come to us. Downloading a backup saves a file to your computer, and
+      linking a folder only reads it, in your browser.
+    </p>
+    <p>
+      Some tools show things from other websites only when you add them: a YouTube or Vimeo video
+      (YouTube's privacy-enhanced mode), a web page you embed, or a link you open. Those sites have their
+      own privacy policies. The kid-safe search opens results in a new tab.
+    </p>
+
+    <h2>With an account</h2>
+    <p>When you make an account, we keep:</p>
+    <ul>
+      <li>your email address and, if you give it, your name;</li>
+      <li>your password, stored only as a scrambled hash (we can't read it), or, if you sign in with Google, the email address and name Google tells us (nothing else from your Google account);</li>
+      <li>a copy of your stacks, screens, settings and the files you add, so they're on every computer where you sign in;</li>
+      <li>student information only for a class where you turned off "Keep student information on this computer only". If you turn it back on, we delete that class's student information from the server straight away.</li>
+    </ul>
+    <p>
+      Only you can see your account's work. Teachers in a team you join see the stacks you share with
+      that team. Anyone with a share link sees that one shared stack, without your notes. We look at
+      your account only to keep the service running, or when you ask us for help.
+    </p>
+
+    <h2>Students' own devices</h2>
+    <p>
+      For a poll, an exit ticket or a word cloud on their own devices, students type a code. Their device
+      sends only the answer and a random number kept on that device (so a second answer replaces the
+      first). There are no names, accounts or cookies. For a class quiz or buzzers, students also type a
+      name to show on the board; a nickname is fine. Everything is kept in the server's memory only, and
+      it's gone when you end it, or two hours after it was last used.
+    </p>
+
+    <h2>Cookies</h2>
+    <p>
+      The app sets one cookie, and only when you sign in: it keeps you signed in, for up to 30 days. There
+      are no advertising or tracking cookies. This website sets no cookies at all.
+    </p>
+
+    <h2>Payments</h2>
+    <p>
+      Stripe processes Pro payments. Card details go straight to Stripe's own payment page, and we never
+      see or store them. We keep only Stripe's customer and subscription numbers, your plan, and when
+      it runs out.
+    </p>
+
+    <h2>Email</h2>
+    <p>
+      We email you only about your account: a welcome, password resets and changes, team invitations,
+      and billing. We never send marketing email without your consent, and you can withdraw that consent
+      at any time.
+    </p>
+
+    <h2>How long we keep it, and deleting it</h2>
+    <p>
+      We keep your account's information while you have an account. Delete your account in
+      Settings: we delete your work, files and account straight away, and copies in our backups are
+      gone within 30 days. Download everything first if you'd like a copy; it opens in any browser.
+    </p>
+
+    <h2>Where it's kept</h2>
+    <p>
+      Accounts on classroomstack.com are kept on servers in Canada. A school that runs Classroom Stack on
+      its own server keeps everything there; we never receive any of it.
+    </p>
+
+    <h2>Who helps us run it</h2>
+    <ul>
+      <li>Our hosting provider, for the servers in Canada.</li>
+      <li>Stripe, for payments.</li>
+      <li>Google, only if you choose to sign in with Google.</li>
+      <li>An email delivery service, for account emails.</li>
+    </ul>
+    <p>Each only gets what it needs for that job.</p>
+
+    <h2>Security</h2>
+    <p>
+      Everything travels over HTTPS. Passwords, sign-in sessions and emailed links are stored only as
+      hashes. Each account's work is kept apart from every other's. We follow the OWASP Application
+      Security Verification Standard, level 1.
+    </p>
+
+    <h2>Your rights</h2>
+    <p>
+      You can ask to see, correct or delete the information we hold about you. Write
+      to <a href={CONTACT}>{CONTACT_LABEL}</a>. We'll answer within 30 days. If you're not satisfied,
+      you can contact the Office of the Information and Privacy Commissioner for British Columbia.
+    </p>
+
+    <h2 id="districts">For school districts and privacy officers</h2>
+    <p>A summary for a privacy impact assessment:</p>
+    <table>
+      <tr><th>Question</th><th>Answer</th></tr>
+      <tr><td>Student accounts</td><td>None. Students never sign in.</td></tr>
+      <tr><td>Student information collected</td><td>None by default. Class lists, attendance and behaviour notes are in the teacher's browser only. A teacher can choose to sync them, class by class.</td></tr>
+      <tr><td>Student devices</td><td>Anonymous answers for polls, exit tickets and word clouds; for a class quiz or buzzers, a name or nickname the student types. Kept in memory, deleted when it ends or within two hours.</td></tr>
+      <tr><td>Teacher information</td><td>Email, optional name, hashed password, and the teacher's own work.</td></tr>
+      <tr><td>Where it's stored</td><td>In the browser (free use); on servers in Canada (accounts); or on the district's own server (self-hosting).</td></tr>
+      <tr><td>Third parties</td><td>Hosting (Canada), Stripe (payments, teacher only), email delivery. No advertising or analytics.</td></tr>
+      <tr><td>Retention</td><td>While the account exists; deleted on request, with backups gone within 30 days.</td></tr>
+      <tr><td>Security</td><td>HTTPS, hashed credentials, workspace isolation, OWASP ASVS level 1.</td></tr>
+      <tr><td>Keeping it all in the district</td><td>Self-host on a district server: <a href="/self-host/">the guide</a>.</td></tr>
+    </table>
+
+    <h2>Changes</h2>
+    <p>If we change this policy, we'll update this page and its date. For a big change, we'll email account holders first.</p>
+  </article>
+</Page>

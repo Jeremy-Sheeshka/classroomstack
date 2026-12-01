@@ -1,0 +1,44 @@
+---
+import { tools } from '../site.js';
+// The essential widgets, introduced in depth.
+const widgets = [
+  ['timer.svg','Timer','Countdowns for activities and transitions. Visible to the whole class.'],
+  ['clock.svg','Clock & agenda','Keep the day visible for everyone.'],
+  ['poll.svg','Poll','Quick class polls, answered on the board.'],
+  ['sound-level.svg','Noise meter','Real-time class volume, at a glance.'],
+  ['random-name.svg','Random picker','Pick students fairly with a spin.'],
+  ['scoreboard.svg','Scoreboard','Track points live, right on the screen.'],
+  ['group-maker.svg','Groups','Split the class into groups, fast.'],
+  ['traffic-light.svg','Traffic light','A quick visual signal for the room.'],
+  ['dice.svg','Dice','Roll a die on the big screen.'],
+  ['stopwatch.svg','Stopwatch','Time quick activities with a tap.'],
+];
+---
+<section class="meet-stack" id="features" data-od-id="meet-the-stack">
+  <div class="container">
+    <div class="section-label reveal">
+      <span class="eyebrow">Meet the stack</span>
+      <h2>A stack of tools, not a pile of tabs.</h2>
+      <p class="lede">
+        Every tool lives on one screen. Project it, tap what you need, and teach.
+        The tools you use every day sit on your dock, and everything else is a quick search away.
+        No juggling five different apps or a wall of browser tabs.
+      </p>
+    </div>
+    <div class="widget-grid">
+      {widgets.map(([src, name, desc]) => (
+        <article class="widget-card reveal" data-od-id={'widget-' + src.replace('.svg','')}>
+          <span class="widget-icon-tile wc-icon"><img src={'/widgets-new/' + src} alt="" loading="lazy" width="46" height="46" /></span>
+          <h3>{name}</h3>
+          <p>{desc}</p>
+        </article>
+      ))}
+    </div>
+    <p class="see-all reveal"><a href="/tools/" class="btn btn-secondary">See all {tools.length} tools</a></p>
+  </div>
+</section>
+
+<style>
+  .see-all { text-align: center; margin-top: 28px; }
+</style>
+

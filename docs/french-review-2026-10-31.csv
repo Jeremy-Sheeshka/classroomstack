@@ -1,0 +1,408 @@
+﻿Key,English,Before,After,Why
+stack.smaller,Make {name} smaller,Rendre {name} plus petit,Rapetisser {name},"Agreement: ""plus petit"" was wrong for feminine tools (la Minuterie); the verb needs none, like the shortcut list"
+stack.bigger,Make {name} bigger,Rendre {name} plus grand,Agrandir {name},Same: no agreement needed
+stack.saveWidget,Save {name} for reuse,Garder {name} pour le réutiliser,Garder {name} dans Outils enregistrés,"""pour le réutiliser"" was wrong for feminine tools; also says where it goes"
+stack.saveWidgetPrompt,"Name this tool. It will be under Saved tools in All tools, ready to add to any screen.","Nommez cet outil. Il sera dans Outils enregistrés, sous Tous les outils, prêt à ajouter à n'importe quel écran.","Nommez cet outil. Il sera dans Outils enregistrés, sous Tous les outils, prêt à être ajouté à n'importe quel écran.","""prêt à ajouter"" → ""prêt à être ajouté"""
+stack.placing,Tap where {name} goes. Esc leaves it where it is.,Touchez l'endroit où mettre {name}. Échap le laisse où il est.,Touchez l'endroit où placer {name}. Échap pour annuler.,"""le laisse où il est"" was wrong for feminine tools"
+backup.done,"Backup downloaded. Keep it somewhere safe, like your school drive.","Sauvegarde téléchargée. Gardez-la en lieu sûr, comme dans le lecteur de l'école.","Sauvegarde téléchargée. Gardez-la en lieu sûr, par exemple sur le lecteur réseau de l'école.","""school drive"" is the school's network drive"
+widgets.media.slidesHelp,The slideshow plays every picture in that picture's folder.,Le diaporama fait jouer toutes les images du dossier de cette image.,Le diaporama fait défiler toutes les images du dossier de cette image.,"""fait jouer"" → ""fait défiler"" for pictures"
+widgets.media.play,Play,Jouer,Lire,"Play in a media player is ""Lire"" (as in Windows and most players)"
+widgets.media.seconds,Seconds each,Secondes chacune,Secondes par image,"""Secondes chacune"" was unclear"
+widgets.quizGame.needsPro,Playing on students' devices comes with Pro.,Jouer sur les appareils des élèves vient avec Pro.,Jouer sur les appareils des élèves fait partie de Pro.,"""vient avec"" is a calque of ""comes with"""
+widgets.thermometer.body,Body,Corps,Corps humain,The mark is body temperature
+widgets.metric.kind,What to measure,Quoi mesurer,Ce qu'on mesure,"""Quoi mesurer"" is colloquial"
+widgets.flipTiles.help,"One tile per line. Write ""front | back"", or just the back and the tiles are numbered.","Une tuile par ligne. Écrivez « devant | derrière », ou seulement le derrière et les tuiles sont numérotées.","Une tuile par ligne. Écrivez « recto | verso », ou seulement le verso : les tuiles sont alors numérotées.","""devant | derrière"" → the usual ""recto | verso"""
+widgets.wordCloud.needsPro,Word clouds on students' devices come with Pro.,Les nuages de mots sur les appareils des élèves viennent avec Pro.,Les nuages de mots sur les appareils des élèves font partie de Pro.,"""viennent avec"" is a calque of ""come with"""
+widgets.wordCloud.showHidden.one,Show the {n} word taken out,Montrer le {n} mot retiré,Montrer {n} mot retiré,"""le 1 mot"" read oddly"
+widgets.wordCloud.empty,"No words yet. Type some below, or let students send theirs.","Pas encore de mots. Tapez-en en bas, ou laissez les élèves envoyer les leurs.","Pas encore de mots. Tapez-en ci-dessous, ou laissez les élèves envoyer les leurs.","""en bas"" → ""ci-dessous"""
+widgets.hallPass.goingTo,Going to,Va à,Destination,"A label, not a sentence (""Va à"")"
+widgets.hallPass.places.water,Water,Boire,Abreuvoir,"A water fountain at school is an ""abreuvoir"" in Canadian French"
+widgets.hallPass.atATime,How many out at a time,Combien dehors à la fois,Combien peuvent sortir à la fois,"""Combien dehors"" was telegraphic"
+widgets.hallPass.max.one,{n} out at a time,{n} dehors à la fois,{n} élève à la fois,Clearer
+widgets.hallPass.max.other,{n} out at a time,{n} dehors à la fois,{n} élèves à la fois,Clearer
+widgets.hallPass.outNow,Out now,Dehors en ce moment,Hors de la classe,"""Dehors"" means outdoors"
+widgets.dismissal.leaves,{name} has gone,{name} est parti,Départ de {name},"""est parti"" doesn't agree for a girl"
+widgets.learningGoals.help,"The goal on the first line, then a success criterion (""I can…"") on each line after.","Le but sur la première ligne, puis un critère de réussite (« Je peux… ») sur chaque ligne suivante.","L'intention sur la première ligne, puis un critère de réussite (« Je peux… ») sur chaque ligne suivante.","The tool is now ""Intentions d'apprentissage"", the term the lesson planner uses"
+widgets.learningGoals.editLabel,The goal and the success criteria,Le but et les critères de réussite,L'intention et les critères de réussite,Same
+widgets.rubric.levels.0,Emerging,Émergent,Émergente,"The BC Ministry's French proficiency scale: Émergente, En voie d'acquisition, Acquise, Approfondie (it describes ""la compétence"")"
+widgets.rubric.levels.2,Proficient,Acquis,Acquise,BC proficiency scale (see Émergente)
+widgets.rubric.levels.3,Extending,Approfondi,Approfondie,BC proficiency scale (see Émergente)
+widgets.rubric.sampleRows.1,"Organization | My writing jumps around. | My writing has a beginning and an end. | My writing goes in order: a beginning, a middle and an end. | My writing flows and pulls the reader along.","Organisation | Mon texte saute d'une chose à l'autre. | Mon texte a un début et une fin. | Mon texte suit un ordre : un début, un milieu et une fin. | Mon texte coule et entraîne le lecteur.","Organisation | Mon texte saute d'une chose à l'autre. | Mon texte a un début et une fin. | Mon texte suit un ordre : un début, un milieu et une fin. | Mon texte est fluide et captive le lecteur.","""coule et entraîne"" → ""est fluide et captive"""
+widgets.stickyNotes.sample.1,Ask about the field trip,Demander pour la sortie,Se renseigner sur la sortie,"""Demander pour"" is a calque"
+widgets.venn.sampleItems.4,pets,animaux,animaux de compagnie,"""pets"": ""animaux"" alone is true of birds too"
+widgets.venn.both.one,{n} in more than one,{n} dans plus d'un,{n} dans plus d'un cercle,Clearer
+widgets.venn.both.other,{n} in more than one,{n} dans plus d'un,{n} dans plus d'un cercle,Clearer
+widgets.crossword.unplaced,Didn't fit: {words},N'ont pas trouvé de place : {words},Pas pu être placés : {words},"""N'ont pas trouvé de place"" read oddly"
+widgets.birthdayCake.denied,The microphone is blocked: tap the flames instead.,Le micro est bloqué : touchez les flammes plutôt.,Le micro est bloqué : touchez plutôt les flammes.,Word order
+widgets.birthdayCake.noMic,No microphone here: tap the flames instead.,Pas de micro ici : touchez les flammes plutôt.,Pas de micro ici : touchez plutôt les flammes.,Word order
+widgets.certificates.sampleAwards.3,Math whiz | for amazing problem solving,As des maths | pour de superbes solutions,As des maths | pour sa superbe résolution de problèmes,"Closer to ""amazing problem solving"""
+widgets.certificates.design,Design,Modèle,Style,"""Modèle"" is the app's word for a template; ""Look"" is ""Style"" elsewhere"
+widgets.steps.help,"One step a line. For a story, start each line with who's speaking, like 🦊 Fox: Hello! For an animation or a simulation, paste its link into the Embed tool.","Une étape par ligne. Pour une histoire, commencez chaque ligne par qui parle, comme 🦊 Renard : Bonjour! Pour une animation ou une simulation, collez son lien dans l'outil Intégrer.","Une étape par ligne. Pour une histoire, commencez chaque ligne par qui parle, comme 🦊 Renard : Bonjour! Pour une animation ou une simulation, collez son lien dans l'outil Page intégrée.","The tool is called ""Page intégrée"""
+widgets.getToKnow.hotSeatPrompts.1,"The class asks kind questions: favourites, hobbies, dreams.","La classe pose des questions gentilles : ce qu'elle aime, ses passe-temps, ses rêves.","La classe pose des questions gentilles : ses goûts, ses passe-temps, ses rêves.","""ce qu'elle aime"" could mean the class"
+widgets.getToKnow.hotSeatPrompts.2,The person in the hot seat can pass on any question.,La personne sur la chaise chaude peut passer n'importe quelle question.,La personne sur la chaise chaude peut passer son tour à n'importe quelle question.,"""passer une question"" → ""passer son tour"""
+widgets.buzzers.offNow,The buzzers are off.,Les buzzers sont fermés.,Les buzzers sont désactivés.,"""fermés"" → ""désactivés"", with Activer/Désactiver"
+widgets.buzzers.needsPro,Buzzers on students' devices come with Pro.,Les buzzers sur les appareils des élèves viennent avec Pro.,Les buzzers sur les appareils des élèves font partie de Pro.,"""viennent avec"" is a calque of ""come with"""
+widgets.buzzers.off,Turn the buzzers off,Fermer les buzzers,Désactiver les buzzers,"""Fermer"" → ""Désactiver"""
+widgets.buzzers.on,Turn the buzzers on,Ouvrir les buzzers,Activer les buzzers,"""Ouvrir"" → ""Activer"""
+widgets.activityClock.sample.3,Share | 10,Partage | 10,Mise en commun | 10,"""Share"" in a lesson is a ""mise en commun"""
+widgets.maps.mode,What to do,Quoi faire,Que faire,"""Quoi faire"" is colloquial"
+widgets.rhythmBuilder.counting,Counting,Compter,Comptage,"A label beside ""Syllabes"" and ""Rien"": a noun"
+widgets.journal.topics.imagine,Imagine,Imagine,Imagination,"A topic label, not the verb"
+widgets.journal.topics.learning,Learning,Apprendre,Apprentissage,A topic label: the noun
+widgets.journal.bank.me.0,What is one thing you are proud of?,Nomme une chose dont tu es fier.,Nomme une chose dont tu es fier ou fière.,"Both forms, as in the other student prompts"
+widgets.journal.bank.me.1,What makes you feel happy?,Qu'est-ce qui te rend heureux?,Qu'est-ce qui te rend heureux ou heureuse?,"Both forms, as in the other student prompts"
+widgets.journal.bank.me.3,What is something new you would like to try?,Qu'est-ce que tu aimerais essayer de nouveau?,Quelle nouvelle chose aimerais-tu essayer?,"""essayer de nouveau"" means ""try again"""
+widgets.journal.bank.feelings.0,What are you grateful for today?,Pour quoi es-tu reconnaissant aujourd'hui?,Pour quoi es-tu reconnaissant ou reconnaissante aujourd'hui?,Both forms
+widgets.journal.bank.feelings.1,Write about a time you were kind to someone.,Raconte une fois où tu as été gentil avec quelqu'un.,Raconte une fois où tu as été gentil ou gentille avec quelqu'un.,Both forms
+widgets.journal.bank.opinion.2,Should every classroom have a pet? Why or why not?,Chaque classe devrait-elle avoir un animal? Pourquoi?,Chaque classe devrait-elle avoir un animal? Pourquoi ou pourquoi pas?,"""Why or why not?"" was cut short"
+widgets.journal.random,Surprise me,Surprends-moi,Surprenez-moi,"A button for the teacher: ""vous"""
+widgets.journal.prompts.1,What are you grateful for today?,Pour quoi es-tu reconnaissant aujourd'hui?,Pour quoi es-tu reconnaissant ou reconnaissante aujourd'hui?,Both forms (as in the topic list)
+widgets.journal.prompts.4,Write about a time you were kind to someone.,Raconte une fois où tu as été gentil avec quelqu'un.,Raconte une fois où tu as été gentil ou gentille avec quelqu'un.,Both forms
+widgets.journal.prompts.8,What is something new you would like to try?,Qu'est-ce que tu aimerais essayer de nouveau?,Quelle nouvelle chose aimerais-tu essayer?,"""essayer de nouveau"" means ""try again"""
+widgets.journal.prompts.11,What is one thing you are proud of?,Nomme une chose dont tu es fier.,Nomme une chose dont tu es fier ou fière.,Both forms
+widgets.journal.prompts.18,What makes you feel happy?,Qu'est-ce qui te rend heureux?,Qu'est-ce qui te rend heureux ou heureuse?,Both forms
+widgets.timer.left,Time left {time},Temps restant {time},Temps restant : {time},A colon before the time
+widgets.timer.leftTap,Time left {time}. Tap to change.,Temps restant {time}. Touchez pour changer.,Temps restant : {time}. Touchez pour changer.,A colon before the time
+widgets.timer.pauseLeft,"Pause, {time} left","Pause, {time} restant","Pause, il reste {time}","""{time} restant"" read oddly"
+widgets.timer.startLeft,"Start, {time} left","Démarrer, {time} restant","Démarrer, il reste {time}",Same
+widgets.noise.calibrateHelp,"Press when the room is quiet: it then reads about 40 dB. Every microphone hears differently, so decibels here are an estimate.","Appuyez quand la classe est calme : elle affiche alors environ 40 dB. Chaque micro entend différemment, alors les décibels sont une estimation.","Appuyez quand la classe est calme : le sonomètre affiche alors environ 40 dB. Chaque micro entend différemment, alors les décibels sont une estimation.","""elle affiche"" seemed to mean the class"
+widgets.video.hint,YouTube plays in its privacy-enhanced mode.,YouTube joue dans son mode de confidentialité renforcée.,YouTube s'affiche en mode Confidentialité avancée.,YouTube's own French name for the mode
+widgets.ticket.presets.3,How would you explain this to a friend?,Comment l'expliquerais-tu à un ami?,Comment l'expliquerais-tu à un ami ou une amie?,Both forms
+widgets.poll.qr,QR code to join this poll,Code QR pour joindre ce sondage,Code QR pour participer à ce sondage,"""joindre ce sondage"" is a calque of ""join"""
+widgets.poll.needsPro,Live polls on students' devices come with Pro.,Les sondages sur les appareils des élèves viennent avec Pro.,Les sondages sur les appareils des élèves font partie de Pro.,"""viennent avec"" is a calque"
+widgets.metronome.faster,Faster,Plus vite,Plus rapide,"Pairs with ""Plus lent"""
+widgets.timetable.blocks.meeting,Morning meeting,Rassemblement du matin,Causerie du matin,The usual name for the morning circle in Canadian French schools
+widgets.countdown.what,What are we counting down to?,Quel est le compte à rebours?,Quel événement attendons-nous?,"""Quel est le compte à rebours?"" didn't ask what we're counting down to"
+widgets.embed.hint,"Paste a link from Google Slides, Docs, Sheets, Drive or Forms, Canva, YouTube or Vimeo, or any web page. If it stays blank, that site doesn't allow being shown here: use a Link instead.","Collez un lien de Google Slides, Docs, Sheets, Drive ou Forms, de Canva, de YouTube ou de Vimeo, ou de n'importe quelle page Web. Si la page reste vide, ce site ne permet pas d'être montré ici : utilisez plutôt un Lien.","Collez un lien de Google Slides, Docs, Sheets, Drive ou Forms, de Canva, de YouTube ou de Vimeo, ou de n'importe quelle page Web. Si la page reste vide, ce site ne permet pas qu'on l'affiche ici : utilisez plutôt un Lien.","""ne permet pas d'être montré"" read oddly"
+widgets.workSymbols.partner,Work with a partner,Travail avec un partenaire,Travail à deux,"Shorter, and neither masculine nor feminine"
+widgets.music.what,What to play,Quoi jouer,Que jouer,"""Quoi jouer"" is colloquial"
+widgets.doNow.empty,Tap Edit to write today's warm-up.,Touchez Modifier pour écrire l'activité du jour.,Touchez Modifier pour écrire la mise en route du jour.,Same name as the tool
+widgets.doNow.starterWeek.2,"Which is greater, 3/4 or 2/3? How do you know? | 3/4 (9/12 is more than 8/12)","Lequel est le plus grand : 3/4 ou 2/3? Comment le sais-tu? | 3/4 (9/12, c'est plus que 8/12)","Laquelle est la plus grande : 3/4 ou 2/3? Comment le sais-tu? | 3/4 (9/12, c'est plus que 8/12)",A fraction is feminine (as in the template with the same question)
+widgets.doNow.starterWeek.3,"Round 4,867 to the nearest hundred. | 4,900",Arrondis 4 867 à la centaine près. | 4 900,Arrondis 4 867 à la centaine près. | 4 900,"A non-breaking space in numbers, so they never split across lines"
+widgets.doNow.fromList,The next one each school day,La suivante à chaque jour d'école,"La suivante, chaque jour d'école","""à chaque jour"" → ""chaque jour"""
+widgets.doNow.timeUp,Time's up: reset,Terminé : réinitialiser,Temps écoulé : réinitialiser,"Closer to ""Time's up"""
+widgets.agenda.timeUp,Time's up,Terminé,Temps écoulé,"Closer to ""Time's up"""
+widgets.participation.showCounts,Show counts,Montrer les nombres,Montrer les décomptes,"Matches ""décomptes"" in the download help"
+widgets.participation.hideCounts,Hide counts,Masquer les nombres,Masquer les décomptes,Same
+widgets.groups.empty,Add your students and make groups in one tap.,Ajoutez vos élèves et faites des équipes en un seul toucher.,Ajoutez vos élèves et faites des équipes d'un seul coup.,"""en un seul toucher"" read oddly"
+widgets.picker.spin,Spin,Tourner,Faire tourner,"""Tourner"" alone reads as intransitive"
+widgets.jobs.defaults.1,Door holder,Portier,Responsable de la porte,Neither masculine nor feminine: jobs go round the whole class
+widgets.jobs.defaults.2,Messenger,Messager,Responsable des messages,Same
+widgets.jobs.defaults.6,Plant waterer,Arroseur des plantes,Responsable des plantes,Same
+widgets.checklist.steps.arrival.1,Hand in notes and forms,Remets les notes et les formulaires,Remets les messages et les formulaires,"""notes"" can mean marks"
+widgets.checklist.steps.arrival.2,Sharpen two pencils,Taille deux crayons,Aiguise deux crayons,"""aiguiser"" is the Canadian French verb for pencils"
+widgets.checklist.steps.cleanup.3,Push in your chair,Pousse ta chaise,Rentre ta chaise,"""Pousse ta chaise"" is a calque; the same phrase elsewhere says ""rentrée"""
+widgets.checklist.steps.dismissal.1,Take home your notes,Apporte tes notes à la maison,Rapporte tes messages à la maison,"""rapporter"" for taking home; ""notes"" can mean marks"
+widgets.checklist.steps.independent.1,Try it on your own first,Essaie d'abord seul,Essaie d'abord par toi-même,"""seul"" leaves out girls"
+widgets.flashcards.known.one,{n} known,{n} sue,{n} connue,"""sue"" is correct but reads oddly"
+widgets.flashcards.known.other,{n} known,{n} sues,{n} connues,Same
+widgets.flashcards.allKnown,Every card is known. Well done!,Toutes les cartes sont sues. Bravo!,Toutes les cartes sont connues. Bravo!,Same
+widgets.baseten.modes.decimal,Decimals,Décimales,Nombres décimaux,"""Décimales"" means decimal places"
+widgets.baseten.hint,Drag a block back to the tray to put it away. Double-tap a block to break it into 10.,Glissez un bloc dans le plateau pour le ranger. Touchez deux fois un bloc pour le défaire en 10.,Glissez un bloc dans le plateau pour le ranger. Touchez deux fois un bloc pour le décomposer en 10.,"""décomposer"", the math word"
+widgets.money.hint,Drag money back to the tray to put it away. Double-tap it to trade for smaller change.,Glissez l'argent dans le plateau pour le ranger. Touchez-le deux fois pour l'échanger contre plus petit.,Glissez l'argent dans le plateau pour le ranger. Touchez-le deux fois pour l'échanger contre de la petite monnaie.,"""contre plus petit"" was cut short"
+widgets.words.readIt,Read it,Le lire,Lire le mot,"""Le lire"" was unclear on its own"
+widgets.fractions.labels.decimal,Decimals,Décimales,Décimaux,"""Décimales"" means decimal places"
+widgets.numberLine.modes.decimal,Decimals,Décimales,Nombres décimaux,"""Décimales"" means decimal places"
+widgets.numberLine.jumpHelp,"Tap a mark to start a jump, then tap where it lands.","Touchez une marque pour commencer un bond, puis touchez où il arrive.","Touchez une marque pour commencer un bond, puis touchez l'endroit où il arrive.","""touchez où"" → ""touchez l'endroit où"""
+widgets.numberLine.jumpFrom,Jump from {n}: now tap where it lands,Bond à partir de {n} : touchez maintenant où il arrive,Bond à partir de {n} : touchez maintenant l'endroit où il arrive,Same
+widgets.teachingClock.am,☀️ Before noon,☀️ Avant midi,☀️ Avant-midi,The Canadian French word for the morning half
+widgets.teachingClock.pm,🌙 After noon,🌙 Après midi,🌙 Après-midi,"""après-midi"" takes a hyphen"
+widgets.teachingClock.switchHalf,Switch between before and after noon,Passer d'avant midi à après midi,Passer de l'avant-midi à l'après-midi,Same
+widgets.stations.timeLeft,Time left {time},Temps restant {time},Temps restant : {time},A colon before the time
+widgets.tenFrame.parts,{a} red and {b} yellow,{a} rouges et {b} jaunes,Rouges : {a} · jaunes : {b},"""1 rouges"" was wrong; this form needs no plural"
+widgets.arrays.splitHelp,Tap between columns or rows to split the array,Touchez entre les colonnes ou les rangées pour séparer la matrice,Touchez entre les colonnes ou les rangées pour séparer la disposition rectangulaire,"""matrice"" is the high-school word; elementary math says ""disposition rectangulaire"""
+widgets.geoboard.undo,Undo peg,Annuler le clou,Annuler le dernier clou,Clearer
+widgets.geoboard.area,Area {a} square units,Aire {a} unités carrées,Aire : {a} unités carrées,A colon before the measure
+widgets.geoboard.perimeter,Perimeter {p} units,Périmètre {p} unités,Périmètre : {p} unités,Same
+widgets.geoboard.perimeterApprox,Perimeter about {p} units,Périmètre environ {p} unités,Périmètre : environ {p} unités,Same
+widgets.wordSearch.sample,"orca
+ferry
+harbour
+rain
+kelp
+heron
+tide
+dock","orque
+traversier
+port
+pluie
+varech
+héron
+marée
+quai",épaulard / traversier / port / pluie / varech / héron / marée / quai,"""épaulard"", as everywhere else in the app"
+widgets.wordSearch.skipped,Didn't fit: {words},N'entrent pas : {words},Pas pu être placés : {words},The same words as the crossword
+widgets.memory.oneTeam,Just us,Juste nous,Toute la classe,"""Juste nous"" is a calque of ""Just us"""
+widgets.quiz.sample,"Canada | 100 | What is the capital of Canada? | Ottawa
+Canada | 200 | Which ocean touches British Columbia? | The Pacific
+Canada | 300 | How many provinces does Canada have? | Ten
+Science | 100 | What do plants need from the sun? | Light
+Science | 200 | What is water vapour? | Water as a gas
+Science | 300 | Which planet is known as the red planet? | Mars
+Math | 100 | 7 × 8 | 56
+Math | 200 | How many sides does a hexagon have? | Six
+Math | 300 | What is half of 3/4? | 3/8
+Words | 100 | The opposite of shallow | Deep
+Words | 200 | A word that means very big | Huge (or enormous)
+Words | 300 | How many syllables in harbour? | Two","Canada | 100 | Quelle est la capitale du Canada? | Ottawa
+Canada | 200 | Quel océan touche la Colombie-Britannique? | Le Pacifique
+Canada | 300 | Combien de provinces le Canada compte-t-il? | Dix
+Sciences | 100 | De quoi les plantes ont-elles besoin du soleil? | De lumière
+Sciences | 200 | Qu'est-ce que la vapeur d'eau? | De l'eau à l'état gazeux
+Sciences | 300 | Quelle planète appelle-t-on la planète rouge? | Mars
+Maths | 100 | 7 × 8 | 56
+Maths | 200 | Combien de côtés un hexagone a-t-il? | Six
+Maths | 300 | Quelle est la moitié de 3/4? | 3/8
+Mots | 100 | Le contraire de « peu profond » | Profond
+Mots | 200 | Un mot qui veut dire « très grand » | Énorme (ou gigantesque)
+Mots | 300 | Combien de syllabes dans « traversier »? | Trois","Canada | 100 | Quelle est la capitale du Canada? | Ottawa
+Canada | 200 | Quel océan touche la Colombie-Britannique? | Le Pacifique
+Canada | 300 | Combien de provinces le Canada compte-t-il? | Dix
+Sciences | 100 | Qu'est-ce que le soleil donne aux plantes? | De la lumière
+Sciences | 200 | Qu'est-ce que la vapeur d'eau? | De l'eau à l'état gazeux
+Sciences | 300 | Quelle planète appelle-t-on la planète rouge? | Mars
+Maths | 100 | 7 × 8 | 56
+Maths | 200 | Combien de côtés un hexagone a-t-il? | Six
+Maths | 300 | Quelle est la moitié de 3/4? | 3/8
+Mots | 100 | Le contraire de « peu profond » | Profond
+Mots | 200 | Un mot qui veut dire « très grand » | Énorme (ou gigantesque)
+Mots | 300 | Combien de syllabes dans « traversier »? | Trois","""avoir besoin de … du soleil"" was awkward"
+widgets.quiz.used,answered,déjà répondue,déjà jouée,"""une question répondue"" is an anglicism"
+widgets.bingo.wordsSample,"harbour
+ferry
+orca
+heron
+kelp
+tide
+rain
+dock
+canoe
+salmon
+seagull
+lighthouse
+anchor
+sunset
+storm
+whale
+crab
+shell
+wave
+boat
+beach
+rock
+fog
+moon
+star
+forest","port
+traversier
+orque
+héron
+varech
+marée
+pluie
+quai
+canot
+saumon
+goéland
+phare
+ancre
+coucher de soleil
+tempête
+baleine
+crabe
+coquillage
+vague
+bateau
+plage
+rocher
+brume
+lune
+étoile
+forêt","port
+traversier
+épaulard
+héron
+varech
+marée
+pluie
+quai
+canot
+saumon
+goéland
+phare
+ancre
+coucher de soleil
+tempête
+baleine
+crabe
+coquillage
+vague
+bateau
+plage
+rocher
+brume
+lune
+étoile
+forêt","""épaulard"", as everywhere else in the app"
+widgets.bingo.say,Say it,Le dire,Annoncer,"""Le dire"" was unclear on its own"
+widgets.merge.help,"Swipe, or use the arrow keys: matching tiles join and double.","Glisse, ou utilise les flèches : les tuiles pareilles se joignent et doublent.","Glisse, ou utilise les flèches : les tuiles identiques fusionnent et doublent.","""pareilles se joignent"" → ""identiques fusionnent"""
+widgets.wyr.wyrList.1,Would you rather have a pet orca | or a pet bald eagle?,Préférerais-tu avoir une orque | ou un pygargue à tête blanche comme animal?,Préférerais-tu avoir un épaulard | ou un pygargue à tête blanche comme animal?,"""épaulard"", as everywhere else in the app"
+widgets.wyr.wyrList.5,Would you rather have snow all year | or summer all year?,Préférerais-tu de la neige toute l'année | ou l'été toute l'année?,Préférerais-tu avoir de la neige toute l'année | ou l'été toute l'année?,The first half needed a verb
+widgets.coords.call,Call it,Appeler,Annoncer,"In this game a point is ""annoncé"""
+widgets.coords.results.sunk,"Hit, and the ship sinks!","Touché, et le navire coule!","Touché, coulé!",The game's classic call
+widgets.coords.shipsHelp,"Four ships are hidden on the grid. Call a point, like (3, 4).","Quatre navires sont cachés sur la grille. Appelez un point, comme (3; 4).","Quatre navires sont cachés sur la grille. Annoncez un point, comme (3; 4).","""Appelez"" → ""Annoncez"""
+widgets.coords.calls.one,{n} call,{n} appel,{n} coup,"The game counts shots (""coups"")"
+widgets.coords.calls.other,{n} calls,{n} appels,{n} coups,Same
+widgets.coords.allSunk,Every ship found in {n} calls!,Tous les navires trouvés en {n} appels!,Tous les navires trouvés en {n} coups!,Same
+widgets.cards.thinkFirst,"Work it out, then show the answer.","Trouvez-la, puis affichez la réponse.","Trouvez la réponse, puis affichez-la.","""Trouvez-la"" came before what it stood for"
+widgets.cards.card,"{rank} of {suit}, worth {value}","{rank} de {suit}, vaut {value}","{rank} de {suit}, valeur {value}","More natural than ""vaut"""
+widgets.tangram.piece,"{name}: drag, or use the arrow keys; R turns it, F flips it","{name} : glissez, ou utilisez les flèches; R la tourne, F la retourne","{name} : glissez, ou utilisez les flèches; R pour tourner, F pour retourner","""la tourne"" didn't agree with masculine piece names (Grand triangle)"
+widgets.spectrogram.denied,The microphone is blocked. Allow it in the browser to use this.,Le micro est bloqué. Autorisez-le dans le navigateur pour utiliser ceci.,Le micro est bloqué. Autorisez-le dans le navigateur pour utiliser cet outil.,"""ceci"" was vague"
+widgets.spectrogram.none,This browser has no microphone to listen with.,Ce navigateur n'a pas de micro pour écouter.,Aucun micro n'est disponible dans ce navigateur.,More natural
+autoBackup.last,Last backup there: {day},Dernière sauvegarde là : {day},Dernière sauvegarde dans ce dossier : {day},"""là"" was vague"
+autoBackup.paused,Automatic backups are paused: the browser needs your permission again.,Les sauvegardes automatiques sont en pause : le navigateur a besoin de votre permission de nouveau.,Les sauvegardes automatiques sont en pause : le navigateur vous redemande la permission.,More natural
+classroom.behaviour.noticed,Noticed,Remarqué,Bons coups,The usual heading in Canadian French schools for behaviour worth praising
+classroom.behaviour.starter.5,Off task | concern | 0 | ⏸️,Distrait | préoccupation | 0 | ⏸️,Distraction | préoccupation | 0 | ⏸️,"A noun like the others (""Gentillesse"", ""Entraide""); ""Distrait"" was masculine"
+classroom.behaviour.kinds.positive,Noticed,Remarqué,Bons coups,The same heading as the buttons
+classroom.rewards.starter.5,🍁 | Lunch with the teacher | 30,🍁 | Dîner avec l'enseignant | 30,🍁 | Dîner avec l'enseignant ou l'enseignante | 30,Both forms
+classroom.planner.starterPeriods.0,Morning meeting | 8:50 | 9:05,Rassemblement du matin | 8:50 | 9:05,Causerie du matin | 8:50 | 9:05,The same name as the timetable's block
+classroom.lessons.addMaterials,Add from the Library,Ajouter de la Bibliothèque,Ajouter à partir de la Bibliothèque,"""Ajouter de la"" read as ""add some"""
+settings.motionFull,Full motion,Tout le mouvement,Mouvement complet,"""Tout le mouvement"" read oddly"
+settings.backupsHelp,"A backup is one file with all your classes, stacks, screens, tools and files. ""Add from a backup"" brings in anything missing and never deletes. ""Restore"" makes this computer match the backup exactly.","Une sauvegarde est un seul fichier avec toutes vos classes, piles, écrans, outils et fichiers. « Ajouter d'une sauvegarde » apporte ce qui manque et ne supprime jamais rien. « Restaurer » rend cet ordinateur identique à la sauvegarde.","Une sauvegarde est un seul fichier avec toutes vos classes, piles, écrans, outils et fichiers. « Ajouter à partir d'une sauvegarde » apporte ce qui manque et ne supprime jamais rien. « Restaurer » rend cet ordinateur identique à la sauvegarde.",Matches the button's new name
+settings.addFrom,Add from a backup,Ajouter d'une sauvegarde,Ajouter à partir d'une sauvegarde,"""Ajouter d'une sauvegarde"" read oddly"
+settings.restoredFrom.one,Restored {n} item from the backup of {date}.,{n} élément restauré de la sauvegarde du {date}.,{n} élément restauré à partir de la sauvegarde du {date}.,"""restauré de"" → ""restauré à partir de"""
+settings.restoredFrom.other,Restored {n} items from the backup of {date}.,{n} éléments restaurés de la sauvegarde du {date}.,{n} éléments restaurés à partir de la sauvegarde du {date}.,Same
+settings.addedFrom,Added {added} and updated {updated} items from the backup.,{added} éléments ajoutés et {updated} mis à jour à partir de la sauvegarde.,Ajouts depuis la sauvegarde : {added} · mises à jour : {updated},"""1 éléments ajoutés"" was wrong; this form needs no plural"
+routines.action.music,Play music,Jouer de la musique,Faire jouer de la musique,"""Jouer de la musique"" means playing an instrument"
+routines.editor.chooseSongs,Choose songs from the Library…,Choisir des chansons dans la bibliothèque…,Choisir des chansons dans la Bibliothèque…,"""Bibliothèque"" with a capital, as the app's Library is everywhere else"
+routines.ideas.donow.about,A five-minute warm-up with quiet music as a period starts.,"Une activité de cinq minutes, en musique douce, au début d'une période.","Une mise en route de cinq minutes, en musique douce, au début d'une période.",The same name as the tool
+music.noAudio,This browser can't play sound. Open Classroom Stack in an up-to-date browser to hear it.,Ce navigateur ne peut pas jouer de son. Ouvrez Classroom Stack dans un navigateur à jour pour l'entendre.,Ce navigateur ne peut pas lire de son. Ouvrez Classroom Stack dans un navigateur à jour pour l'entendre.,"""jouer de son"" → ""lire de son"""
+music.missing,That music is no longer in the Library.,Cette musique n'est plus dans la bibliothèque.,Cette musique n'est plus dans la Bibliothèque.,"Capital ""Bibliothèque"", as elsewhere"
+music.reconnect,Reconnect your music folder in the Library to play this.,Reconnectez votre dossier de musique dans la bibliothèque pour la jouer.,Reconnectez votre dossier de musique dans la Bibliothèque pour la faire jouer.,"Capital ""Bibliothèque""; ""la jouer"" → ""la faire jouer"""
+templates.none,"No templates yet. Open any stack and choose ""Save as template"" to make your own.",Pas encore de modèle. Ouvrez une pile et choisissez « Enregistrer comme modèle » pour faire le vôtre.,Pas encore de modèle. Ouvrez une pile et choisissez « Enregistrer comme modèle » pour créer le vôtre.,"""faire le vôtre"" → ""créer le vôtre"""
+templates.confirmDelete,"Delete your template ""{name}""? Stacks made from it stay.",Supprimer votre modèle « {name} »? Les piles faites à partir de lui restent.,Supprimer votre modèle « {name} »? Les piles créées à partir de ce modèle restent.,"""à partir de lui"" read oddly"
+join.buzz.off,The buzzers are off for now.,Les buzzers sont fermés pour le moment.,Les buzzers sont désactivés pour le moment.,"""désactivés"", as on the board"
+join.buzz.ended,The buzzers have ended. Thanks for playing!,Les buzzers sont terminés. Merci d'avoir joué!,La partie de buzzers est terminée. Merci d'avoir joué!,"""Les buzzers sont terminés"" read oddly"
+join.quiz.nameSub,"It shows on the board, so keep it kind. Your teacher sees it too.","Il s'affiche au tableau, alors garde-le gentil. Ton enseignant le voit aussi.","Il s'affiche au tableau, alors choisis-en un gentil. Ton enseignant ou ton enseignante le voit aussi.","""garde-le gentil"" is a calque of ""keep it kind""; both forms for the teacher"
+join.quiz.another,Join another game,Joindre une autre partie,Se joindre à une autre partie,"""joindre une partie"" is a calque of ""join"""
+join.title,Join a lesson,Joindre une leçon,Se joindre à une leçon,Same
+join.sub,Enter the code on your teacher's screen.,Entre le code affiché à l'écran de ton enseignant.,Entre le code affiché à l'écran de ton enseignant ou de ton enseignante.,Both forms
+join.join,Join,Joindre,Entrer,"The same word as the buzzers' button; ""Joindre"" is a calque"
+join.unknown,That code is not recognised. Check with your teacher.,Ce code n'est pas reconnu. Vérifie avec ton enseignant.,Ce code n'est pas reconnu. Vérifie avec ton enseignant ou ton enseignante.,Both forms
+join.another,Join another poll,Joindre un autre sondage,Participer à un autre sondage,"""joindre un sondage"" is a calque of ""join"""
+admin.meta,{files} · last seen {seen},{files} · vu le {seen},{files} · dernière visite : {seen},"""vu le jamais"" when the person has never signed in"
+admin.done.signout,{email} is signed out everywhere.,{email} est déconnecté partout.,Déconnexion partout : {email}.,"""est déconnecté"" doesn't agree for a woman"
+admin.done.delete,{email} was deleted.,{email} a été supprimé.,Compte supprimé : {email}.,Same
+account.linkSent,"If that email has an account, a link is on its way. It works for an hour.","Si ce courriel a un compte, un lien est en route. Il fonctionne pendant une heure.","Si un compte existe pour ce courriel, un lien est en route. Il fonctionne pendant une heure.","""Si ce courriel a un compte"" read oddly"
+account.signInLinkSent,"If that email has an account, a sign-in link is on its way. It works once, for 15 minutes.","Si ce courriel a un compte, un lien de connexion est en route. Il fonctionne une seule fois, pendant 15 minutes.","Si un compte existe pour ce courriel, un lien de connexion est en route. Il fonctionne une seule fois, pendant 15 minutes.",Same
+account.offline,Classroom Stack can't reach its server right now. Check the connection and try again.,Classroom Stack ne joint pas son serveur pour l'instant. Vérifiez la connexion et réessayez.,Classroom Stack n'arrive pas à joindre son serveur pour l'instant. Vérifiez la connexion et réessayez.,"""ne joint pas"" → ""n'arrive pas à joindre"""
+account.errors.emailTaken,"That email already has an account. Sign in, or reset the password.","Ce courriel a déjà un compte. Connectez-vous, ou réinitialisez le mot de passe.","Un compte existe déjà pour ce courriel. Connectez-vous, ou réinitialisez le mot de passe.","""Ce courriel a déjà un compte"" read oddly"
+account.errors.signupsClosed,This server has one owner account. Ask them to share instead.,"Ce serveur a un seul compte, celui de son propriétaire. Demandez-lui de partager plutôt.","Ce serveur a un seul compte, celui de son propriétaire. Demandez-lui plutôt de partager ses piles.","Word order, and says what to share"
+account.merge.backupFirst,Download a backup first,Télécharger une sauvegarde d'abord,Télécharger d'abord une sauvegarde,Word order
+share.needsPro,Sharing stacks comes with Pro.,Le partage de piles vient avec Pro.,Le partage de piles fait partie de Pro.,"""vient avec"" is a calque of ""comes with"""
+share.previewHelp,Someone shared this stack with you. Add a copy to your stacks to use it and change it.,Quelqu'un vous a partagé cette pile. Ajoutez-en une copie à vos piles pour l'utiliser et la modifier.,Quelqu'un a partagé cette pile avec vous. Ajoutez-en une copie à vos piles pour l'utiliser et la modifier.,"""vous a partagé"" is an anglicism"
+teams.help,Share stacks with the teachers you work with. Each team has a library in Templates.,Partagez des piles avec les enseignants avec qui vous travaillez. Chaque équipe a une bibliothèque dans les modèles.,Partagez des piles avec les enseignants avec qui vous travaillez. Chaque équipe a une bibliothèque dans Modèles.,"""Modèles"" is the name of the page"
+teams.joined,You joined {team}. Its library is in Templates.,Vous faites partie de {team}. Sa bibliothèque est dans les modèles.,Vous faites partie de {team}. Sa bibliothèque est dans Modèles.,Same
+library.subtitle,"Your teaching files in one place, ready to show on any screen.","Vos fichiers d'enseignement au même endroit, prêts à montrer sur n'importe quel écran.","Vos fichiers d'enseignement au même endroit, prêts à être montrés sur n'importe quel écran.","""prêts à montrer"" → ""prêts à être montrés"""
+library.refresh,Look again,Regarder de nouveau,Actualiser,"The usual word for ""look again"" (refresh)"
+library.newStack,From the Library,De la Bibliothèque,À partir de la Bibliothèque,"""De la Bibliothèque"" read as ""some Library"""
+errors.widgetBrokenText,The rest of your screen is fine.,Le reste de votre écran va bien.,Le reste de votre écran fonctionne normalement.,"""va bien"" read oddly for a screen"
+"phrases:The countries of Europe: tap to name them and their capitals, colour them in, or play a find-it quiz.","The countries of Europe: tap to name them and their capitals, colour them in, or play a find-it quiz.","Les pays d'Europe : touchez-les pour leur nom et leur capitale, coloriez-les, ou jouez à les trouver.","Les pays d'Europe : touchez-les pour voir leur nom et leur capitale, coloriez-les, ou jouez à les trouver.","""pour leur nom"" was missing a verb (as on the Canada map)"
+"phrases:The weather for morning meeting, as the class sees it: the sky, the temperature, what to wear, and the week.","The weather for morning meeting, as the class sees it: the sky, the temperature, what to wear, and the week.","La météo de l'accueil du matin, comme la classe la voit : le ciel, la température, quoi porter, et la semaine.","La météo de la causerie du matin, comme la classe la voit : le ciel, la température, quoi porter, et la semaine.",The same name as the timetable's block
+phrases:Learning goals,Learning goals,Buts d'apprentissage,Intentions d'apprentissage,The term the lesson planner and Canadian French schools use
+"phrases:Who's out of the room (the washroom, water, the office) and for how long; one, two or three at a time.","Who's out of the room (the washroom, water, the office) and for how long; one, two or three at a time.","Qui est sorti de la classe (les toilettes, boire, le secrétariat) et depuis combien de temps; un, deux ou trois à la fois.","Qui est sorti de la classe (les toilettes, l'abreuvoir, le secrétariat) et depuis combien de temps; un, deux ou trois à la fois.",The same words as the tool
+"phrases:Text read aloud by this computer's own voice, each word lit up as it's read, slower or faster.","Text read aloud by this computer's own voice, each word lit up as it's read, slower or faster.","Un texte lu à voix haute par la voix de cet ordinateur, chaque mot éclairé pendant qu'il est lu, plus lentement ou plus vite.","Un texte lu à voix haute par la voix de cet ordinateur, chaque mot surligné pendant qu'il est lu, plus lentement ou plus vite.","""éclairé"" → ""surligné"""
+"phrases:Random groups in one tap, or groups by hand: move names between groups, name them, and keep sets like reading groups.","Random groups in one tap, or groups by hand: move names between groups, name them, and keep sets like reading groups.","Des équipes au hasard en un toucher, ou faites à la main : déplacez les noms d'une équipe à l'autre, nommez les équipes et gardez des ensembles comme les groupes de lecture.","Des équipes au hasard d'un seul coup, ou faites à la main : déplacez les noms d'une équipe à l'autre, nommez les équipes et gardez des ensembles comme les groupes de lecture.","""en un toucher"" read oddly (as in the tool)"
+phrases:Tap a name when a student shares; see who hasn't had a turn and pick fairly who's next. Counts stay off the board unless you show them.,Tap a name when a student shares; see who hasn't had a turn and pick fairly who's next. Counts stay off the board unless you show them.,Touchez un nom quand un élève participe; voyez qui n'a pas eu son tour et choisissez équitablement le suivant. Les nombres restent cachés sauf si vous les montrez.,Touchez un nom quand un élève participe; voyez qui n'a pas eu son tour et choisissez équitablement le suivant. Les décomptes restent cachés sauf si vous les montrez.,"""décomptes"", as in the tool"
+"phrases:The day's warm-up: one for each weekday, or the next from your list each school day, with a timer and an answer to reveal.","The day's warm-up: one for each weekday, or the next from your list each school day, with a timer and an answer to reveal.","L'activité d'entrée du jour : une pour chaque jour de la semaine, ou la suivante de votre liste à chaque jour d'école, avec une minuterie et une réponse à dévoiler.","La mise en route du jour : une pour chaque jour de la semaine, ou la suivante de votre liste chaque jour d'école, avec une minuterie et une réponse à dévoiler.","The tool's own name; ""à chaque jour"" → ""chaque jour"""
+phrases:Time how long something takes.,Time how long something takes.,Mesurer combien de temps prend quelque chose.,Mesurer le temps que prend une activité.,More natural
+"phrases:Show how students should work right now: silent, whisper, partners, groups.","Show how students should work right now: silent, whisper, partners, groups.","Montrer comment travailler en ce moment : en silence, en chuchotant, en dyades, en équipes.","Montrer comment travailler en ce moment : en silence, en chuchotant, à deux, en équipes.","""à deux"", as in the tool"
+"phrases:Students tap how they feel. Counts only, never names, with a trend.","Students tap how they feel. Counts only, never names, with a trend.","Les élèves touchent comment ils se sentent. Seulement des nombres, jamais de noms, avec la tendance.","Les élèves indiquent comment ils se sentent. Seulement des nombres, jamais de noms, avec la tendance.","""touchent comment"" read oddly"
+phrases:Your own short list of things to do.,Your own short list of things to do.,Votre propre courte liste de choses à faire.,Votre courte liste de choses à faire.,"""Votre propre courte"" was heavy"
+phrases:Show a picture from your library.,Show a picture from your library.,Montrer une image de votre bibliothèque.,Montrer une image de votre Bibliothèque.,"Capital ""Bibliothèque"", the app's Library"
+"phrases:Play a YouTube or Vimeo link, or a video from your library.","Play a YouTube or Vimeo link, or a video from your library.","Faire jouer un lien YouTube ou Vimeo, ou une vidéo de votre bibliothèque.","Faire jouer un lien YouTube ou Vimeo, ou une vidéo de votre Bibliothèque.",Same
+"phrases:Show a PDF from your library, one page at a time.","Show a PDF from your library, one page at a time.","Montrer un PDF de votre bibliothèque, une page à la fois.","Montrer un PDF de votre Bibliothèque, une page à la fois.",Same
+phrases:A playable keyboard for the whole class.,A playable keyboard for the whole class.,Un clavier pour toute la classe.,Un clavier de piano pour toute la classe.,"""Un clavier"" alone could mean a computer keyboard"
+"phrases:Build numbers with ones, tens, hundreds and thousands; trade and break apart. Decimals too.","Build numbers with ones, tens, hundreds and thousands; trade and break apart. Decimals too.","Construire des nombres avec des unités, des dizaines, des centaines et des milliers; échanger et défaire. Aussi des décimales.","Construire des nombres avec des unités, des dizaines, des centaines et des milliers; échanger et décomposer. Les nombres décimaux aussi.","""défaire"" → ""décomposer""; ""décimales"" means decimal places"
+"phrases:Halves to twelfths stacked to compare. Shade pieces; show fractions, decimals or percents.","Halves to twelfths stacked to compare. Shade pieces; show fractions, decimals or percents.","Des demis aux douzièmes, empilés pour comparer. Coloriez des morceaux; affichez des fractions, des décimales ou des pourcentages.","Des demis aux douzièmes, empilés pour comparer. Coloriez des morceaux; affichez des fractions, des nombres décimaux ou des pourcentages.","""décimales"" means decimal places"
+"phrases:Whole numbers, fractions or decimals. Tap to draw jumps; hide the labels to quiz.","Whole numbers, fractions or decimals. Tap to draw jumps; hide the labels to quiz.","Nombres entiers, fractions ou décimales. Touchez pour tracer des bonds; cachez les étiquettes pour questionner.","Nombres entiers, fractions ou nombres décimaux. Touchez pour tracer des bonds; cachez les étiquettes pour interroger la classe.","Same; ""pour questionner"" was cut short"
+"phrases:Drag the hands and they move together. Digital time, 24-hour time with day and night, time in words, and random times to quiz.","Drag the hands and they move together. Digital time, 24-hour time with day and night, time in words, and random times to quiz.","Glissez les aiguilles et elles bougent ensemble. L'heure numérique, l'heure sur 24 heures avec le jour et la nuit, l'heure en mots, et des heures au hasard pour s'exercer.","Glissez les aiguilles et elles bougent ensemble. L'heure numérique, l'heure sur 24 heures avec le jour et la nuit, l'heure en lettres, et des heures au hasard pour s'exercer.","""en lettres"", as in the tool"
+phrases:Arrays and area model,Arrays and area model,Matrices et modèle d'aire,Dispositions rectangulaires et modèle d'aire,"""Matrices"" is the high-school word; elementary math says ""disposition rectangulaire"""
+"phrases:Plot points and join them, in one quadrant or four, or find hidden ships by calling coordinates.","Plot points and join them, in one quadrant or four, or find hidden ships by calling coordinates.","Placer des points et les relier, dans un quadrant ou quatre, ou trouver des navires cachés en appelant des coordonnées.","Placer des points et les relier, dans un quadrant ou quatre, ou trouver des navires cachés en annonçant des coordonnées.","""annoncer"", as in the game"
+"phrases:Count with the class, then show it as a bar graph, a pictograph, a circle graph or a line graph, or record numbers on a line plot.","Count with the class, then show it as a bar graph, a pictograph, a circle graph or a line graph, or record numbers on a line plot.","Comptez avec la classe, puis montrez-le en diagramme à bandes, en pictogramme, en diagramme circulaire ou en diagramme à ligne brisée, ou notez des nombres sur un diagramme à points.","Comptez avec la classe, puis montrez le résultat en diagramme à bandes, en pictogramme, en diagramme circulaire ou en diagramme à ligne brisée, ou notez des nombres sur un diagramme à points.","""montrez-le"" had nothing to stand for"
+"phrases:Slide the tiles: matching numbers join and double. Start from 2, 3, 5 or 10.","Slide the tiles: matching numbers join and double. Start from 2, 3, 5 or 10.","Glisser les tuiles : les nombres pareils se joignent et doublent. Commencer à 2, 3, 5 ou 10.","Glisser les tuiles : les nombres identiques fusionnent et doublent. Commencer à 2, 3, 5 ou 10.",As in the game's own help
+"phrases:An explanation revealed one step at a time, or a story told in speech bubbles: tap it, press Next or use the arrow keys. It can read each step aloud.","An explanation revealed one step at a time, or a story told in speech bubbles: tap it, press Next or use the arrow keys. It can read each step aloud.","Une explication dévoilée une étape à la fois, ou une histoire racontée en bulles : touchez-la, appuyez sur Suivant ou utilisez les flèches. Elle peut lire chaque étape à voix haute.","Une explication dévoilée une étape à la fois, ou une histoire racontée en bulles : touchez-la, appuyez sur Suivant ou utilisez les flèches. L'outil peut lire chaque étape à voix haute.","""Elle peut lire"" seemed to mean the explanation"
+phrases:Decimals (a flat is one whole),Decimals (a flat is one whole),Décimales (une plaque vaut un entier),Nombres décimaux (une plaque vaut un entier),"""Décimales"" means decimal places"
+phrases:Decimals,Decimals,Décimales,Décimaux,Same
+phrases:Name on the board,Name on the board,Nom sur le tableau,Nom au tableau,"""sur le tableau"" → ""au tableau"""
+phrases:Teacher,Teacher,Enseignant,Personnel enseignant,"""Enseignant"" alone is masculine"
+phrases:Morning meeting,Morning meeting,Rassemblement du matin,Causerie du matin,The same name as the timetable's block
+"phrases:Silent work with a timer, a noise meter and what to do when you're done.","Silent work with a timer, a noise meter and what to do when you're done.","Travail en silence avec une minuterie, un sonomètre et quoi faire quand on a fini.","Travail en silence avec une minuterie, un sonomètre et ce qu'on fait quand on a fini.","""quoi faire"" is colloquial"
+"phrases:Everything a guest teacher needs on one screen: schedule, notes and attendance.","Everything a guest teacher needs on one screen: schedule, notes and attendance.","Tout ce qu'il faut à la suppléance sur un seul écran : horaire, notes et présences.","Tout ce qu'il faut à la personne suppléante sur un seul écran : horaire, notes et présences.","""à la suppléance"" → ""à la personne suppléante"", as on the welcome screen"
+phrases:Talk with a partner,Talk with a partner,Discussion avec un partenaire,Discussion à deux,Neither masculine nor feminine
+"phrases:Welcome to our class!
+Find your name tag and take a seat.","Welcome to our class!
+Find your name tag and take a seat.","Bienvenue dans notre classe!
+Trouve ton étiquette-nom et assieds-toi.","Bienvenue dans notre classe!
+Trouve l'étiquette à ton nom et assieds-toi.","""étiquette-nom"" isn't a word"
+phrases:Take home your notes,Take home your notes,Rapporte tes notes à la maison,Rapporte tes messages à la maison,"""notes"" can mean marks (as in the checklist)"
+phrases:Say goodbye to a classmate,Say goodbye to a classmate,Dis au revoir à un ami de la classe,Dis au revoir à un ou une camarade,Both forms
+phrases:Groups rotate through your centres on a timer.,Groups rotate through your centres on a timer.,Les groupes passent d'un atelier à l'autre au rythme d'une minuterie.,Les équipes passent d'un atelier à l'autre au rythme d'une minuterie.,"""équipes"", as in the tool"
+phrases:Change the centres and groups in the Station rotation settings.,Change the centres and groups in the Station rotation settings.,Modifiez les ateliers et les groupes dans les réglages de la rotation des ateliers.,Modifiez les ateliers et les équipes dans les paramètres de l'outil Rotation des ateliers.,"""paramètres"", as everywhere else; ""équipes"", as in the tool"
+"phrases:A quiet reading block: a timer, the voice level and what to do when you finish a book.","A quiet reading block: a timer, the voice level and what to do when you finish a book.","Une période de lecture calme : une minuterie, le niveau de voix et quoi faire quand on a fini un livre.","Une période de lecture calme : une minuterie, le niveau de voix et ce qu'on fait quand on a fini un livre.","""quoi faire"" is colloquial"
+phrases:Talk with your partner,Talk with your partner,Discute avec ton partenaire,Discute avec ton ou ta partenaire,Both forms
+"phrases:I think...
+I agree because...
+I wonder...
+Can you say more?","I think...
+I agree because...
+I wonder...
+Can you say more?","Je pense que...
+Je suis d'accord parce que...
+Je me demande...
+Peux-tu en dire plus?","Je pense que…
+Je suis d'accord parce que…
+Je me demande…
+Peux-tu en dire plus?",The ellipsis character
+phrases:Jobs,Jobs,Tâches,Responsabilités,The same word as the jobs tool
+phrases:Push in your chair,Push in your chair,Range ta chaise,Rentre ta chaise,"""Range ta chaise"" → ""Rentre"", as in the checklist"
+phrases:Build numbers with base-ten blocks and find them on the hundreds chart.,Build numbers with base-ten blocks and find them on the hundreds chart.,Construire des nombres avec des blocs de base dix et les trouver dans la grille de 100.,Construire des nombres avec des blocs de base dix et les trouver dans le tableau de 100.,"The tool is called ""Tableau de 100"""
+phrases:Colour the patterns on a hundreds chart and jump along a number line.,Colour the patterns on a hundreds chart and jump along a number line.,Colorier les régularités dans une grille de 100 et faire des bonds sur une droite numérique.,Colorier les régularités dans un tableau de 100 et faire des bonds sur une droite numérique.,Same
+phrases:Explain how you solved it to a partner.,Explain how you solved it to a partner.,Explique à un partenaire comment tu l'as résolu.,Explique à un ou une partenaire comment tu l'as résolu.,Both forms
+phrases:Put this week's words in the scramble and the flashcards (each tool's settings).,Put this week's words in the scramble and the flashcards (each tool's settings).,Mettez les mots de la semaine dans les lettres mêlées et les cartes éclair (les réglages de chaque outil).,Mettez les mots de la semaine dans les outils Mots mélangés et Cartes éclair (les paramètres de chaque outil).,"The tools' names; ""paramètres"", as everywhere else"
+phrases:Read it to a partner,Read it to a partner,Lis-le à un partenaire,Lis-le à un ou une partenaire,Both forms
+"phrases:Our question:
+What will happen if...?
+
+I predict...","Our question:
+What will happen if...?
+
+I predict...","Notre question :
+Que va-t-il se passer si...?
+
+Je prédis que...","Notre question :
+Que va-t-il se passer si…?
+
+Je prédis que…",The ellipsis character
+phrases:Put your own questions in the Quiz board settings.,Put your own questions in the Quiz board settings.,Mettez vos propres questions dans les réglages du tableau de jeu-questionnaire.,Mettez vos propres questions dans les paramètres de l'outil Tableau de quiz.,"The tool's name; ""paramètres"", as everywhere else"
+phrases:Teams take turns finding pairs.,Teams take turns finding pairs.,Les équipes trouvent des paires chacune leur tour.,Les équipes trouvent des paires à tour de rôle.,More natural
+phrases:Class meeting,Class meeting,Conseil de classe,Conseil de coopération,"In Quebec schools a ""conseil de classe"" is a staff meeting about students; the class's own meeting is a ""conseil de coopération"""
+"phrases:Class meeting
+1. Compliments
+2. Problems to solve
+3. Plans and ideas","Class meeting
+1. Compliments
+2. Problems to solve
+3. Plans and ideas","Conseil de classe
+1. Compliments
+2. Problèmes à résoudre
+3. Projets et idées","Conseil de coopération
+1. Compliments
+2. Problèmes à résoudre
+3. Projets et idées",Same
+phrases:Something I'm thankful for is...,Something I'm thankful for is...,Je suis reconnaissant pour...,"Une chose que j'apprécie, c'est…","""reconnaissant"" leaves out girls; this needs neither form"
+phrases:Who helped you this week?,Who helped you this week?,Qui t'a aidé cette semaine?,Qui t'a donné un coup de main cette semaine?,"""t'a aidé"" agrees with boys only"
+phrases:What is something you are good at?,What is something you are good at?,Dans quoi es-tu bon?,Dans quoi es-tu bon ou bonne?,Both forms
+phrases:What is something you are proud of?,What is something you are proud of?,De quoi es-tu fier?,De quoi es-tu fier ou fière?,Both forms
+"phrases:A prompt a day, quiet writing time and the voice level.","A prompt a day, quiet writing time and the voice level.","Une question par jour, un temps d'écriture calme et le niveau de voix.","Un sujet par jour, un temps d'écriture calme et le niveau de voix.","""sujet"", the journal's word"
+phrases:Who is the main character? What do they want?,Who is the main character? What do they want?,Qui est le personnage principal? Que veut-il?,Qui est le personnage principal? Que veut ce personnage?,"""Que veut-il"" assumed a boy"
+phrases:How did the story make you feel? Why?,How did the story make you feel? Why?,Comment l'histoire t'a-t-elle fait sentir? Pourquoi?,Qu'as-tu ressenti en lisant l'histoire? Pourquoi?,"""t'a-t-elle fait sentir"" is a calque of ""make you feel"""

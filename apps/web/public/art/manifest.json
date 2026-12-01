@@ -1,0 +1,97 @@
+{
+ "money": [
+  "money_cashier",
+  "money_register",
+  "money_coin_25",
+  "money_coin_10",
+  "money_coin_5",
+  "money_coin_1",
+  "money_bill_1",
+  "money_bill_5",
+  "money_bill_10",
+  "money_bill_20"
+ ],
+ "obj": [
+  "obj_apple",
+  "obj_pencil",
+  "obj_star",
+  "obj_bunny",
+  "obj_flower",
+  "obj_ball",
+  "obj_heart",
+  "obj_sun",
+  "obj_block",
+  "obj_bell"
+ ],
+ "num": [
+  "num_0",
+  "num_1",
+  "num_2",
+  "num_3",
+  "num_4",
+  "num_5",
+  "num_6",
+  "num_7",
+  "num_8",
+  "num_9",
+  "num_tenframe"
+ ],
+ "letter": [
+  "letter_A",
+  "letter_B",
+  "letter_C",
+  "letter_D",
+  "letter_E",
+  "letter_F",
+  "letter_G",
+  "letter_H",
+  "letter_I",
+  "letter_J",
+  "letter_K",
+  "letter_L",
+  "letter_M",
+  "letter_N",
+  "letter_O",
+  "letter_P",
+  "letter_Q",
+  "letter_R",
+  "letter_S",
+  "letter_T",
+  "letter_U",
+  "letter_V",
+  "letter_W",
+  "letter_X",
+  "letter_Y",
+  "letter_Z"
+ ],
+ "shape": [
+  "shape_circle",
+  "shape_square",
+  "shape_triangle",
+  "shape_star",
+  "shape_heart",
+  "shape_hexagon",
+  "shape_diamond"
+ ],
+ "frac": [
+  "frac_circle_half",
+  "frac_circle_third",
+  "frac_circle_quarter",
+  "frac_bar_half",
+  "frac_bar_third",
+  "frac_bar_quarter"
+ ],
+ "time": [
+  "time_clock",
+  "time_alarm"
+ ],
+ "cast": [
+  "cast_max",
+  "cast_mia",
+  "cast_leo",
+  "cast_zoe",
+  "cast_sam",
+  "cast_botty",
+  "cast_biscuit"
+ ]
+}

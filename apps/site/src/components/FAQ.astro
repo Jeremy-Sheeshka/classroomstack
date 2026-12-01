@@ -1,0 +1,55 @@
+---
+// Plain answers to what teachers ask first. Every claim here is something the app does today: what needs
+// accounts or a school's own server says so until that's open (OPEN in site.js).
+import { OPEN } from '../site.js';
+const { items = 'all' } = Astro.props;
+const accounts = OPEN.paid || OPEN.code; // somewhere to sign in: the hosted service, or a school's own server
+const all = [
+  ['students', 'Do students need accounts?', accounts
+    ? 'No. Students never need accounts. For polls, exit tickets, word clouds, buzzers and the Class quiz on their own devices, they go to the join page and type the code on your screen. Polls, exit tickets and word clouds ask for no names; for the quiz and buzzers, students choose a nickname.'
+    : 'No. Students never need accounts: everything shows on your screen. Polls, exit tickets, word clouds, buzzers and the Class quiz on students\' own devices come soon, and they won\'t need accounts for those either.'],
+  ['saved', 'Where is my work saved?', 'In your browser, on your computer. Download a backup file whenever you like.' + (OPEN.paid
+    ? ' With an account, a copy also goes to your account, so your stacks are on every computer where you sign in.'
+    : OPEN.code ? ' With an account on your school\'s own server, a copy also goes there, so your stacks are on every computer where you sign in.'
+      : ' Accounts, coming soon, will keep a copy so your stacks are on every computer where you sign in.')],
+  ['move', 'Can I move my work to another computer?', 'Yes. In Settings, download a backup, then open Classroom Stack on the other computer and choose Restore a backup. Your classes, stacks, screens, tools and files all come with it.'],
+  ['offline', 'Does it work without internet?', 'Yes. Once it has opened, it keeps working without a connection, so a dropped Wi-Fi never stops a lesson.' + (accounts ? ' With an account, changes sync when the connection comes back.' : '')],
+  ['privacy', 'What about student names?', 'Class lists, attendance and behaviour notes stay on your computer.' + (accounts ? ' With an account, you can choose to keep one class\'s student information in your account too.' : '') + ' Nothing is ever shared unless you share it, and there\'s no advertising or tracking.'],
+  ['devices', 'Will it run on our school computers?', 'It\'s a website, so there\'s nothing to install. It works in an up-to-date Chrome, Edge, Firefox or Safari, on Chromebooks, Windows, Mac and iPad, and on interactive whiteboards and touch screens.'],
+  ['french', 'Is it in French?', 'Yes. Choose Français in Settings and the whole app switches over, from the menus to every tool.'],
+  ['school', 'Can our school run its own?', OPEN.code
+    ? 'Yes. The same Classroom Stack runs on a server your school controls, with every feature included. The self-host guide walks through it.'
+    : 'Yes, with the public release of the code, coming soon: the same Classroom Stack on a server your school controls, with every feature included. The self-host guide is ready to read now.'],
+  ...(OPEN.paid ? [['stop', 'What happens if I stop paying for Pro?', 'Your account becomes Free and keeps all your work. Polls on students\' devices and sharing stop, and storage goes back to the Free amount.']] : []),
+];
+const list = items === 'all' ? all : all.filter(([id]) => items.includes(id));
+const plus = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+---
+<section class="faq" id="faq" data-od-id="faq">
+  <div class="container">
+    <div class="section-label">
+      <h2>Answers, up front.</h2>
+    </div>
+    <div class="faq-list">
+      {list.map(([id, q, a]) => (
+        <details class="faq-item" data-od-id={'faq-item-' + id}>
+          <summary>{q}<Fragment set:html={plus} /></summary>
+          <div class="answer">{a}</div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq { padding: 30px 0 150px; position: relative; z-index: 3; }
+  .faq-list { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+  .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+  .faq-item summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 20px; font-size: 16.5px; font-weight: 500; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 16px; }
+  .faq-item :global(.chev) { flex: none; width: 20px; height: 20px; color: var(--muted); transition: transform .2s ease; }
+  .faq-item[open] :global(.chev) { transform: rotate(45deg); }
+  .answer { padding: 0 20px 18px; color: var(--muted); font-size: 15.5px; line-height: 1.6; max-width: 64ch; }
+  @media (prefers-reduced-motion: reduce) { .faq-item :global(.chev) { transition: none; } }
+</style>

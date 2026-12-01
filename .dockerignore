@@ -1,0 +1,20 @@
+# Only what the image needs: sources and the lockfile. Dependencies and the web build happen inside.
+**/node_modules
+**/dist
+.git
+.githooks
+.tmp
+.shots
+data
+server/data
+test-results
+playwright-report
+blob-report
+coverage
+apps/site/*
+!apps/site/package.json
+*.sqlite
+*.sqlite-*
+*.zip
+.env
+.env.*

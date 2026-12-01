@@ -1,0 +1,60 @@
+name: CI
+# Each push to main and each pull request: the checks, then (if they pass) the end-to-end tests on the
+# laptop project. Mondays, and when run by hand (Actions → CI → Run workflow): the laptop and touch
+# projects both. The full suite on both projects in one job took longer than its limit.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 10 * * 1' # Mondays, overnight in BC (10:00 UTC)
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Provenance (no captured third-party material)
+        run: node scripts/check-provenance.mjs --self-test && node scripts/check-provenance.mjs
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build -w apps/web && npm run build -w apps/site
+      - name: Provenance of build output
+        run: node scripts/check-provenance.mjs apps/web/dist apps/site/dist
+
+  e2e:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: End-to-end tests
+        run: npx playwright test ${{ (github.event_name == 'push' || github.event_name == 'pull_request') && '--project laptop' || '' }}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-results
+          path: test-results/
+          retention-days: 7

@@ -1,0 +1,12 @@
+---
+import Page from '../layouts/Page.astro';
+import { APP } from '../site.js';
+---
+<Page title="Not found" heading="That page isn't here"
+  description="This page isn't on the Classroom Stack website. It may have moved; try the home page."
+  lede="It may have moved. Try the home page, or start Classroom Stack.">
+  <p style="text-align:center; display:flex; gap:12px; justify-content:center; flex-wrap:wrap">
+    <a class="btn btn-secondary" href="/">Home</a>
+    <a class="btn btn-primary" href={APP}>Start free</a>
+  </p>
+</Page>

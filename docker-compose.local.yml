@@ -1,0 +1,30 @@
+# Classroom Stack on your own computer or your own network, with no domain name and no HTTPS:
+#   docker compose -f docker-compose.local.yml up -d        then open http://localhost:4173 on that computer
+# On that computer it's the whole thing: the camera, the microphone and the offline copy need either
+# localhost or HTTPS. Students' phones and tablets join polls and quizzes at
+# http://<this computer's address>:4173/join/: put that address in .env as JOIN_URL=http://192.168.1.20:4173
+# so codes and QR codes show it. Teachers on other computers can use the address too, but without the
+# camera, the microphone or the offline copy. For a whole school, use docker-compose.yml (a domain name
+# and HTTPS); both keep their work in the same place. See docs/run-it-yourself.md.
+services:
+  classroomstack:
+    # The published image (amd64 or arm64, whichever this computer is); if it can't be downloaded,
+    # Compose builds it from this folder, which takes a few minutes.
+    image: ghcr.io/jeremy-sheeshka/classroomstack:${CLASSROOMSTACK_VERSION:-latest}
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${PORT:-4173}:8787"
+    environment:
+      AUTH_MODE: ${AUTH_MODE:-single}
+      JOIN_URL: ${JOIN_URL:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      QUOTA_MB: ${QUOTA_MB:-0}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-100}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - classroomstack-data:/data
+
+volumes:
+  classroomstack-data:
