@@ -15,8 +15,8 @@ It's one web app, used three ways:
 **New here?** [Run it yourself](docs/run-it-yourself.md) goes step by step: on your own computer, with
 students' devices, on your own hardware (no domain name needed), and making your own changes.
 
-> Status: getting ready for v1.0. [progress.md](progress.md) has the plan, the launch criteria and
-> where things stand.
+> Status: **v1.0.0 is out** (December 2026) — the first open release. [progress.md](progress.md) has
+> the plan, the launch criteria and where things stand.
 
 ## On your laptop, for your class
 
