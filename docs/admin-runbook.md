@@ -306,3 +306,10 @@ page). Publish the open-source repo from a fresh history so none of that comes a
    your profile → Packages → classroomstack → Package settings → Change visibility → Public.
 5. Set `code: true` in `LAUNCH` (`apps/site/src/site.js`, What the site offers) and deploy the site.
 6. Run `npm run launch-check` on a fresh clone of the public repo.
+
+**Done 2026-12-01** (the ETEC 534 class launch). The public repo is `Jeremy-Sheeshka/classroomstack` at
+tag `v1.0.0`, from a one-commit history (step 2's branch; `check-provenance --history` PASS). The clone's
+remotes are now: **`origin` = the public repo** (where development continues) and **`archive` = the old
+private repo** (the full history, on its `main`; this clone keeps it as the `private-main` branch). The
+Docker image publishes from the public repo on version tags; make it public in GitHub → Packages once the
+first build finishes.
