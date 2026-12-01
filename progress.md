@@ -64,29 +64,29 @@ Launch Classroom Stack as a SaaS for teachers, also self-hostable. It should be 
 `npm run launch-check` evaluates `launch-criteria.json` and writes the table below. Launch-ready means every D criterion passes. **Launched** additionally needs every **Owner action** that's marked as required for launch.
 
 <!-- launch-check:start -->
-Last run: 2026-10-29 07:04 UTC — **18/20 pass**
+Last run: 2026-12-01 18:26 UTC — **14/20 pass**
 
 | ID | Criterion | Result | Note |
 |---|---|---|---|
-| D01 | No captured third-party material in repo or builds | PASS | provenance: PASS (2010 files scanned) |
-| D02 | Every workspace builds | PASS | in "../../packages/core/node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to  |
+| D01 | No captured third-party material in repo or builds | PASS | provenance: PASS (2016 files scanned) |
+| D02 | Every workspace builds | PASS | in "../../packages/core/node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the |
 | D03 | Lint and typecheck clean | PASS |  |
 | D04 | Unit tests pass; core coverage >= 80% | PASS | unit tests: pass; core coverage: meets 80% (All files \| 94.59 \| 87.28 \| 94.6 \| 97.4 \|) |
-| D05 | End-to-end suite passes | PASS | 709 passed (40.1m) |
+| D05 | End-to-end suite passes | FAIL | 7 failed: [laptop] › e2e/solo.spec.mjs:9:1 › one tool on its own: its own storage and settings, and onto a stack when as |
 | D06 | Every launch catalog item is stable and passes its smoke test | PASS | catalog: 136/136 launch tools stable, 0 problem(s) |
 | D07 | Parity: every competitor feature (ClassroomScreen, TeacherStack, Lesson Launchpad, Gynzy, TeacherScreen) maps to stable items | PASS | parity: 236/236 competitor features covered by stable work |
-| D08 | Busy-teacher scenarios S1-S8 within interaction budgets | PASS | scenarios: 8/8 written; tests pass (16 passed (1.0m)) |
-| D09 | Accessibility: axe 0 serious/critical; keyboard-only works | PASS | 19 passed (4.1m) |
+| D08 | Busy-teacher scenarios S1-S8 within interaction budgets | PASS | scenarios: 8/8 written; tests pass (16 passed (1.6m)) |
+| D09 | Accessibility: axe 0 serious/critical; keyboard-only works | FAIL | 1 failed: [touch] › e2e/wave9.spec.mjs:71:1 › @a11y a tool's toolbar and settings, All tools, keyboard shortcuts, the Li |
 | D10 | Bundle budgets and site Lighthouse >= 90 | PASS | budgets: PASS |
-| D11 | Free mode works fully offline | PASS | 2 passed (29.0s) |
+| D11 | Free mode works fully offline | FAIL | 2 failed: [laptop] › e2e/offline.spec.mjs:5:1 › @offline opens and works with no network after the first visit |
 | D12 | Server: API, isolation, auth, billing, poll load test | PASS | check-server: PASS |
 | D13 | Self-host: docker compose up + backup/restore drill | PASS | check-selfhost: PASS |
-| D14 | Security: audit clean, review resolved, ASVS L1 checklist | PASS | check-security: PASS |
-| D15 | Site: builds, 0 broken links, claims audit, pricing matches | PASS | check-site (hosted service closed, code not public yet): PASS |
+| D14 | Security: audit clean, review resolved, ASVS L1 checklist | FAIL | check-security: FAIL |
+| D15 | Site: builds, 0 broken links, claims audit, pricing matches | PASS | check-site (hosted service closed, code public): PASS |
 | D16 | Docs complete | PASS | check-docs: PASS |
-| D17 | Visual review of every view and activity, no open UX issues | PASS | check-visual-review: PASS |
+| D17 | Visual review of every view and activity, no open UX issues | FAIL | check-visual-review: FAIL (1) |
 | D18 | Staging deployed and smoke-tested | FAIL | check-staging: FAIL (2) |
-| D19 | No open P0/P1 known issues | FAIL | 1 open P0/P1 |
+| D19 | No open P0/P1 known issues | PASS | none open |
 | D20 | progress.md current; release notes written | PASS | docs/release-notes.md |
 <!-- launch-check:end -->
 
