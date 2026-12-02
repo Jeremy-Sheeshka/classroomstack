@@ -33,7 +33,7 @@ const seconds = computed(() => Math.max(6, (line.value.length + 12) / ({ slow: 3
       <button class="w-btn ticker-edit" :aria-label="t('widgets.text.editScrolling')" @click="editing = true">✎</button>
     </template>
     <template v-else>
-      <textarea v-model="s.text" class="text-area" :style="{ textAlign: s.align, color: s.colour, fontSize: `clamp(12px, ${size}cqmin, 200px)` }" :placeholder="t('widgets.text.placeholder')" :aria-label="t('widgets.text.label')"></textarea>
+      <textarea v-model="s.text" class="text-area" :style="{ textAlign: s.align, color: s.colour, fontSize: `clamp(12px, ${size}cqmin, 200px)` }" :placeholder="t('widgets.text.placeholder')" :aria-label="widget.title || t('widgets.text.label')"></textarea>
       <button v-if="s.scroll && editing" class="w-btn primary ticker-edit" @click="editing = false">{{ t('widgets.text.doneEditing') }}</button>
     </template>
   </div>
@@ -42,6 +42,7 @@ const seconds = computed(() => Math.max(6, (line.value.length + 12) / ({ slow: 3
 <style scoped>
 .tw { position: relative; width: 100%; height: 100%; display: flex; }
 .text-area { flex: 1; width: 100%; height: 100%; border: none; outline: none; resize: none; background: none; padding: 4cqmin; font-family: var(--font-head); font-weight: 700; line-height: 1.25; }
+.text-area:focus-visible { outline: 3px solid var(--signal-ink); outline-offset: -4px; }
 .text-area::placeholder { color: var(--muted); } /* 4.5:1 even at its smallest */
 .ticker { flex: 1; overflow: hidden; display: flex; align-items: center; font: 800 clamp(14px, 48cqh, 180px)/1.1 var(--font-head); white-space: nowrap; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
 .ticker-track { display: flex; width: max-content; animation: ticker linear infinite; }

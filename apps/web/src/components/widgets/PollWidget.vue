@@ -1,13 +1,12 @@
 <script setup>
 // Poll on the board: ask a question, students vote by coming up and tapping (or by show of hands
-// while the teacher taps). Signed in to a Classroom Stack server (Pro or self-hosted), students can
+// while the teacher taps). Signed in to a Classroom Stack server, students can
 // also vote from their own devices: the poll gets a 6-digit code to enter at <this site>/join.
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
 import QRCode from 'qrcode';
 import { joinUrl as joinAddress } from '../../kit/joinUrl.js';
 import { saveWidgetData } from '../../data/widgetData.js';
-import { account, api, allows, startCheckout } from '../../data/account.js';
-import { toast } from '../../data/status.js';
+import { account, api } from '../../data/account.js';
 import { t, tl } from '../../kit/i18n.js';
 
 const props = defineProps({ widget: Object });
@@ -57,10 +56,6 @@ async function drawQr() {
   if (qr.value && roomCode.value) QRCode.toCanvas(qr.value, `${joinUrl.value}?code=${roomCode.value}`, { margin: 1, width: 160 }).catch(() => {});
 }
 async function goLive() {
-  if (!allows('livePolls')) {
-    toast(t('widgets.poll.needsPro'), { actionLabel: t('account.getPro'), action: () => startCheckout('month') });
-    return;
-  }
   try {
     room.value = await api('POST', '/rooms', { kind: 'poll', widgetId: props.widget.id, question: question.value.trim(), options: live.value.map((o) => o.text.trim()) });
     roomCode.value = room.value.code;
@@ -159,7 +154,7 @@ function removeOption(i) { if (options.value.length > 2) options.value.splice(i,
         </template>
         <template v-else>
           <button class="pw-btn" :disabled="!total" @click="reset">{{ t('widgets.common.reset') }}</button>
-          <button v-if="canGoLive" class="pw-btn primary" @click="goLive">📱 {{ t('widgets.poll.goLive') }}<span v-if="!allows('livePolls')" class="pw-pro">Pro</span></button>
+          <button v-if="canGoLive" class="pw-btn primary" @click="goLive">📱 {{ t('widgets.poll.goLive') }}</button>
         </template>
       </div>
     </template>
@@ -190,7 +185,6 @@ function removeOption(i) { if (options.value.length > 2) options.value.splice(i,
 .pw-live { display: flex; align-items: center; gap: 3cqmin; }
 .pw-qr { width: min(26cqmin, 160px) !important; height: auto !important; border-radius: 6px; }
 .pw-join { display: flex; flex-direction: column; gap: .2em; font-size: clamp(11px, 4cqmin, 24px); }
-.pw-pro { margin-left: .4em; font-size: .75em; font-weight: 800; padding: .05em .4em; border-radius: 99px; background: #fff; color: var(--signal-ink); }
 .pw-code { font: 800 clamp(20px, 11cqmin, 80px)/1 var(--font-head); letter-spacing: .08em; font-variant-numeric: tabular-nums; color: var(--ink); }
 .pw-btn { border: 1px solid var(--line-strong); border-radius: .6em; padding: .45em .8em; font-size: clamp(11px, 4.4cqmin, 24px); font-weight: 600; background: var(--surface); }
 .pw-btn:disabled { opacity: .45; }

@@ -22,7 +22,8 @@ const files = [{ id: 'f1', name: 'map.png', mime: 'image/png', data: Buffer.from
 function server(env: Record<string, string> = {}) {
   const config = loadConfig({ WEB_DIR: tmp('web'), DATA_DIR: tmp('data'), AUTH_MODE: 'multi', ...env });
   const mailer = memoryMailer();
-  const app = createApp({ config, log: createLog('silent'), db: openDb(':memory:'), mailer });
+  const db = openDb(':memory:');
+  const app = createApp({ config, log: createLog('silent'), db, mailer });
   const anon = (method: string, path: string) => app.request(path, { method });
   const teacher = async (email: string) => {
     const res = await app.request('/api/v1/auth/signup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password: PW }) });
@@ -34,7 +35,7 @@ function server(env: Record<string, string> = {}) {
     };
     return { id: me.user.id, call };
   };
-  return { teacher, anon, mailer };
+  return { teacher, anon, mailer, db };
 }
 
 describe('sharing a stack by link', () => {
@@ -54,13 +55,32 @@ describe('sharing a stack by link', () => {
     expect((await anon('GET', `/api/v1/shares/${made.body.id}`)).status).toBe(404);
   });
 
-  it('refuses something that isn\'t a stack, and is a Pro feature on the hosted service', async () => {
+  it('refuses something that isn\'t a stack', async () => {
     const { teacher } = server();
     const t = await teacher('a@school.ca');
     expect((await t.call('POST', '/api/v1/shares', { title: 'X', payload: { hello: 1 } })).status).toBe(400);
     const hosted = server({ BILLING: 'on' });
     const h = await hosted.teacher('b@school.ca');
-    expect((await h.call('POST', '/api/v1/shares', { title: 'Morning', payload })).body.error.code).toBe('pro_needed');
+    expect((await h.call('POST', '/api/v1/shares', { title: 'Morning', payload })).status).toBe(201);
+  });
+
+  it('shares lesson settings without student tallies or a working room code, including old links', async () => {
+    const { teacher, anon, db } = server();
+    const t = await teacher('teacher@example.test');
+    const tracker = { ...payload.screens[0]!.widgets[0]!, type: 'participation', data: { counts: { sample: 2 }, history: { yesterday: { sample: 1 } }, last: 'sample' } };
+    const ticket = { ...tracker, type: 'exit-ticket', data: { question: 'What changed?', room: '123456', showAnswers: true } };
+    const pass = { ...tracker, type: 'hall-pass', data: { max: 2, out: ['sample'], counts: { sample: 1 } } };
+    const meal = { ...tracker, type: 'lunch', data: { choices: ['Soup'], picks: { sample: 0 } } };
+    const lesson = { ...payload, screens: [{ ...payload.screens[0], widgets: [tracker, pass, meal] }], stackWidgets: [ticket] };
+    const made = await t.call('POST', '/api/v1/shares', { title: 'Inquiry', payload: lesson });
+    const row = db.prepare('SELECT payload FROM shares WHERE id = ?').get(made.body.id) as { payload: string };
+    expect(JSON.parse(row.payload).payload.screens[0].widgets[0].data).toEqual({});
+    db.prepare('UPDATE shares SET payload = ? WHERE id = ?').run(JSON.stringify({ payload: lesson, files: [] }), made.body.id);
+    const opened = await (await anon('GET', '/api/v1/shares/' + made.body.id)).json() as Record<string, any>;
+    expect(opened.payload.screens[0].widgets[0].data).toEqual({});
+    expect(opened.payload.screens[0].widgets[1].data).toEqual({ max: 2 });
+    expect(opened.payload.screens[0].widgets[2].data).toEqual({ choices: ['Soup'] });
+    expect(opened.payload.stackWidgets[0].data).toEqual({ question: 'What changed?' });
   });
 
   it('a teacher can only stop sharing their own', async () => {

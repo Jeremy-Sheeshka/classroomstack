@@ -149,7 +149,8 @@ if (code.value.length === 6) enter();
         <h1>{{ poll.question || t('join.question') }}</h1>
         <p v-if="!poll.open" class="join-sub" role="status">{{ t('join.closed') }}</p>
         <form v-if="poll.kind === 'ticket'" class="join-options" @submit.prevent="vote(null)">
-          <textarea v-model="answer" class="join-answer" maxlength="280" rows="4" :aria-label="t('join.answerLabel')" :placeholder="t('join.answerLabel')" :disabled="!poll.open"></textarea>
+          <p class="join-hint" id="answer-audience">{{ t('join.answerAudience') }}</p>
+          <textarea aria-describedby="answer-audience" v-model="answer" class="join-answer" maxlength="280" rows="4" :aria-label="t('join.answerLabel')" :placeholder="t('join.answerLabel')" :disabled="!poll.open"></textarea>
           <button class="join-btn" type="submit" :disabled="!poll.open || !answer.trim()">{{ t('join.send') }}</button>
         </form>
         <div v-else class="join-options">

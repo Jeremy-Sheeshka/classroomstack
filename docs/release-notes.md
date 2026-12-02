@@ -1,5 +1,11 @@
 # What's new
 
+## Classroom inquiry edition · December 2, 2026
+
+- Open the Paper bridge inquiry from My stacks or Templates and revisit a class explanation in English or French.
+- Invite a pupil, record a contribution or pass. New live exit tickets keep answers off the board until the teacher shows them.
+- All teacher workspaces can run live rooms, sync and share. Shared copies clear class-specific tallies and room codes.
+
 ## 1.0: launch
 
 The first public version.
@@ -36,8 +42,8 @@ The first public version.
 - **For everyone in the room.** Works with a keyboard, a screen reader or one finger: every tool moves
   and resizes without dragging, dialogs and menus keep your place, and less motion follows your
   computer's setting or Settings.
-- <!-- needs: paid --> **Accounts (Pro).** Your stacks on every computer, polls, exit tickets, word clouds, buzzers and
+- **Accounts on a classroom server.** Your stacks on every computer, polls, exit tickets, word clouds, buzzers and
   the Class quiz on students' devices, sharing by link, and teams with a shared library. Sign in with your email, an emailed link, or Google.
-- <!-- needs: code --> **Self-hosting.** One Docker image for Intel or ARM (a Raspberry Pi works), with every feature
+- **Self-hosting.** One Docker image for Intel or ARM (a Raspberry Pi works), with every feature
   included, for a school's own server, and an admin page for whoever runs it. Or classroom network
   mode: everything from your own laptop, with students joining on your classroom's network.

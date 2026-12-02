@@ -4,7 +4,7 @@
   "license": "AGPL-3.0-only",
   "version": "1.0.0",
   "type": "module",
-  "description": "Classroom Stack server: accounts, sync, files and live polls, for Pro hosting and self-hosting.",
+  "description": "Classroom Stack server for accounts, sync, files, classroom activities and team sharing.",
   "scripts": {
     "start": "node src/index.ts",
     "dev": "node --watch src/index.ts",

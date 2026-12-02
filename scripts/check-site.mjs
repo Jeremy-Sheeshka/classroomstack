@@ -4,31 +4,18 @@
 // - every internal link, image and script resolves, and no link is a dead "#";
 // - every page has one h1, a title, a description, a canonical address, a social image and en-CA;
 // - every image has alt text;
-// - the numbers on the site match the catalog and the plans (tool counts, prices, storage);
-// - every tool the copy names by hand is a stable tool;
-// - nothing the product doesn't do comes back (downloads, an admin dashboard, SSO, old prices…);
-// - the sitemap lists every page.
-// It also lists the promises that depend on the owner (O-actions), so they're done before launch.
-// Both launch states (W5-05): run plainly, it checks the site as it would launch now (OPEN in
-// apps/site/src/site.js: free-first) and then again with everything open; OPEN=... checks just that one.
-// While the hosted service is closed nothing offers it (no Sign in, no prices); while the code is, the
-// self-host page says it comes with the public release and nothing else offers a school's own server.
+// - tool counts agree with the catalog and the named tools exist;
+// - the product is free and open source, and sign-in appears only for a server with accounts;
+// - the sitemap includes every page.
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { TOOLS, PLAN_BY_ID } from '../packages/catalog/src/index.js';
-import { OPEN } from '../apps/site/src/site.js';
+import { TOOLS } from '../packages/catalog/src/index.js';
+import { HOSTED_ACCOUNTS } from '../apps/site/src/site.js';
 
 const DIST = 'apps/site/dist';
 const problems = [];
 const fail = (page, msg) => problems.push(`${page}: ${msg}`);
-
-// The other launch state first (everything open, built for itself), so the build left in apps/site/dist
-// is the one that launches.
-const otherState = process.env.OPEN == null && !(OPEN.paid && OPEN.code)
-  ? spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, OPEN: 'paid,code' }, stdio: 'inherit' }).status ?? 1
-  : 0;
 
 if (!process.argv.includes('--no-build')) {
   const b = spawnSync('npm', ['run', 'build', '-w', 'apps/site', '--silent'], { encoding: 'utf8' });
@@ -47,14 +34,10 @@ function exists(path) {
   return existsSync(p) && (statSync(p).isFile() || existsSync(join(p, 'index.html')));
 }
 
-// What the product is: the stable tools on the site, and the plans. Counts are of the tools that are free in
+// What the product is: the stable tools on the site, and the availability of a school server. Counts are of the tools that are free in
 // a browser (apps/site/src/site.js); the ones that need a server (the Class quiz) are listed apart.
 const tools = TOOLS.filter((t) => t.status === 'stable' && t.launch !== false && t.category !== 'activity' && t.needs !== 'server');
 const stableNames = new Set(TOOLS.filter((t) => t.status === 'stable').map((t) => t.name.toLowerCase()));
-const cad = (n) => (Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`);
-const PRICES = new Set(['$0', ...(OPEN.paid ? [cad(PLAN_BY_ID.pro.monthly), cad(PLAN_BY_ID.pro.yearly), cad(PLAN_BY_ID.school.perTeacherYearly)] : [])]);
-const gb = (mb) => (mb >= 1024 ? `${Math.round(mb / 1024)} GB` : `${mb} MB`);
-const STORAGE = new Set(Object.values(PLAN_BY_ID).map((p) => gb(p.storageMb)));
 
 // Tools the copy names by hand (in sentences, not from the catalog). Each must be a stable tool.
 const NAMED = ['Timer', 'Poll', 'Noise meter', 'Name picker', 'Scoreboard', 'Fraction strips', 'Fraction circles', 'Base-ten blocks',
@@ -105,19 +88,15 @@ for (const file of pages) {
     const m = what && words.match(re);
     if (m) fail(page, `claims ${what}: "${m[0]}"`);
   }
-  // What isn't open yet isn't offered.
-  if (!OPEN.paid && /href="[^"]*\?signin"/.test(html)) fail(page, 'a Sign in link while the hosted service is closed');
-  if (!OPEN.paid && /get Pro\b/i.test(words)) fail(page, 'offers Pro while the hosted service is closed');
-  if (!OPEN.code && page !== '/self-host/' && /classroom network mode on your laptop|run it on your school's own server, free\b(?!, with)/i.test(words)) fail(page, 'offers a school\'s own server while the code is closed');
-  if (!OPEN.code && page === '/self-host/' && !/Coming with the public release/.test(words)) fail(page, 'no note that the code comes with the public release');
+  const signIn = /href="[^"]*\?signin"/.test(html);
+  if (HOSTED_ACCOUNTS !== signIn) fail(page, HOSTED_ACCOUNTS ? 'missing the configured sign-in link' : 'a sign-in link to a static installation');
+  if (/\b(get Pro|Stripe|subscription|school plans?|pricing)\b/i.test(words)) fail(page, 'commercial copy on the open-source site');
   for (const [, n, kind] of words.matchAll(/\b(\d{2,3})\+? (widgets|tools)\b/gi)) {
     if (Number(n) !== tools.length) fail(page, `says "${n} ${kind}", but there are ${tools.length} stable tools`);
   }
   const mathTools = tools.filter((t) => t.category === 'math').length;
   for (const [, n] of words.matchAll(/\b(\d+) math tools\b/gi)) if (Number(n) !== mathTools) fail(page, `says "${n} math tools", but there are ${mathTools}`);
-  for (const [price] of words.matchAll(/\$\d+(?:\.\d\d)?/g)) if (!PRICES.has(price)) fail(page, `a price that isn't a plan: ${price}`);
-  // (the self-host guide talks about server memory and upload limits, not plans)
-  if (page !== '/self-host/') for (const [size] of words.matchAll(/\b\d+ (?:GB|MB)\b/g)) if (!STORAGE.has(size)) fail(page, `a storage amount that isn't a plan: ${size}`);
+
 }
 
 // The only fonts are the free ones the build bundles (CLAUDE.md rule 3), each with its licence served beside it.
@@ -126,24 +105,11 @@ for (const f of walk(DIST).filter((f) => /\.(woff2?|ttf|otf|eot)$/i.test(f))) {
 }
 for (const l of ['inter-tight-OFL.txt', 'geist-OFL.txt']) if (!existsSync(join(DIST, 'licenses', l))) fail('fonts', `licenses/${l} is missing`);
 
-// Promises the site makes that only the owner can make true (progress.md, Owner actions).
-const OWNER = [
-  ['O04', 'accounts are kept on servers in Canada', '/privacy/'],
-  ['O06', 'account emails go out (welcome, resets, invitations, billing)', '/privacy/'],
-  ['O08', 'the privacy policy and terms are reviewed (refunds, liability, PIPA)', '/terms/'],
-  ['O16', `hello@classroomstack.com reaches you, and the About page is in your words`, '/about/'],
-  ['O07', 'sign in with Google works on classroomstack.com (its OAuth client)', '/privacy/'],
-  ['O17', 'server backups are deleted within 30 days of an account deletion', '/privacy/'],
-];
-
-const state = `hosted service ${OPEN.paid ? 'open' : 'closed'}, code ${OPEN.code ? 'public' : 'not public yet'}`;
-console.log(`check-site (${state}): ${pages.length} pages, ${tools.length} tools, prices ${[...PRICES].join(' ')}`);
-console.log('Owner promises the site makes (each needs its owner action before launch):');
-for (const [id, what, where] of OWNER) console.log(`  ${id}: ${what} (${where})`);
+if (!exists('/shots/paper-bridge.webp')) fail('home', 'missing the classroom example');
+console.log('check-site: ' + pages.length + ' pages and ' + tools.length + ' browser tools checked');
 if (problems.length) {
   console.log(problems.map((p) => '  ✗ ' + p).join('\n'));
   console.log(`check-site: FAIL (${problems.length})`);
   process.exit(1);
 }
-console.log(`check-site (${state}): PASS`);
-if (otherState !== 0) process.exit(1);
+console.log('check-site: PASS');

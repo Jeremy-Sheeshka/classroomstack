@@ -1,7 +1,5 @@
 <script setup>
-// Participation tracker: tap a name when a student shares. Names with a turn get a tick; the counts
-// themselves stay off the board unless the teacher shows them. "Who's next?" picks fairly, from those
-// with the fewest turns. A new day (or New lesson) starts fresh; the tallies can be downloaded.
+// Invitations live only in this view. The teacher explicitly records an observed contribution.
 import { ref, computed, watch, onUnmounted } from 'vue';
 import { useWidgetState } from '../../kit/widgetState.js';
 import { useClassList, openClassListEditor } from '../../kit/classList.js';
@@ -30,38 +28,53 @@ function bank() {
   s.counts = {};
   s.last = null;
 }
-watch(day, (d) => { if (s.day !== d) { bank(); s.day = d; } }, { immediate: true });
 
 const count = (id) => s.counts[id] || 0;
 const turned = computed(() => students.value.filter((p) => count(p.id) > 0).length);
 const shown = computed(() => (s.onlyNotYet ? students.value.filter((p) => !count(p.id)) : students.value));
 const undoStack = ref([]);
 const picked = ref(null);
-let pickTimer = null;
+const passed = ref([]);
+const available = computed(() => students.value.filter((p) => !passed.value.includes(p.id)));
+const invited = computed(() => students.value.find((p) => p.id === picked.value));
+function clearInvitations() {
+  picked.value = null;
+  passed.value = [];
+}
+watch(day, (date) => {
+  if (s.day !== date) {
+    bank();
+    clearInvitations();
+    undoStack.value = [];
+    s.day = date;
+  }
+}, { immediate: true });
 function tally(id, d = 1) {
   const n = Math.max(0, count(id) + d);
   s.counts = { ...s.counts, [id]: n };
   if (d > 0) undoStack.value.push(id);
 }
-function tap(p) { tally(p.id); playSound('pop', { volume: 0.5 }); }
+function tap(p) {
+  if (!p) return;
+  tally(p.id);
+  s.last = p.id;
+  if (picked.value === p.id) picked.value = null;
+  passed.value = passed.value.filter((id) => id !== p.id);
+  playSound('pop', { volume: 0.5 });
+}
 function undo() { const id = undoStack.value.pop(); if (id) tally(id, -1); }
 function next() {
-  const pool = fairPool(students.value, s.counts, s.last);
-  if (!pool.length) return;
-  const p = pool[Math.floor(Math.random() * pool.length)];
-  s.last = p.id;
-  tally(p.id);
-  picked.value = p.id;
-  playSound('chime', { volume: 0.5 });
-  clearTimeout(pickTimer);
-  pickTimer = setTimeout(() => { picked.value = null; }, 4000);
+  const pool = fairPool(available.value, s.counts, s.last);
+  if (pool.length) picked.value = pool[Math.floor(Math.random() * pool.length)].id;
 }
-onUnmounted(() => clearTimeout(pickTimer));
-function newLesson() { bank(); undoStack.value = []; picked.value = null; }
+function pass() {
+  if (invited.value) passed.value.push(invited.value.id);
+  picked.value = null;
+}
+function newLesson() { bank(); undoStack.value = []; clearInvitations(); }
 function exportCsv() {
   download(`participation-${day.value}.csv`, csv(tallyRows(students.value, day.value, s.counts, s.history)));
 }
-const pickedName = computed(() => (students.value.find((p) => p.id === picked.value) || {}).name || '');
 </script>
 
 <template>
@@ -78,7 +91,17 @@ const pickedName = computed(() => (students.value.find((p) => p.id === picked.va
         <span class="pt-title">{{ t('widgets.participation.title') }}</span>
         <span class="pt-sum" aria-live="polite">{{ t('widgets.participation.sum', { n: turned, total: students.length }) }}</span>
       </div>
-      <div v-if="pickedName" class="pt-picked" role="status">{{ pickedName }}</div>
+      <div class="pt-invite">
+        <div class="pt-invite-text" role="status">{{ invited ? t('widgets.participation.invited', { name: invited.name }) : t('widgets.participation.rule') }}</div>
+        <div class="pt-invite-actions">
+          <template v-if="invited">
+            <button class="w-btn primary" @click="tap(invited)">{{ t('widgets.participation.record') }}</button>
+            <button class="w-btn" @click="pass">{{ t('widgets.participation.pass') }}</button>
+          </template>
+          <button v-else-if="available.length" class="w-btn primary" @click="next">{{ t('widgets.participation.next') }}</button>
+          <button v-else class="w-btn" @click="clearInvitations">{{ t('widgets.participation.restart') }}</button>
+        </div>
+      </div>
       <div class="pt-names" role="group" :aria-label="t('widgets.participation.names')">
         <button v-for="p in shown" :key="p.id" class="pt-name" :class="{ had: count(p.id) > 0, picked: picked === p.id }" :aria-label="t('widgets.participation.tap', { name: p.name })" @click="tap(p)">
           <span class="pt-tick" aria-hidden="true">{{ count(p.id) > 0 ? '✓' : '' }}</span>
@@ -88,7 +111,6 @@ const pickedName = computed(() => (students.value.find((p) => p.id === picked.va
         <span v-if="!shown.length" class="w-muted">{{ t('widgets.participation.everyone') }}</span>
       </div>
       <div class="w-row pt-controls">
-        <button class="w-btn primary" @click="next">{{ t('widgets.participation.next') }}</button>
         <button class="w-btn" :aria-pressed="s.onlyNotYet" @click="s.onlyNotYet = !s.onlyNotYet">{{ t('widgets.participation.notYet') }}</button>
         <button class="w-btn" :disabled="!undoStack.length" @click="undo">{{ t('widgets.participation.undo') }}</button>
         <button class="w-btn" :aria-pressed="s.showCounts" @click="s.showCounts = !s.showCounts">{{ s.showCounts ? t('widgets.participation.hideCounts') : t('widgets.participation.showCounts') }}</button>
@@ -104,7 +126,9 @@ const pickedName = computed(() => (students.value.find((p) => p.id === picked.va
 .pt-head { display: flex; align-items: baseline; justify-content: space-between; gap: 3cqmin; flex-wrap: wrap; }
 .pt-title { font: 800 clamp(12px, 5.6cqmin, 36px)/1.1 var(--font-head); }
 .pt-sum { font-size: clamp(10px, 3.8cqmin, 20px); color: var(--muted); font-weight: 600; }
-.pt-picked { align-self: center; font: 800 clamp(16px, 9cqmin, 72px)/1.1 var(--font-head); color: var(--signal-ink); background: var(--signal-soft); border-radius: 2.5cqmin; padding: 1cqmin 4cqmin; }
+.pt-invite { display: flex; align-items: center; justify-content: space-between; gap: 1.5cqmin 3cqmin; flex-wrap: wrap; background: var(--signal-soft); padding: 2cqmin 2.5cqmin; border-radius: 2.5cqmin; }
+.pt-invite-text { flex: 1 1 13em; color: var(--ink); font: 650 clamp(11px, 3.6cqmin, 22px)/1.25 var(--font); }
+.pt-invite-actions { display: flex; flex-wrap: wrap; gap: 1.4cqmin; }
 .pt-names { flex: 1; min-height: 0; overflow: auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 1.6cqmin; }
 .pt-name { display: inline-flex; align-items: center; gap: .4em; padding: .45em .8em; border-radius: 999px; border: 2px solid var(--line-strong); background: var(--surface); font: 700 clamp(11px, 4.6cqmin, 30px)/1.1 var(--font); color: var(--ink); touch-action: manipulation; }
 .pt-name.had { border-color: var(--green-ink); background: var(--green-soft); }

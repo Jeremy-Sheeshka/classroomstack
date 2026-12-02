@@ -30,7 +30,7 @@ test('a forgotten password is reset from the emailed link', async ({ page, reque
   await settings(page);
   await page.getByRole('button', { name: 'Make an account' }).click();
   let dialog = page.getByRole('dialog', { name: 'Make an account' });
-  // a school's own server (billing off) has no terms line
+  // a school runs its own sign-up
   await expect(dialog.getByText(/you agree to the/)).toHaveCount(0);
   await dialog.getByLabel('Email').fill(me);
   await dialog.getByLabel('Password').fill(PW);

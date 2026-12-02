@@ -8,7 +8,6 @@ import type { Db } from '../db.ts';
 import type { Log } from '../log.ts';
 import type { Mailer } from '../mail.ts';
 import { createLimiter } from '../limit.ts';
-import { entitlements } from '../plans.ts';
 import { apiError, clientIp, ownOrigin, readJson } from '../http.ts';
 import { passwordProblem, verifyPassword } from './passwords.ts';
 import { googleClient, GoogleError } from './google.ts';
@@ -60,7 +59,7 @@ export function authRoutes({ db, config, mailer, log, fetchImpl = fetch }: { db:
     setCookie(c, secure(c) ? SECURE_COOKIE : SESSION_COOKIE, token, { httpOnly: true, sameSite: 'Lax', path: '/', secure: secure(c), maxAge: SESSION_DAYS * 24 * 60 * 60 });
   };
   const turnedOff = (c: Context) => apiError(c, 403, 'account_off', 'This account is turned off. Ask whoever runs this server.');
-  const me = (user: User) => ({ user: { ...publicUser(user), hasPassword: hasPassword(db, user.id), admin: isAdmin(db, config, user) }, workspace: { id: user.workspaceId }, mode: config.authMode, billing: config.billing, plan: entitlements(config, db, user.workspaceId), mustChangePassword: mustChangePassword(db, user.id), joinUrl: config.joinUrl });
+  const me = (user: User) => ({ user: { ...publicUser(user), hasPassword: hasPassword(db, user.id), admin: isAdmin(db, config, user) }, workspace: { id: user.workspaceId }, mode: config.authMode, mustChangePassword: mustChangePassword(db, user.id), joinUrl: config.joinUrl });
   const signupAllowed = (email: string) => {
     const domain = email.trim().toLowerCase().split('@')[1] ?? '';
     return !config.signupDomains.length || config.signupDomains.some((d) => domain === d || domain.endsWith('.' + d));
@@ -80,9 +79,8 @@ export function authRoutes({ db, config, mailer, log, fetchImpl = fetch }: { db:
   r.get('/me', (c) => {
     const user = sessionUser(db, sessionToken(c));
     if (user) return c.json(me(user));
-    // signed out: the app also learns whether this server lets anyone make an account, and whether
-    // it's the paid service (whose terms a new account agrees to) rather than a school's own server
-    const about = { mode: config.authMode, billing: config.billing, google: !!config.google, joinUrl: config.joinUrl };
+    // The signed-out board needs the available sign-in methods and the address pupils can join.
+    const about = { mode: config.authMode, google: !!config.google, joinUrl: config.joinUrl };
     if (config.authMode === 'single' && userCount(db) === 0) return c.json({ error: { code: 'setup_needed', message: 'Set up this Classroom Stack server: choose the owner\'s email and password.' }, ...about }, 401);
     return c.json({ error: { code: 'signed_out', message: 'Sign in to use your account.' }, ...about }, 401);
   });

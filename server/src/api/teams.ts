@@ -1,6 +1,6 @@
 // Teams: teachers who share stacks with each other. A team has a library (the stacks its members
 // shared with it); anyone in the team can add a copy to their own stacks.
-//   POST   /api/v1/teams                      { name }    make a team (needs sharing in the plan)
+//   POST   /api/v1/teams                      { name }    make a team
 //   GET    /api/v1/teams                      my teams, with their members
 //   POST   /api/v1/teams/:id/invites          { email }   invite a teacher (owner); the link is emailed
 //                                                         and also returned, to pass on by hand
@@ -18,7 +18,6 @@ import { atomically } from '../db.ts';
 import { apiError, ownOrigin, readJson } from '../http.ts';
 import { requireUser, type AuthVars } from '../auth/routes.ts';
 import { hashToken, newId, newToken } from '../auth/tokens.ts';
-import { entitlements } from '../plans.ts';
 
 const INVITE_DAYS = 7;
 const NewTeam = z.object({ name: z.string().trim().min(1).max(80) });
@@ -31,7 +30,6 @@ export function teamRoutes({ db, config, mailer, log }: { db: Db; config: Config
   const role = (team: string, user: string) => (db.prepare('SELECT role FROM team_members WHERE team_id = ? AND user_id = ?').get(team, user) as { role: string } | undefined)?.role;
 
   r.post('/', async (c) => {
-    if (!entitlements(config, db, c.var.user.workspaceId).sharing) return apiError(c, 403, 'pro_needed', 'Teams come with Pro.');
     const body = await readJson(c, NewTeam);
     if (body instanceof Response) return body;
     const id = 'team_' + newId(), now = new Date().toISOString();

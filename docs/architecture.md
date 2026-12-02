@@ -1,7 +1,7 @@
 # Architecture
 
 Classroom Stack is one web app that works three ways: on its own in a browser (Free), with an account on
-the hosted service (Pro), or with a school's own server (self-host). The same code runs in all three.
+a hosted server, or with a school's own server (self-host). The same code runs in all three.
 The browser always keeps the working copy, so the app never waits for a network to teach.
 
 ```
@@ -12,7 +12,7 @@ The browser always keeps the working copy, so the app never waits for a network 
  │ repo (packages/core/repo)     │   sync (when      │   sync   pull / push changes       │
  │   │  validates every write    │   signed in)      │   files  upload, download          │
  │ Store: Dexie (IndexedDB) ─────┼──── outbox ──────►│   rooms  polls, exit tickets       │
- │                               │◄─── changes ──────│   billing, account, shares, teams  │
+ │                               │◄─── changes ──────│   accounts, rooms, shares, teams  │
  │ service worker: works offline │                   │ SQLite (node:sqlite) + files/      │
  └───────────────────────────────┘                   └────────────────────────────────────┘
 ```
@@ -76,7 +76,7 @@ The browser always keeps the working copy, so the app never waits for a network 
 ## The server (`server/`)
 
 - **Node 26 runs the TypeScript directly** (type stripping), so there's no build step. Hono handles
-  the routes; `node:sqlite` stores accounts, workspaces, documents and billing events; uploaded files
+  the routes; `node:sqlite` stores accounts, workspaces and documents; uploaded files
   sit on disk under their SHA-256 hash.
 - **Settings** come from the environment and are checked at start (`src/config.ts`). See
   [self-host.md](self-host.md) and [admin-runbook.md](admin-runbook.md).
@@ -86,10 +86,7 @@ The browser always keeps the working copy, so the app never waits for a network 
 - **Rooms** (`src/api/rooms.ts`) are live polls and exit tickets. The teacher's widget opens a room with a
   6-digit code; students' devices join at `/join` and send an answer with a random id kept on that
   device. Rooms live in memory only and close after two idle hours.
-- **Plans and billing.** `packages/catalog/src/plans.js` defines Free, Pro and School; `src/plans.ts`
-  works out what a workspace can do. With `BILLING=on`, Stripe Checkout and the customer portal take
-  payments, and signed webhooks (each handled once) change the plan. With `BILLING=off` (self-hosting),
-  everything is unlocked.
+- **Access.** All authenticated teacher workspaces can open rooms, create teams and share. Optional operator storage limits apply equally to each workspace.
 - **Admin commands** (`src/admin.ts`): list users, reset a password, make a consistent backup.
 
 ## The marketing site (`apps/site`)

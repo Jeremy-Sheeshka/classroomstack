@@ -16,7 +16,7 @@ const DOCS = {
   'README.md': ['quick start', "what's where", 'docs', 'licence'],
   'CONTRIBUTING.md': ['set up', 'the rules', 'adding a tool', 'tests and checks'],
   'docs/self-host.md': ['what you need', 'start it', 'one teacher, or a whole school', 'student information', 'settings', 'passwords', 'backups', 'updates'],
-  'docs/admin-runbook.md': ['deploy', 'settings', 'payments', 'email', 'backups', 'restore', 'updates', 'watching it', 'when something goes wrong', 'the app is down', 'suspected data breach'],
+  'docs/admin-runbook.md': ['deploy', 'settings', 'email', 'backups', 'restore', 'updates', 'watching it', 'when something goes wrong', 'the app is down', 'suspected data breach'],
   'docs/privacy-pia.md': ["what's collected", 'who else is involved', 'security', 'retention and deletion', 'questions a pia usually asks'],
   'docs/architecture.md': ['the data model', 'the app', 'accounts and sync', 'the server', 'checks'],
   'docs/security-checklist.md': [],
@@ -58,7 +58,7 @@ const NOT_SETTINGS = new Set(['HTTPS', 'HTTP', 'SMTP', 'API', 'PIA', 'CSV', 'PDF
 // Not the server's either: the site's launch switch (apps/site/src/site.js), set for a site build, the
 // Deploy action's Cloudflare secrets (scripts/deploy-production.mjs), and the backup scripts' settings
 // (scripts/backup-offsite.sh, scripts/restore-drill.sh).
-const SITE_BUILD = new Set(['LAUNCH', 'OPEN', 'CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', 'BUCKET', 'KEEP_DAYS', 'LOCAL_COPY', 'APP_DIR']);
+const SITE_BUILD = new Set(['HOSTED_ACCOUNTS', 'CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', 'BUCKET', 'KEEP_DAYS', 'LOCAL_COPY', 'APP_DIR']);
 
 for (const [file, headings] of Object.entries(DOCS)) {
   if (!existsSync(file)) { problems.push(`${file} is missing`); continue; }

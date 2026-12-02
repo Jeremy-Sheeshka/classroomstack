@@ -24,6 +24,19 @@ export const STARTER_TEMPLATES = [
     ] },
   ]),
 
+  tpl('stem-paper-bridge', 'Paper bridge inquiry', 'stem', 'Build with one sheet, sketch a prediction and revisit an idea together.', { notes: 'Gather two books, a sheet of paper and a few light counters. Use the same gap for each test. Let the group decide what to try next.' }, [
+    { title: 'Build a bridge', widgets: [
+      w('text', 48, 48, 640, 265, text('What shape could help a paper bridge hold a counter?', { align: 'left', colour: '#173E34', background: '#DCEFE5' })),
+      w('text', 48, 345, 640, 500, text('Rest one sheet across two books. Choose a fold and predict what will happen. Try it with a counter.\n\nShow your idea with the paper, a sketch or a few words.', { align: 'left', colour: '#24383C', background: '#F4EEE1' })),
+      w('draw', 730, 48, 820, 797, {}, { title: 'Sketch our prediction' }),
+    ] },
+    { title: 'Revisit our idea', widgets: [
+      w('text', 48, 48, 1504, 180, text('What changed when we changed the fold or the gap?', { align: 'left', colour: '#173E34', background: '#DCEFE5' })),
+      w('text', 48, 264, 726, 580, text('Our first idea was…', { align: 'left', colour: '#49381D', background: '#F7ECD3' }), { title: 'Our first idea' }),
+      w('text', 812, 264, 740, 580, text('After trying it, we think…\n\nNext we want to try…', { align: 'left', colour: '#253C57', background: '#E2ECF7' }), { title: 'Our revised idea' }),
+    ], notes: 'Invite someone to change or disagree with the shared description. Save a class idea without names. Reopen this screen after another test.' },
+  ]),
+
   tpl('classroom-quiet-work', 'Quiet work time', 'classroom', 'Silent work with a timer, a noise meter and what to do when you\'re done.', {}, [
     { title: 'Quiet work', widgets: [
       w('work-symbols', 40, 40, 400, 360, { current: 'silent' }),

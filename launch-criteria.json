@@ -96,7 +96,7 @@
     },
     {
       "id": "D12",
-      "title": "Server: API, isolation, auth, billing, poll load test",
+      "title": "Server: API, isolation, auth, classroom access, poll load test",
       "check": {
         "type": "script",
         "path": "scripts/check-server.mjs"
@@ -120,7 +120,7 @@
     },
     {
       "id": "D15",
-      "title": "Site: builds, 0 broken links, claims audit, pricing matches",
+      "title": "Site: builds, 0 broken links, claims audit, free classroom access",
       "check": {
         "type": "script",
         "path": "scripts/check-site.mjs"

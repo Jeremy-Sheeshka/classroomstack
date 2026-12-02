@@ -2,11 +2,10 @@
 // Class quiz game: the teacher's questions on the board, answered from students' own devices with a
 // nickname (no accounts). Each question is timed; a right answer scores more the quicker it comes;
 // the answer, the counts and the top five come after each question, and a podium at the end. Needs a
-// Classroom Stack server (Pro, a school's own, or the classroom network mode on the teacher's laptop).
+// Classroom Stack server (a school's server or the classroom network mode on the teacher's laptop).
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useWidgetState } from '../../kit/widgetState.js';
-import { account, api, allows, startCheckout } from '../../data/account.js';
-import { toast } from '../../data/status.js';
+import { account, api } from '../../data/account.js';
 import { parseQuiz } from '../../kit/data/quizgame.js';
 import { playSound } from '../../kit/audio.js';
 import JoinPanel from './parts/JoinPanel.vue';
@@ -35,10 +34,6 @@ onMounted(() => { if (s.room) follow(); });
 onUnmounted(stopPolling);
 async function open() {
   error.value = '';
-  if (!allows('livePolls')) {
-    toast(t('widgets.quizGame.needsPro'), { actionLabel: t('account.getPro'), action: () => startCheckout('month') });
-    return;
-  }
   try {
     room.value = await api('POST', '/rooms', { kind: 'quiz', widgetId: props.widget.id, questions: questions.value });
     s.room = room.value.code;
@@ -102,7 +97,7 @@ function save() { s.lines = draft.value.split('\n').map((x) => x.trim()).filter(
           <li v-if="questions.length > 4" class="w-muted">…</li>
         </ol>
         <div class="w-row">
-          <button v-if="canGoLive" class="w-btn primary" :disabled="!questions.length" @click="open">📱 {{ t('widgets.quizGame.start') }}<span v-if="!allows('livePolls')" class="pro">Pro</span></button>
+          <button v-if="canGoLive" class="w-btn primary" :disabled="!questions.length" @click="open">📱 {{ t('widgets.quizGame.start') }}</button>
           <button class="w-btn" @click="edit">{{ t('widgets.quizGame.edit') }}</button>
         </div>
         <p v-if="!canGoLive" class="w-muted need">{{ t('widgets.quizGame.needsServer') }}</p>
@@ -170,7 +165,6 @@ function save() { s.lines = draft.value.split('\n').map((x) => x.trim()).filter(
 .qs { flex: 1; min-height: 6em; resize: none; }
 .need, .err { font-size: clamp(10px, 3.4cqmin, 18px); }
 .err { color: var(--red-ink); }
-.pro { margin-left: .4em; font-size: .7em; padding: .1em .4em; border-radius: 999px; background: rgba(255,255,255,.3); }
 .lobby { flex: 1; min-height: 0; display: flex; gap: 3cqmin; align-items: flex-start; }
 .names { flex: 1; display: flex; flex-wrap: wrap; gap: 1cqmin; align-content: flex-start; overflow: auto; max-height: 100%; }
 .name { font: 700 clamp(11px, 4.2cqmin, 26px)/1 var(--font); padding: .4em .7em; border-radius: 999px; background: var(--signal-soft); color: var(--signal-ink); }

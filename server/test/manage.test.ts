@@ -1,5 +1,5 @@
 // The admin page's API: who may use it, the list of teachers, and what an admin can do for a teacher
-// (turn off, reset, sign out, hand over, delete), plus plans given by email on the paid service.
+// (turn off, reset, sign out, hand over, delete).
 import { describe, it, expect } from 'vitest';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -53,7 +53,7 @@ describe('the admin page', () => {
     await as('park@school.ca');
     const all = await json(await admin.call('GET', '/manage/teachers'));
     expect(all.teachers.map((t: any) => t.email)).toEqual(['it@school.ca', 'lee@school.ca', 'park@school.ca']);
-    expect(all.teachers[0]).toMatchObject({ you: true, off: false, hasPassword: true, fileBytes: 0, plan: null });
+    expect(all.teachers[0]).toMatchObject({ you: true, off: false, hasPassword: true, fileBytes: 0 });
     expect((await json(await admin.call('GET', '/manage/teachers?q=PARK'))).teachers.map((t: any) => t.email)).toEqual(['park@school.ca']);
     const overview = await json(await admin.call('GET', '/manage/overview'));
     expect(overview.stats.accounts).toBe(3);
@@ -91,7 +91,7 @@ describe('the admin page', () => {
   });
 
   it('downloads a teacher\'s work to hand over, and deletes an account only with its email typed', async () => {
-    const { as } = server();
+    const { as } = server({ ADMIN_EXPORT: 'on' });
     const admin = await as('it@school.ca');
     const teacher = await as('lee@school.ca');
     const zip = await admin.call('GET', `/manage/teachers/${teacher.me.user.id}/export`);
@@ -117,18 +117,10 @@ describe('the admin page', () => {
     expect((await admin.call('POST', '/manage/teachers', { email: 'not an email' })).status).toBe(400);
   });
 
-  it('gives plans by email on the paid service only, where a teacher\'s work isn\'t handed on', async () => {
-    const off = server();
-    expect((await (await off.as('it@school.ca')).call('GET', '/manage/grants')).status).toBe(404);
-    const paid = server({ BILLING: 'on' });
-    const admin = await paid.as('it@school.ca');
-    const until = `${new Date().getUTCFullYear() + 1}-06-30`;
-    expect(await json(await admin.call('POST', '/manage/grants', { plan: 'school', until, emails: ['lee@school.ca', 'park@school.ca'], note: 'Example Elementary' }))).toEqual({ granted: 2 });
-    const lee = await paid.as('lee@school.ca');
-    expect(lee.me.plan.plan).toBe('school');
-    expect((await json(await admin.call('GET', '/manage/grants'))).grants).toHaveLength(2);
-    expect(await json(await admin.call('POST', '/manage/grants/revoke', { emails: ['park@school.ca'] }))).toEqual({ revoked: 1 });
-    expect((await admin.call('POST', '/manage/grants', { plan: 'school', until: '2001-01-01', emails: ['x@school.ca'] })).status).toBe(400);
-    expect((await admin.call('GET', `/manage/teachers/${lee.me.user.id}/export`)).status).toBe(404);
+  it('keeps handover disabled unless the operator explicitly enables it', async () => {
+    const { as } = server();
+    const admin = await as('it@school.ca');
+    const teacher = await as('teacher@example.test');
+    expect((await admin.call('GET', '/manage/teachers/' + teacher.me.user.id + '/export')).status).toBe(403);
   });
 });

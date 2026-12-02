@@ -43,3 +43,4 @@ staging.json
 /.classroom-data/
 # the French review sheet (npm run french-review -- export)
 /french-review.csv
+# Full course brief and conversation captures are private to the working copy.

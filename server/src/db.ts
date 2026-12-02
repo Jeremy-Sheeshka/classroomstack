@@ -59,12 +59,8 @@ const MIGRATIONS: string[] = [
    );`,
   // 3: a file's type, so it's served back as what it is.
   `ALTER TABLE blobs ADD COLUMN type TEXT NOT NULL DEFAULT 'application/octet-stream';`,
-  // 4: plans and payments (the hosted service). plan_until: when a paid plan runs out (then it's Free).
-  `ALTER TABLE workspaces ADD COLUMN plan TEXT NOT NULL DEFAULT 'free';
-   ALTER TABLE workspaces ADD COLUMN plan_until TEXT;
-   ALTER TABLE workspaces ADD COLUMN stripe_customer TEXT;
-   ALTER TABLE workspaces ADD COLUMN stripe_subscription TEXT;
-   CREATE TABLE billing_events (id TEXT PRIMARY KEY, type TEXT NOT NULL, received_at TEXT NOT NULL);`,
+  // Reserved migration number. Earlier releases used it for commercial metadata.
+  'SELECT 1;',
   // 5: a password the admin command made must be changed at the next sign-in.
   `ALTER TABLE users ADD COLUMN password_temporary INTEGER NOT NULL DEFAULT 0;`,
   // 6: teams (teachers who share stacks with each other) and shared stacks.
@@ -100,15 +96,8 @@ const MIGRATIONS: string[] = [
    );
    CREATE INDEX shares_by_ws ON shares (ws);
    CREATE INDEX shares_by_team ON shares (team_id);`,
-  // 7: plans given by the owner rather than bought (a school paying by invoice, a pilot). By email, so a
-  // school can list its teachers before they have accounts; it applies as soon as they sign up.
-  `CREATE TABLE plan_grants (
-     email TEXT PRIMARY KEY COLLATE NOCASE,
-     plan TEXT NOT NULL,
-     until TEXT NOT NULL,
-     note TEXT NOT NULL DEFAULT '',
-     granted_at TEXT NOT NULL
-   ) WITHOUT ROWID;`,
+  // Preserve migration numbering for existing workspaces.
+  'SELECT 1;',
   // 8: an admin can turn an account off (a teacher who has left): it can't sign in, and its work stays
   // until it's handed over or deleted.
   `ALTER TABLE users ADD COLUMN disabled_at TEXT;`,

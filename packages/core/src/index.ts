@@ -2,6 +2,7 @@ export * from './errors.ts';
 export { plain } from './json.ts';
 export * from './search.ts';
 export * from './preview.ts';
+export { publicStackTemplate } from './share.ts';
 export * from './library.ts';
 export * from './schemas.ts';
 export * from './store.ts';

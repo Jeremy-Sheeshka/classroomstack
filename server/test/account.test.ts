@@ -1,4 +1,4 @@
-// A teacher's whole account: export it as a backup the app can open, or delete it (subscription first).
+// A teacher's whole account: export it as a backup the app can open, or delete it.
 import { describe, it, expect } from 'vitest';
 import { existsSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -18,9 +18,7 @@ function server(env: Record<string, string> = {}) {
   const dataDir = tmp('data');
   const config = loadConfig({ WEB_DIR: tmp('web'), DATA_DIR: dataDir, AUTH_MODE: 'multi', ...env });
   const db = openDb(':memory:');
-  const stripeCalls: string[] = [];
-  const fakeStripe = (async (url: string, init: RequestInit) => { stripeCalls.push(`${init.method} ${url}`); return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } }); }) as unknown as typeof fetch;
-  const app = createApp({ config, log: createLog('silent'), db, mailer: memoryMailer(), fetchImpl: fakeStripe });
+  const app = createApp({ config, log: createLog('silent'), db, mailer: memoryMailer() });
   const teacher = async (email: string) => {
     const res = await app.request('/api/v1/auth/signup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password: PW }) });
     const me = await res.json() as { workspace: { id: string } };
@@ -30,7 +28,7 @@ function server(env: Record<string, string> = {}) {
     });
     return { ws: me.workspace.id, call };
   };
-  return { app, db, dataDir, stripeCalls, teacher };
+  return { app, db, dataDir, teacher };
 }
 
 describe('the account', () => {
@@ -61,11 +59,4 @@ describe('the account', () => {
     expect((await app.request('/api/v1/auth/signup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'a@school.ca', password: PW }) })).status).toBe(201);
   });
 
-  it('cancels a paid subscription before deleting', async () => {
-    const { teacher, db, stripeCalls } = server({ BILLING: 'on', STRIPE_SECRET_KEY: 'sk_test_1', STRIPE_WEBHOOK_SECRET: 'whsec_1', STRIPE_PRICE_MONTHLY: 'price_m', STRIPE_PRICE_YEARLY: 'price_y' });
-    const t = await teacher('a@school.ca');
-    db.prepare("UPDATE workspaces SET plan = 'pro', stripe_customer = 'cus_1', stripe_subscription = 'sub_1' WHERE id = ?").run(t.ws);
-    expect((await t.call('POST', '/api/v1/account/delete', { password: PW, confirm: 'DELETE' })).status).toBe(200);
-    expect(stripeCalls).toEqual(['DELETE https://api.stripe.com/v1/subscriptions/sub_1']);
-  });
 });

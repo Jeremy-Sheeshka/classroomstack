@@ -1,14 +1,13 @@
 <script setup>
 // Buzzers, for a quiz (the Quiz board, or your own questions): who buzzed first. On this screen: two
 // to four teams, each with a big button (or keys 1 to 4); the first press lights up and the rest wait.
-// On students' devices (on a Classroom Stack server: Pro, a school's own, or classroom network mode):
+// On students' devices (on a Classroom Stack server: a school server or classroom network mode):
 // each joins with the code and a name, and the board lists the buzzes in the order they came, with how
 // far behind the first each one was. Next question starts again; the buzzers can be turned off.
 import { computed, watch } from 'vue';
 import { useWidgetState } from '../../kit/widgetState.js';
 import { useRoom } from '../../kit/useRoom.js';
-import { account, allows, startCheckout } from '../../data/account.js';
-import { toast } from '../../data/status.js';
+import { account } from '../../data/account.js';
 import { playEffect } from '../../kit/soundboard.js';
 import JoinPanel from './parts/JoinPanel.vue';
 import { t, currentLocale } from '../../kit/i18n.js';
@@ -38,7 +37,6 @@ const buzzes = computed(() => (room.value && room.value.buzzes) || []);
 watch(() => buzzes.value.length, (n, was) => { if (n > 0 && !was) playEffect('boing', 0.8); });
 const seconds = (ms) => (ms / 1000).toLocaleString(currentLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 function goLive() {
-  if (!allows('livePolls')) { toast(t('widgets.buzzers.needsPro'), { actionLabel: t('account.getPro'), action: () => startCheckout('month') }); return; }
   open({ kind: 'buzz' });
 }
 const isOpen = computed(() => !room.value || room.value.open !== false);
@@ -78,7 +76,7 @@ const nextQuestion = () => { s.first = null; if (s.room) update({ clear: true, o
       </div>
       <div v-else class="intro">
         <p class="w-muted">{{ t('widgets.buzzers.devicesHelp') }}</p>
-        <button v-if="canGoLive" class="w-btn primary" @click="goLive">📱 {{ t('widgets.buzzers.goLive') }}<span v-if="!allows('livePolls')" class="pro">Pro</span></button>
+        <button v-if="canGoLive" class="w-btn primary" @click="goLive">📱 {{ t('widgets.buzzers.goLive') }}</button>
         <p v-else class="w-muted">{{ t('widgets.buzzers.signIn') }}</p>
       </div>
       <p v-if="error" class="w-muted" role="alert">{{ error }}</p>
@@ -122,7 +120,6 @@ const nextQuestion = () => { s.first = null; if (s.room) update({ clear: true, o
 .off { text-align: center; font-size: clamp(12px, 4.4cqmin, 28px); }
 .intro { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqmin; text-align: center; padding: 0 6%; }
 .intro .w-muted { font-size: clamp(10px, 3.6cqmin, 20px); }
-.pro { margin-left: .5em; font-size: .75em; padding: .1em .4em; border-radius: .4em; background: rgba(255, 255, 255, .25); }
 .foot { flex: none; }
 .foot .w-btn { font-size: clamp(10px, 3.4cqmin, 18px); }
 @media (prefers-reduced-motion: reduce) { .team.won { animation: none; } }

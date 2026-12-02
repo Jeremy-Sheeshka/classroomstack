@@ -1,6 +1,4 @@
 // Stand-ins for the outside services the hosted service talks to, for the end-to-end tests only:
-// - Stripe (http://127.0.0.1:4176/v1/): Checkout and the customer portal, as two small pages that send
-//   the app's server the same signed webhooks Stripe would, then go back to the app;
 // - an email server (smtp://127.0.0.1:4177) that keeps every message, readable at
 //   GET http://127.0.0.1:4176/mail?to=<address> (newest last);
 // - Google sign-in (http://127.0.0.1:4176/google): discovery, a page to pick the account (or cancel),
@@ -8,13 +6,10 @@
 // Started by playwright.config.mjs; nothing here is used outside tests.
 import { createServer } from 'node:http';
 import { createServer as createTcp } from 'node:net';
-import { createHmac, createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
+import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
 
 const HTTP_PORT = 4176;
 const SMTP_PORT = 4177;
-export const WEBHOOK_SECRET = 'whsec_e2e_secret';
-const APP = 'http://127.0.0.1:4175'; // the billing server (playwright.config.mjs)
-
 const id = (prefix) => `${prefix}_${randomBytes(6).toString('hex')}`;
 const GOOGLE = `http://127.0.0.1:${HTTP_PORT}/google`;
 const googleKeys = generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -25,21 +20,8 @@ function idToken(claims) {
   return `${head}.${body}.${sign('RSA-SHA256', Buffer.from(`${head}.${body}`), googleKeys.privateKey).toString('base64url')}`;
 }
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const sessions = new Map(); // checkout session id → its form fields
-const customers = new Map(); // customer id → { workspace, subscription }
 const mail = [];
 
-async function webhook(type, object) {
-  const body = JSON.stringify({ id: id('evt'), type, data: { object } });
-  const t = Math.floor(Date.now() / 1000);
-  const sig = createHmac('sha256', WEBHOOK_SECRET).update(`${t}.${body}`).digest('hex');
-  const res = await fetch(`${APP}/api/v1/billing/webhook`, { method: 'POST', headers: { 'content-type': 'application/json', 'stripe-signature': `t=${t},v1=${sig}` }, body });
-  if (!res.ok) throw new Error(`webhook ${type}: ${res.status}`);
-}
-const subscription = (customer, status) => {
-  const c = customers.get(customer);
-  return { id: c.subscription, customer, status, metadata: { workspace: c.workspace }, current_period_end: Math.floor(Date.now() / 1000) + 365 * 86400 };
-};
 const page = (title, body) => `<!doctype html><meta charset="utf-8"><title>${title}</title><body style="font-family:sans-serif;padding:40px"><h1>${title}</h1>${body}</body>`;
 const readBody = (req) => new Promise((resolve) => { let s = ''; req.on('data', (d) => { s += d; }); req.on('end', () => resolve(s)); });
 
@@ -48,46 +30,6 @@ createServer(async (req, res) => {
   const send = (status, type, body) => { res.writeHead(status, { 'content-type': type }); res.end(body); };
   const json = (status, obj) => send(status, 'application/json', JSON.stringify(obj));
   try {
-    // Stripe's API, as the server calls it
-    if (req.method === 'POST' && url.pathname === '/v1/checkout/sessions') {
-      const f = Object.fromEntries(new URLSearchParams(await readBody(req)));
-      const sid = id('cs');
-      sessions.set(sid, f);
-      return json(200, { id: sid, url: `http://127.0.0.1:${HTTP_PORT}/pay/${sid}` });
-    }
-    if (req.method === 'POST' && url.pathname === '/v1/billing_portal/sessions') {
-      const f = Object.fromEntries(new URLSearchParams(await readBody(req)));
-      if (!customers.has(f.customer)) return json(404, { error: { message: 'No such customer' } });
-      return json(200, { id: id('bps'), url: `http://127.0.0.1:${HTTP_PORT}/portal/${f.customer}?back=${encodeURIComponent(f.return_url)}` });
-    }
-    if (req.method === 'DELETE' && url.pathname.startsWith('/v1/subscriptions/')) return json(200, { id: url.pathname.split('/').pop(), status: 'canceled' });
-
-    // The pages a teacher sees instead of Stripe's
-    const pay = url.pathname.match(/^\/pay\/(cs_\w+)$/);
-    if (pay && req.method === 'GET') {
-      const f = sessions.get(pay[1]);
-      if (!f) return send(404, 'text/html', page('Not found', ''));
-      return send(200, 'text/html', page('Test checkout', `<p>${f['line_items[0][price]']}, for ${f.customer_email || f.customer}</p><form method="post"><button>Pay</button></form>`));
-    }
-    if (pay && req.method === 'POST') {
-      const f = sessions.get(pay[1]);
-      const customer = f.customer || id('cus');
-      customers.set(customer, { workspace: f.client_reference_id, subscription: id('sub') });
-      await webhook('checkout.session.completed', { id: pay[1], client_reference_id: f.client_reference_id, customer, subscription: customers.get(customer).subscription });
-      await webhook('customer.subscription.created', subscription(customer, 'active'));
-      res.writeHead(303, { location: f.success_url });
-      return res.end();
-    }
-    const portal = url.pathname.match(/^\/portal\/(cus_\w+)$/);
-    if (portal && req.method === 'GET') return send(200, 'text/html', page('Test billing portal', `<form method="post"><button name="do" value="cancel">Cancel plan</button> <button name="do" value="fail">Fail a payment</button></form>`));
-    if (portal && req.method === 'POST') {
-      const what = new URLSearchParams(await readBody(req)).get('do');
-      if (what === 'cancel') await webhook('customer.subscription.deleted', subscription(portal[1], 'canceled'));
-      else await webhook('invoice.payment_failed', { id: id('in'), customer: portal[1] });
-      res.writeHead(303, { location: url.searchParams.get('back') || APP });
-      return res.end();
-    }
-
     // Google sign-in
     if (url.pathname === '/google/.well-known/openid-configuration') return json(200, { issuer: GOOGLE, authorization_endpoint: `${GOOGLE}/auth`, token_endpoint: `${GOOGLE}/token`, jwks_uri: `${GOOGLE}/keys` });
     if (url.pathname === '/google/keys') return json(200, { keys: [{ ...googleKeys.publicKey.export({ format: 'jwk' }), kid: 'e2e', alg: 'RS256', use: 'sig' }] });
@@ -175,4 +117,4 @@ createTcp((sock) => {
   sock.on('error', () => {});
 }).listen(SMTP_PORT, '127.0.0.1');
 
-console.log(`e2e fakes: Stripe and mail at http://127.0.0.1:${HTTP_PORT}, SMTP at ${SMTP_PORT}`);
+console.log(`e2e fakes: Sign-in and mail at http://127.0.0.1:${HTTP_PORT}, SMTP at ${SMTP_PORT}`);

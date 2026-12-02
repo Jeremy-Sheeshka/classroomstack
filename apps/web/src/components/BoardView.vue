@@ -21,7 +21,7 @@ const props = defineProps({ loaded: { type: Boolean, default: true }, stacks: { 
 const emit = defineEmits(['open', 'new', 'new-class', 'rename-class', 'rename-stack', 'rename-unit', 'move-stack', 'set-unit', 'set-notes', 'unit-notes', 'use-template', 'present', 'nav']);
 // The first run offers six starter templates. They load only for a teacher with no stacks yet, once
 // the stacks have been read (so a returning teacher never sees the first run flash past).
-const FIRST_RUN_IDS = ['daily-morning-meeting', 'classroom-quiet-work', 'classroom-group-work', 'brain-break-dice', 'daily-exit-ticket', 'math-number-talk'];
+const FIRST_RUN_IDS = ['daily-morning-meeting', 'stem-paper-bridge', 'classroom-group-work', 'brain-break-dice', 'daily-exit-ticket', 'math-number-talk'];
 const firstRunShown = computed(() => props.loaded && props.stacks.length === 0);
 const starters = shallowRef([]);
 watch(firstRunShown, (on) => {

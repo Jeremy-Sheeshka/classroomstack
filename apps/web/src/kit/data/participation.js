@@ -13,9 +13,9 @@ export function fairPool(students, counts, last = null) {
 /** A day's tallies (and the days before) as CSV rows: Name, then one column per day, newest first. */
 export function tallyRows(students, today, counts, history) {
   const days = [today, ...Object.keys(history || {}).filter((d) => d !== today).sort().reverse()];
-  const of = (day) => (day === today ? counts : history[day] || {});
+  const total = (day, id) => (history[day]?.[id] || 0) + (day === today ? counts[id] || 0 : 0);
   const header = ['Name', ...days];
-  return [header, ...students.map((s) => [s.name, ...days.map((d) => of(d)[s.id] || 0)])];
+  return [header, ...students.map((s) => [s.name, ...days.map((d) => total(d, s.id))])];
 }
 
 /** Keep the most recent `n` days of history. */

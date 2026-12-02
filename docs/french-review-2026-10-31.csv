@@ -8,11 +8,9 @@ backup.done,"Backup downloaded. Keep it somewhere safe, like your school drive."
 widgets.media.slidesHelp,The slideshow plays every picture in that picture's folder.,Le diaporama fait jouer toutes les images du dossier de cette image.,Le diaporama fait défiler toutes les images du dossier de cette image.,"""fait jouer"" → ""fait défiler"" for pictures"
 widgets.media.play,Play,Jouer,Lire,"Play in a media player is ""Lire"" (as in Windows and most players)"
 widgets.media.seconds,Seconds each,Secondes chacune,Secondes par image,"""Secondes chacune"" was unclear"
-widgets.quizGame.needsPro,Playing on students' devices comes with Pro.,Jouer sur les appareils des élèves vient avec Pro.,Jouer sur les appareils des élèves fait partie de Pro.,"""vient avec"" is a calque of ""comes with"""
 widgets.thermometer.body,Body,Corps,Corps humain,The mark is body temperature
 widgets.metric.kind,What to measure,Quoi mesurer,Ce qu'on mesure,"""Quoi mesurer"" is colloquial"
 widgets.flipTiles.help,"One tile per line. Write ""front | back"", or just the back and the tiles are numbered.","Une tuile par ligne. Écrivez « devant | derrière », ou seulement le derrière et les tuiles sont numérotées.","Une tuile par ligne. Écrivez « recto | verso », ou seulement le verso : les tuiles sont alors numérotées.","""devant | derrière"" → the usual ""recto | verso"""
-widgets.wordCloud.needsPro,Word clouds on students' devices come with Pro.,Les nuages de mots sur les appareils des élèves viennent avec Pro.,Les nuages de mots sur les appareils des élèves font partie de Pro.,"""viennent avec"" is a calque of ""come with"""
 widgets.wordCloud.showHidden.one,Show the {n} word taken out,Montrer le {n} mot retiré,Montrer {n} mot retiré,"""le 1 mot"" read oddly"
 widgets.wordCloud.empty,"No words yet. Type some below, or let students send theirs.","Pas encore de mots. Tapez-en en bas, ou laissez les élèves envoyer les leurs.","Pas encore de mots. Tapez-en ci-dessous, ou laissez les élèves envoyer les leurs.","""en bas"" → ""ci-dessous"""
 widgets.hallPass.goingTo,Going to,Va à,Destination,"A label, not a sentence (""Va à"")"
@@ -41,7 +39,6 @@ widgets.steps.help,"One step a line. For a story, start each line with who's spe
 widgets.getToKnow.hotSeatPrompts.1,"The class asks kind questions: favourites, hobbies, dreams.","La classe pose des questions gentilles : ce qu'elle aime, ses passe-temps, ses rêves.","La classe pose des questions gentilles : ses goûts, ses passe-temps, ses rêves.","""ce qu'elle aime"" could mean the class"
 widgets.getToKnow.hotSeatPrompts.2,The person in the hot seat can pass on any question.,La personne sur la chaise chaude peut passer n'importe quelle question.,La personne sur la chaise chaude peut passer son tour à n'importe quelle question.,"""passer une question"" → ""passer son tour"""
 widgets.buzzers.offNow,The buzzers are off.,Les buzzers sont fermés.,Les buzzers sont désactivés.,"""fermés"" → ""désactivés"", with Activer/Désactiver"
-widgets.buzzers.needsPro,Buzzers on students' devices come with Pro.,Les buzzers sur les appareils des élèves viennent avec Pro.,Les buzzers sur les appareils des élèves font partie de Pro.,"""viennent avec"" is a calque of ""come with"""
 widgets.buzzers.off,Turn the buzzers off,Fermer les buzzers,Désactiver les buzzers,"""Fermer"" → ""Désactiver"""
 widgets.buzzers.on,Turn the buzzers on,Ouvrir les buzzers,Activer les buzzers,"""Ouvrir"" → ""Activer"""
 widgets.activityClock.sample.3,Share | 10,Partage | 10,Mise en commun | 10,"""Share"" in a lesson is a ""mise en commun"""
@@ -69,7 +66,6 @@ widgets.noise.calibrateHelp,"Press when the room is quiet: it then reads about 4
 widgets.video.hint,YouTube plays in its privacy-enhanced mode.,YouTube joue dans son mode de confidentialité renforcée.,YouTube s'affiche en mode Confidentialité avancée.,YouTube's own French name for the mode
 widgets.ticket.presets.3,How would you explain this to a friend?,Comment l'expliquerais-tu à un ami?,Comment l'expliquerais-tu à un ami ou une amie?,Both forms
 widgets.poll.qr,QR code to join this poll,Code QR pour joindre ce sondage,Code QR pour participer à ce sondage,"""joindre ce sondage"" is a calque of ""join"""
-widgets.poll.needsPro,Live polls on students' devices come with Pro.,Les sondages sur les appareils des élèves viennent avec Pro.,Les sondages sur les appareils des élèves font partie de Pro.,"""viennent avec"" is a calque"
 widgets.metronome.faster,Faster,Plus vite,Plus rapide,"Pairs with ""Plus lent"""
 widgets.timetable.blocks.meeting,Morning meeting,Rassemblement du matin,Causerie du matin,The usual name for the morning circle in Canadian French schools
 widgets.countdown.what,What are we counting down to?,Quel est le compte à rebours?,Quel événement attendons-nous?,"""Quel est le compte à rebours?"" didn't ask what we're counting down to"
@@ -298,7 +294,6 @@ account.offline,Classroom Stack can't reach its server right now. Check the conn
 account.errors.emailTaken,"That email already has an account. Sign in, or reset the password.","Ce courriel a déjà un compte. Connectez-vous, ou réinitialisez le mot de passe.","Un compte existe déjà pour ce courriel. Connectez-vous, ou réinitialisez le mot de passe.","""Ce courriel a déjà un compte"" read oddly"
 account.errors.signupsClosed,This server has one owner account. Ask them to share instead.,"Ce serveur a un seul compte, celui de son propriétaire. Demandez-lui de partager plutôt.","Ce serveur a un seul compte, celui de son propriétaire. Demandez-lui plutôt de partager ses piles.","Word order, and says what to share"
 account.merge.backupFirst,Download a backup first,Télécharger une sauvegarde d'abord,Télécharger d'abord une sauvegarde,Word order
-share.needsPro,Sharing stacks comes with Pro.,Le partage de piles vient avec Pro.,Le partage de piles fait partie de Pro.,"""vient avec"" is a calque of ""comes with"""
 share.previewHelp,Someone shared this stack with you. Add a copy to your stacks to use it and change it.,Quelqu'un vous a partagé cette pile. Ajoutez-en une copie à vos piles pour l'utiliser et la modifier.,Quelqu'un a partagé cette pile avec vous. Ajoutez-en une copie à vos piles pour l'utiliser et la modifier.,"""vous a partagé"" is an anglicism"
 teams.help,Share stacks with the teachers you work with. Each team has a library in Templates.,Partagez des piles avec les enseignants avec qui vous travaillez. Chaque équipe a une bibliothèque dans les modèles.,Partagez des piles avec les enseignants avec qui vous travaillez. Chaque équipe a une bibliothèque dans Modèles.,"""Modèles"" is the name of the page"
 teams.joined,You joined {team}. Its library is in Templates.,Vous faites partie de {team}. Sa bibliothèque est dans les modèles.,Vous faites partie de {team}. Sa bibliothèque est dans Modèles.,Same

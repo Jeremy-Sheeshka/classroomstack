@@ -1,5 +1,5 @@
 // Backups: one .zip with every document and file. The same format works in every mode
-// (browser, Pro, self-host), so a teacher can always take their work with them.
+// (browser and self-host), so a teacher can always take their work with them.
 //   manifest.json            { format, version, createdAt, app, counts, blobs }
 //   data/<collection>.json   array of documents (trashed ones included, so undo history survives)
 //   blobs/<key>              file bytes (images, PDFs, sounds...)

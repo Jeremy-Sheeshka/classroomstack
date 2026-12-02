@@ -2,15 +2,8 @@
 // "Where your work is saved" in Settings: this browser, and on a Classroom Stack server, the
 // teacher's account with how its sync is going.
 import { ref, computed } from 'vue';
-import { account, sync, openAccount, signOut, startCheckout, openPortal } from '../data/account.js';
-import { PLAN_BY_ID } from '@classroomstack/catalog';
+import { account, sync, openAccount, signOut } from '../data/account.js';
 import { t, currentLocale } from '../kit/i18n.js';
-import { reportError } from '../data/status.js';
-
-const PRO = PLAN_BY_ID.pro;
-const price = (n) => new Intl.NumberFormat(currentLocale(), { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 }).format(n);
-async function pay(interval) { busy.value = true; try { await startCheckout(interval); } catch (e) { reportError(e); busy.value = false; } }
-async function manage() { busy.value = true; try { await openPortal(); } catch (e) { reportError(e); busy.value = false; } }
 
 const removeHere = ref(false);
 const busy = ref(false);
@@ -75,19 +68,6 @@ async function out() {
           <div class="settings-desc" aria-live="polite">{{ statusText }}</div>
         </div>
         <span class="pill" :class="pill">{{ t('account.pill.' + (sync.status === 'syncing' ? 'synced' : sync.status === 'off' ? 'synced' : sync.status)) }}</span>
-      </div>
-      <div v-if="account.billing && account.plan" class="settings-row">
-        <div>
-          <div class="settings-title">{{ t('account.planTitle', { plan: t('account.planNames.' + account.plan.plan) }) }}</div>
-          <div class="settings-desc">{{ account.plan.plan === 'free' ? t('account.planFree') : account.plan.plan === 'school' ? t('account.planSchool') : t('account.planPro') }}</div>
-        </div>
-        <div class="acct-buttons">
-          <template v-if="account.plan.plan === 'free'">
-            <button class="btn-ghost" :disabled="busy" @click="pay('month')">{{ t('account.monthly', { price: price(PRO.monthly) }) }}</button>
-            <button class="btn-primary" :disabled="busy" @click="pay('year')">{{ t('account.yearly', { price: price(PRO.yearly) }) }}</button>
-          </template>
-          <button v-else-if="account.plan.plan === 'pro'" class="btn-ghost" :disabled="busy" @click="manage">{{ t('account.manage') }}</button>
-        </div>
       </div>
       <div class="settings-row">
         <label class="acct-remove"><input v-model="removeHere" type="checkbox" /> {{ t('account.removeHere') }}</label>

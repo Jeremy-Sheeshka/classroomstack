@@ -3,6 +3,7 @@
 // test/templates.test.js checks this list against src/index.js, so the two can't drift apart.
 export const TEMPLATE_META = [
   ['daily-morning-meeting', 'daily'],
+  ['stem-paper-bridge', 'stem'],
   ['classroom-quiet-work', 'classroom'],
   ['classroom-group-work', 'classroom'],
   ['classroom-transitions', 'classroom'],

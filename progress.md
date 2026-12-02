@@ -2,7 +2,15 @@
 
 This is the single source of truth for building Classroom Stack to launch. It's written so a brand-new session can pick up from here: read **Resume here**, then follow **The loop**.
 
-## Resume here
+## Current work · 2 December 2026
+
+The working product is free and open source. The current classroom decisions, software checks and remaining evidence are in [the ETEC 534 log](docs/etec534/alignment-log.md). The [project evidence pack](docs/etec534/evidence-pack.md) links the screenshots, readings, rubric notes and presentation outline. The pre-course code is preserved at commit `315ce0fdd070` and in the independent sibling directory `classroomstack-before-edtechdev`.
+
+## Historical project journal through 1 December 2026
+
+The entries below record earlier design and launch decisions for provenance. Use the ETEC 534 log and the current self-host guide for today’s work.
+
+### Earlier resume instructions
 1. `cd ~/Desktop/projects/classroomstack && git pull && npm install`.
 2. Read **Now**, then the first `DOING` or `TODO` item in **Backlog** whose dependencies are `DONE`.
 3. Run `npm run verify:quick` to confirm the tree is green before starting.

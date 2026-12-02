@@ -56,9 +56,9 @@ This covers Classroom Stack's server and app against the level 1 requirements th
 ## V5 Validation, sanitisation and encoding
 
 - [x] 5.1.1–5.1.4 Every request body is checked with zod schemas, which set types, lengths and allowed values.
-- [x] 5.1.5 Redirects go only to Stripe's own pages, from Stripe's API responses, or back to the app.
+- [x] 5.1.5 Sign-in redirects use the configured identity provider and return to the app.
 - [x] 5.2.1 Vue escapes all text. Print windows escape with `esc()`.
-- [x] 5.2.6 SSRF: the server fetches nothing a teacher supplies. It only calls Stripe's API.
+- [x] 5.2.6 SSRF: the server fetches nothing a teacher supplies. Optional Google sign-in uses the configured issuer.
 - [x] 5.2.7 Uploaded SVG is served with a sandbox CSP and never placed into a page.
 - [x] 5.3.1 Output is encoded for its context: JSON for the API, Vue for the HTML.
 - [x] 5.3.4 Every SQL query is parameterised (`node:sqlite` prepared statements).
@@ -82,7 +82,7 @@ This covers Classroom Stack's server and app against the level 1 requirements th
 
 ## V9 Communications
 
-- [x] 9.1.1 HTTPS everywhere: Caddy for self-hosting, and the host for the Pro service. HSTS is set when `BASE_URL` is https.
+- [x] 9.1.1 HTTPS everywhere: Caddy for self-hosting, and the host for a managed server. HSTS is set when `BASE_URL` is https.
 - [x] 9.1.2–9.1.3 Caddy's modern TLS defaults (TLS 1.2 and later).
 
 ## V10 Malicious code
@@ -93,7 +93,7 @@ This covers Classroom Stack's server and app against the level 1 requirements th
 
 ## V11 Business logic
 
-- [x] 11.1.1 Changes are handled one at a time, newest edit winning. Billing events are handled once each.
+- [x] 11.1.1 Changes are handled one at a time, newest edit winning.
 - [x] 11.1.2 Limits on sign-ups, sign-ins, resets, live-poll rooms and votes.
 
 ## V12 Files

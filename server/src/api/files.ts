@@ -14,7 +14,6 @@ import type { Db } from '../db.ts';
 import { apiError } from '../http.ts';
 import { requireUser, type AuthVars } from '../auth/routes.ts';
 import type { StoreFor } from '../workspaces.ts';
-import { entitlements } from '../plans.ts';
 
 const KEY = /^[A-Za-z0-9._-]{1,200}$/;
 const TYPE = /^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*$/i;
@@ -34,11 +33,11 @@ export function fileRoutes({ db, config, stores }: { db: Db; config: Config; sto
     const type = TYPE.test(header) ? header.toLowerCase() : 'application/octet-stream';
     const data = new Uint8Array(await c.req.arrayBuffer());
     const store = stores(c.var.user.workspaceId);
-    const limit = entitlements(config, db, c.var.user.workspaceId).storageBytes;
+    const limit = config.quotaBytes;
     if (limit > 0) {
       const u = store.usage();
       if (u.docsBytes + u.filesBytes - (store.fileInfo(key)?.size ?? 0) + data.length > limit) {
-        return apiError(c, 413, 'quota', 'Your account is out of space. Delete files you no longer need, or move up a plan.');
+        return apiError(c, 413, 'quota', 'Your account is out of space. Remove unused files or ask your server operator about available storage.');
       }
     }
     await store.putFile(key, data, type);
@@ -72,8 +71,7 @@ export function usageRoute({ db, config, stores }: { db: Db; config: Config; sto
   const r = new Hono<AuthVars>();
   r.use('*', requireUser(db));
   r.get('/', (c) => {
-    const e = entitlements(config, db, c.var.user.workspaceId);
-    return c.json({ ...stores(c.var.user.workspaceId).usage(), quotaBytes: e.storageBytes || null, plan: e.plan });
+    return c.json({ ...stores(c.var.user.workspaceId).usage(), quotaBytes: config.quotaBytes || null });
   });
   return r;
 }

@@ -1,12 +1,10 @@
 <script setup>
 // Word cloud: the class's words, the ones sent most the biggest. Type them in here, or let students send
-// up to three each from their own devices with the code (on a Classroom Stack server: Pro, a school's
-// own, or classroom network mode). Tap a word to take it out of the cloud.
+// up to three each from their own devices with the code (on a Classroom Stack server: a school server or classroom network mode). Tap a word to take it out of the cloud.
 import { ref, computed } from 'vue';
 import { useWidgetState } from '../../kit/widgetState.js';
 import { useRoom } from '../../kit/useRoom.js';
-import { account, allows, startCheckout } from '../../data/account.js';
-import { toast } from '../../data/status.js';
+import { account } from '../../data/account.js';
 import JoinPanel from './parts/JoinPanel.vue';
 import { t } from '../../kit/i18n.js';
 
@@ -42,7 +40,6 @@ function addTyped() {
 }
 function hide(w) { s.hidden = [...s.hidden, w.key]; }
 function goLive() {
-  if (!allows('livePolls')) { toast(t('widgets.wordCloud.needsPro'), { actionLabel: t('account.getPro'), action: () => startCheckout('month') }); return; }
   open({ kind: 'cloud', question: s.question });
 }
 function setQuestion(v) { s.question = v.slice(0, 200); if (s.room) update({ question: s.question }); }
@@ -69,7 +66,7 @@ function clearAll() { s.typed = []; s.hidden = []; if (s.room) update({ clear: t
       <button v-if="s.hidden.length" class="w-btn" @click="s.hidden = []">{{ t('widgets.wordCloud.showHidden', { n: s.hidden.length }) }}</button>
       <button class="w-btn" :disabled="!words.length && !s.hidden.length" @click="clearAll">{{ t('widgets.wordCloud.clear') }}</button>
       <button v-if="s.room" class="w-btn" @click="end">{{ t('widgets.wordCloud.end') }}</button>
-      <button v-else-if="canGoLive" class="w-btn primary" @click="goLive">📱 {{ t('widgets.wordCloud.goLive') }}<span v-if="!allows('livePolls')" class="pro">Pro</span></button>
+      <button v-else-if="canGoLive" class="w-btn primary" @click="goLive">📱 {{ t('widgets.wordCloud.goLive') }}</button>
     </div>
     <p v-if="error" class="w-muted" role="alert">{{ error }}</p>
   </div>
@@ -88,5 +85,4 @@ function clearAll() { s.typed = []; s.hidden = []; if (s.room) update({ clear: t
 .bar .w-btn, .bar .w-input { font-size: clamp(10px, 3.4cqmin, 18px); }
 .add { display: flex; gap: 1cqmin; flex: 1; min-width: 40%; }
 .add .w-input { flex: 1; }
-.pro { margin-left: .4em; font-size: .7em; padding: .1em .4em; border-radius: 999px; background: rgba(255,255,255,.3); }
 </style>

@@ -3,9 +3,9 @@
 //   node scripts/deploy-staging.mjs --site            build the site and deploy it as a Cloudflare Pages
 //                                                     preview (needs `npx wrangler login` once: owner action O02)
 //   node scripts/deploy-staging.mjs --app <url>       record the staging app server's address (set up with
-//                                                     docs/admin-runbook.md on a server, with Stripe test keys)
-//   node scripts/deploy-staging.mjs --local-app       build the Docker image and run it here as the paid service
-//                                                     (open sign-up, BILLING=on) at http://127.0.0.1:8788
+//                                                     docs/admin-runbook.md on a server, with test data)
+//   node scripts/deploy-staging.mjs --local-app       build the Docker image and run it here as a multi-teacher server
+//                                                     (open sign-up) at http://127.0.0.1:8788
 // Both write staging.json (not committed), then run scripts/check-staging.mjs against what's there.
 // A preview address is hard to guess but not secret: put it behind Cloudflare Access before sharing
 // anything you wouldn't show the public.
@@ -33,14 +33,14 @@ if (args.includes('--local-app')) {
   if (docker('build', '-t', 'classroomstack:staging', '.').status !== 0) { console.error('The image didn\'t build.'); process.exit(1); }
   docker('rm', '-f', 'classroomstack-staging');
   const started = docker('run', '-d', '--name', 'classroomstack-staging', '-p', '127.0.0.1:8788:8787', '-v', 'classroomstack-staging:/data',
-    '-e', 'AUTH_MODE=multi', '-e', 'BILLING=on', '-e', 'BASE_URL=http://127.0.0.1:8788', 'classroomstack:staging');
+    '-e', 'AUTH_MODE=multi', '-e', 'BASE_URL=http://127.0.0.1:8788', 'classroomstack:staging');
   if (started.status !== 0) { console.error(started.stderr); process.exit(1); }
   for (let i = 0; i < 60; i++) {
     try { if ((await fetch('http://127.0.0.1:8788/health')).ok) break; } catch { /* starting */ }
     await new Promise((r) => setTimeout(r, 500));
   }
   saved.app = 'http://127.0.0.1:8788';
-  console.log('The paid service is running locally at http://127.0.0.1:8788 (docker rm -f classroomstack-staging to stop it).');
+  console.log('The multi-teacher server is running locally at http://127.0.0.1:8788 (docker rm -f classroomstack-staging to stop it).');
 }
 const appAt = args.indexOf('--app');
 if (appAt >= 0) {

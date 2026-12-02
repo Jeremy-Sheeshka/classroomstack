@@ -13,10 +13,6 @@ const form = ref(null);
 const mode = computed(() => accountUi.open);
 const canClose = computed(() => mode.value !== 'setup' && !accountUi.forced);
 const needsName = computed(() => mode.value === 'signup' || mode.value === 'setup');
-// The paid service's terms (a school's own server has its own rules, so this shows only with billing).
-const TERMS = 'https://classroomstack.com/terms/';
-const PRIVACY = 'https://classroomstack.com/privacy/';
-const agreeParts = computed(() => t('account.agree').split(/(\{terms\}|\{privacy\})/).filter(Boolean));
 const needsEmail = computed(() => !['reset', 'change', 'delete', 'useLink'].includes(mode.value));
 const needsCurrent = computed(() => mode.value === 'change');
 // An account made with Google has no password: deleting it needs only the typed confirmation.
@@ -100,9 +96,6 @@ async function submit() {
             </span>
           </label>
           <p v-if="needsPassword && newPassword" class="acct-hint">{{ t('account.passwordHint') }} <span v-if="password" aria-live="polite">{{ t('account.strength', { s: t('account.strengths.' + strength) }) }}</span></p>
-          <p v-if="mode === 'signup' && account.billing" class="acct-hint acct-terms">
-            <template v-for="(part, i) in agreeParts" :key="i"><a v-if="part === '{terms}'" :href="TERMS" target="_blank" rel="noopener">{{ t('account.terms') }}</a><a v-else-if="part === '{privacy}'" :href="PRIVACY" target="_blank" rel="noopener">{{ t('account.privacy') }}</a><template v-else>{{ part }}</template></template>
-          </p>
           <label v-if="mode === 'delete'" class="acct-field">{{ t('account.typeDelete') }}
             <input v-model="confirmWord" autocomplete="off" required maxlength="20" />
           </label>
@@ -130,8 +123,6 @@ async function submit() {
 .acct-field input { font: 500 15px/1.3 var(--font); padding: 9px 11px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--ink); }
 .acct-field input:focus { outline: 2px solid var(--signal); outline-offset: 1px; border-color: var(--signal); }
 .acct-hint { font-size: 12.5px; color: var(--muted); margin-top: -4px; }
-.acct-terms { margin-top: 2px; }
-.acct-terms a { color: inherit; text-decoration: underline; }
 .acct-error { font-size: 13.5px; color: #B42318; background: #FEF3F2; border: 1px solid #FECDCA; border-radius: 10px; padding: 8px 10px; }
 .acct-sent { font-size: 14px; color: var(--green-ink); background: var(--green-soft); border-radius: 10px; padding: 10px 12px; }
 .acct-links { display: flex; flex-wrap: wrap; gap: 6px 16px; }

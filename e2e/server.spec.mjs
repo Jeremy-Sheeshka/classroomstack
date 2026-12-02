@@ -2,7 +2,7 @@
 // work made offline catches up, student information stays home until its class says otherwise, and a
 // computer that already has work asks before mixing it in. Each browser context is "another computer".
 import { test, expect } from '@playwright/test';
-import { widget, settle } from './helpers.mjs';
+import { widget, settle, PNG } from './helpers.mjs';
 import AxeBuilder from '@axe-core/playwright';
 
 const SERVER = 'http://127.0.0.1:4174';
@@ -114,7 +114,7 @@ test('student information stays on the computer until the teacher syncs that cla
   await other.getByRole('button', { name: 'My class' }).first().click();
   await expect(other.getByRole('button', { name: 'Add the class list' }).first()).toBeVisible(); // the class came, its students didn't
   // the teacher chooses to keep this class's students in the account
-  await page.getByLabel('Keep student information on this computer only').uncheck();
+  await page.getByRole('checkbox', { name: /keep .* on this computer/i }).uncheck();
   await settle(page);
   await synced(page);
   await settings(other);
@@ -218,10 +218,16 @@ test('a teacher changes their password, downloads everything, and deletes the ac
 test('a teacher shares a stack by link; someone without an account adds a copy', async ({ page, browser }) => {
   await signUp(page, newEmail('share'));
   await newStackWith(page, 'Timer');
+  await page.getByRole('button', { name: 'All tools' }).click();
+  await page.getByRole('dialog', { name: 'All tools' }).getByRole('button', { name: 'Background', exact: true }).click();
+  await widget(page, 'background').getByRole('button', { name: 'Choose a picture' }).click();
+  await page.getByRole('dialog', { name: 'Choose a picture' }).getByLabel('From this computer').setInputFiles({ name: 'Paper.png', mimeType: 'image/png', buffer: Buffer.from(PNG) });
+  await expect(page.locator('.board').first()).toHaveAttribute('style', /background-image: url\("blob:/);
+  await settle(page);
   await page.getByRole('button', { name: 'Stack options' }).click();
   await page.getByRole('button', { name: 'Share…' }).click();
   const dialog = page.getByRole('dialog', { name: 'Share this stack' });
-  await expect(dialog).toContainText('Your notes and class lists aren\'t shared');
+  await expect(dialog).toContainText('leaves out teacher notes, class lists, participation tallies and live room codes');
   await dialog.getByRole('button', { name: 'Share', exact: true }).click();
   const link = await dialog.getByLabel('Link').inputValue();
   expect(link).toMatch(/\/\?share=[\w-]{20,}$/);
@@ -235,6 +241,7 @@ test('a teacher shares a stack by link; someone without an account adds a copy',
   await expect(preview).toContainText('1 screen');
   await preview.getByRole('button', { name: 'Add to my stacks' }).click();
   await expect(widget(visitor, 'timer')).toBeVisible();
+  await expect(visitor.locator('.board').first()).toHaveAttribute('style', /background-image: url\("blob:/);
 });
 
 test('teachers in a team share stacks through its library', async ({ page, browser }) => {
@@ -305,11 +312,23 @@ test('an exit ticket: students answer on their devices, and the answers show wit
   const code = (await w.locator('.jp-code').textContent()).trim();
   const phone = await computer(browser);
   await phone.goto(`/join/?code=${code}`); // from the QR code: joins straight away
+  await expect(phone.getByLabel('Your answer')).toHaveAccessibleDescription(/teacher can show answers to the class/);
   await phone.getByLabel('Your answer').fill('Equivalent fractions name the same amount');
   await phone.getByRole('button', { name: 'Send', exact: true }).click();
   await expect(phone.getByRole('heading', { name: 'Thanks for your answer!' })).toBeVisible();
-  await expect(w.locator('.et-answers li')).toHaveText(['Equivalent fractions name the same amount']);
   await expect(w).toContainText('1 answer');
+  await expect(w.locator('.et-answers li')).toHaveCount(0);
+  await w.getByRole('button', { name: 'Show answers' }).click();
+  await expect(w.locator('.et-answers li')).toHaveText(['Equivalent fractions name the same amount']);
+  await phone.getByRole('button', { name: /change.*answer/i }).click();
+  await phone.getByLabel('Your answer').fill('Two quarters can cover one half');
+  await phone.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(w.locator('.et-answers li')).toHaveText(['Two quarters can cover one half']);
+  await w.getByRole('button', { name: 'Edit', exact: true }).click();
+  await w.getByLabel('The question').fill('What would you change?');
+  await w.getByRole('button', { name: 'Ask', exact: true }).click();
+  await expect(w.getByRole('button', { name: 'Show answers' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(w).toContainText('0 answers');
 });
 
 test('a QR code with a code that doesn\'t exist says so, with the code kept to fix', async ({ page }) => {

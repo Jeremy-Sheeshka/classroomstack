@@ -222,7 +222,7 @@ export async function clearThisBrowser() {
   await countPending();
 }
 
-/** Forget the account link (it was deleted): the work stays in this browser, as in Free mode. */
+/** Forget a deleted account link and keep the working copy in this browser. */
 export async function unlink() {
   await db.outbox.clear();
   await db.kv.clear();

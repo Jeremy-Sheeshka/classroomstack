@@ -8,22 +8,19 @@
 //   node scripts/deploy-production.mjs --production --confirm=classroomstack.com
 //                                                   the owner's go-ahead: from a clean main that CI has passed,
 //                                                   the dry run, then both to production, smoke-tested live
-// The site is built as LAUNCH in apps/site/src/site.js says (or OPEN=... for one build). Cloudflare:
+// The site is built with the account availability set in apps/site/src/site.js. Cloudflare:
 // `npx wrangler login` once (owner action O02), or CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (the
 // Deploy action). The Pages projects: classroomstack-site and classroomstack-app (docs/admin-runbook.md).
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync, writeFileSync } from 'node:fs';
 import { join, extname, basename } from 'node:path';
-import { OPEN } from '../apps/site/src/site.js';
-import { PLAN_BY_ID } from '../packages/catalog/src/index.js';
 
 const args = process.argv.slice(2);
 const mode = args.includes('--production') ? 'production' : args.includes('--staging') ? 'staging' : 'dry run';
 const SITE = { name: 'site', dir: 'apps/site/dist', project: 'classroomstack-site', live: 'https://classroomstack.com/' };
 const APP = { name: 'app', dir: 'apps/web/dist', project: 'classroomstack-app', live: 'https://app.classroomstack.com/' };
 const WRANGLER = ['--yes', 'wrangler@4'];
-const STATE = [OPEN.paid && 'paid', OPEN.code && 'code'].filter(Boolean).join(',') || 'none';
 const run = (cmd, a, opts = {}) => spawnSync(cmd, a, { encoding: 'utf8', ...opts });
 const stop = (msg) => { console.error(`deploy (${mode}): ${msg}`); process.exit(1); };
 
@@ -49,11 +46,11 @@ if (mode !== 'dry run') {
 }
 
 // ---- build both, with the checks a build must pass
-console.log(`Building the site (hosted service ${OPEN.paid ? 'open' : 'not open yet'}, code ${OPEN.code ? 'public' : 'not public yet'}) and the free app.`);
+console.log('Building the open-source site and browser app.');
 for (const ws of ['apps/site', 'apps/web']) if (run('npm', ['run', 'build', '-w', ws, '--silent'], { stdio: 'inherit' }).status !== 0) stop(`${ws} didn't build`);
 for (const t of [SITE, APP]) if (!existsSync(join(t.dir, '_headers'))) stop(`${t.dir}/_headers is missing`);
 for (const [script, ...more] of [['scripts/check-site.mjs', '--no-build'], ['scripts/check-budgets.mjs']]) {
-  if (run('node', [script, ...more], { stdio: 'inherit', env: { ...process.env, OPEN: STATE } }).status !== 0) stop(`${script} failed`);
+  if (run('node', [script, ...more], { stdio: 'inherit', env: process.env }).status !== 0) stop(`${script} failed`);
 }
 
 // ---- the dry run: both served here the way Pages serves them, then the smoke tests
@@ -116,9 +113,6 @@ async function smoke(siteUrl, appUrl, { https }) {
   for (const p of pages) { const res = await get(new URL(p.slice(1), siteUrl).href); if (res && res.status !== 200) problems.push(`site ${p}: ${res.status}`); }
   const missing = await get(siteUrl + 'no-such-page/');
   if (missing && missing.status !== 404) problems.push(`site: a missing page answers ${missing.status}, not 404`);
-  const pricing = await get(siteUrl + 'pricing/');
-  const priced = pricing ? (await pricing.text()).includes(`$${PLAN_BY_ID.pro.monthly}`) : false;
-  if (priced !== OPEN.paid) problems.push(`site: the pricing page ${priced ? 'shows' : 'doesn\'t show'} Pro's price, but the hosted service is ${OPEN.paid ? 'open' : 'not open yet'}`);
   const siteAsset = (homeHtml.match(/\/_astro\/[^"'\s]+\.(?:css|js)/) || [])[0];
   if (siteAsset) await keptAYear(new URL(siteAsset.slice(1), siteUrl).href, `site ${siteAsset}`);
 

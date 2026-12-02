@@ -55,7 +55,7 @@ Polls, exit tickets, word clouds, the Class quiz and buzzers on students' device
 
 ## 3. On your own hardware, for others
 
-The same app with its server, on a spare computer, a Raspberry Pi 4 or 5 (64-bit Raspberry Pi OS), or a school server. Every feature is included, with no plans and no payments. It runs in Docker, which keeps it separate from everything else on the computer.
+The same app with its server, on a spare computer, a Raspberry Pi 4 or 5 (64-bit Raspberry Pi OS), or a school server. One installation includes all classroom and collaboration features. It runs in Docker, which keeps it separate from everything else on the computer.
 
 **Install Docker first:** Docker Desktop on Windows or a Mac ([docker.com](https://www.docker.com/products/docker-desktop/)); on Linux or a Raspberry Pi, Docker Engine ([docs.docker.com/engine/install](https://docs.docker.com/engine/install/)).
 

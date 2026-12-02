@@ -31,8 +31,7 @@ export default {
   "write": "Vos questions, une par ligne",
   "writeHelp": "Question | la bonne réponse | jusqu'à trois mauvaises réponses. Les réponses sont mélangées dans la partie.",
   "seconds": "Secondes par question",
-  "needsPro": "Jouer sur les appareils des élèves fait partie de Pro.",
-  "needsServer": "Les élèves jouent sur leurs propres appareils avec un serveur Classroom Stack : Pro, celui de votre école, ou le mode réseau de classe sur votre portable.",
+  "needsServer": "Les élèves jouent sur leurs propres appareils avec un serveur Classroom Stack : celui de votre école ou le mode réseau de classe sur votre portable.",
   "joined": {
    "one": "{n} joueur",
    "other": "{n} joueurs"
@@ -190,7 +189,6 @@ export default {
   "addLabel": "Mots à ajouter, séparés par des virgules",
   "addBtn": "Ajouter",
   "goLive": "Les élèves envoient des mots",
-  "needsPro": "Les nuages de mots sur les appareils des élèves font partie de Pro.",
   "end": "Terminer",
   "clear": "Vider le nuage",
   "showHidden": {
@@ -761,8 +759,7 @@ export default {
   },
   "devicesHelp": "Les élèves entrent avec le code et un nom, et appuient sur leur propre appareil. Le tableau montre qui a appuyé, dans l'ordre.",
   "goLive": "Lancer les buzzers",
-  "signIn": "Les buzzers sur les appareils des élèves demandent un compte Classroom Stack avec Pro, le serveur de votre école, ou le mode réseau de classe.",
-  "needsPro": "Les buzzers sur les appareils des élèves font partie de Pro.",
+  "signIn": "Les buzzers sur les appareils des élèves demandent un compte Classroom Stack sur le serveur de votre école ou le mode réseau de classe.",
   "next": "Question suivante",
   "off": "Désactiver les buzzers",
   "on": "Activer les buzzers",
@@ -1158,7 +1155,6 @@ export default {
   "close": "Fermer le vote",
   "endLive": "Arrêter le vote en direct",
   "goLive": "Vote sur les appareils des élèves",
-  "needsPro": "Les sondages sur les appareils des élèves font partie de Pro.",
   "presetsLabel": "Pour commencer :",
   "presets": [
    "As-tu bien compris? | 👍 J'ai compris | 👌 Presque | 👎 J'ai besoin d'aide",
@@ -1387,13 +1383,18 @@ export default {
   "title": "Qui a participé?",
   "empty": "Ajoutez la liste de votre classe pour suivre qui a participé.",
   "sum": {
-   "one": "{n} élève sur {total} a participé",
-   "other": "{n} élèves sur {total} ont participé"
+   "one": "Contributions consignées pour {n} élèves sur {total}",
+   "other": "Contributions consignées pour {n} élèves sur {total}"
   },
   "names": "Touchez un nom quand l'élève participe",
   "tap": "{name} a participé",
   "everyone": "Tout le monde a eu son tour.",
-  "next": "À qui le tour?",
+  "next": "Inviter un élève",
+  "invited": "Invitation pour {name}",
+  "rule": "Proposer un élève qui a le moins de tours consignés. L’élève peut parler, montrer son travail ou passer.",
+  "record": "Consigner la contribution",
+  "pass": "Passer pour le moment",
+  "restart": "Recommencer les invitations",
   "notYet": "Pas encore",
   "undo": "Annuler",
   "showCounts": "Montrer les décomptes",
@@ -3137,7 +3138,8 @@ export default {
   "ask": "Poser la question",
   "goLive": "Réponses sur les appareils des élèves",
   "liveHelp": "Les élèves peuvent répondre sur leur propre appareil, avec un code.",
-  "paper": "Les élèves écrivent leur réponse sur un papillon adhésif.",
+  "paper": "Choisissez comment répondre. Discutez à deux, dessinez ou écrivez sur papier.",
+  "held": "Les réponses sont masquées au tableau. Consultez la classe avant de les montrer.",
   "count": {
    "one": "{n} réponse",
    "other": "{n} réponses"

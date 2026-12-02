@@ -14,7 +14,6 @@ import { requireUser, type AuthVars } from '../auth/routes.ts';
 import type { SqlStore } from '../store/sql.ts';
 import type { StoreFor } from '../workspaces.ts';
 import type { Config } from '../config.ts';
-import { entitlements } from '../plans.ts';
 
 const Change = z.object({
   coll: z.string().max(40),
@@ -49,7 +48,7 @@ export function syncRoutes({ db, config, stores }: { db: Db; config: Config; sto
     const body = await readJson(c, Push);
     if (body instanceof Response) return body;
     const store = stores(c.var.user.workspaceId);
-    const limit = entitlements(config, db, c.var.user.workspaceId).storageBytes;
+    const limit = config.quotaBytes;
     const used = () => { const u = store.usage(); return u.docsBytes + u.filesBytes; };
     // classes first, so a class that starts syncing students arrives before its students do
     const changes = [...body.changes].sort((a, b) => Number(b.coll === 'classes') - Number(a.coll === 'classes'));
@@ -71,7 +70,7 @@ export function syncRoutes({ db, config, stores }: { db: Db; config: Config; sto
         try { doc = parseDoc(coll, ch.doc); } catch (e) { reject('invalid', (e as Error).message); continue; }
         if (cur && time(cur.updatedAt) > time(doc.updatedAt)) { reject('stale', 'This was changed more recently somewhere else.', cur); continue; }
         if (limit > 0 && JSON.stringify(doc).length > (cur ? JSON.stringify(cur).length : 0) && used() + JSON.stringify(doc).length > limit) {
-          reject('quota', 'Your account is out of space. Delete files you no longer need, or move up a plan.');
+          reject('quota', 'Your account is out of space. Remove unused files or ask your server operator about available storage.');
           continue;
         }
         await store.put(coll, doc);

@@ -38,7 +38,7 @@ window.addEventListener('error', (e) => {
   reportUnexpected(e.error);
 });
 setupOffline();
-// On a Classroom Stack server (Pro or self-hosted), sign-in and sync. The free site has no server,
+// On a Classroom Stack server, sign-in and sync. The free site has no server,
 // so this stays asleep there (and doesn't even load the sync code). A tool on its own keeps to itself
 // (no sync), but asks who's signed in, so its live parts work there too (voting on a poll from
 // students' devices, exit tickets, the Class quiz).

@@ -2,7 +2,7 @@
 // Teams and shared stacks, in Settings (signed in to a Classroom Stack server). A team is a few
 // teachers who share stacks with each other; each shared stack is a link that can be stopped.
 import { ref, onMounted } from 'vue';
-import { account, api, allows } from '../data/account.js';
+import { account, api } from '../data/account.js';
 import { myShares, stopSharing } from '../data/share.js';
 import { toast } from '../data/status.js';
 import { t } from '../kit/i18n.js';
@@ -80,7 +80,7 @@ async function unshare(s) {
         <input :value="invite.link" readonly :aria-label="t('teams.link')" @focus="$event.target.select()" />
       </p>
     </div>
-    <button class="btn-ghost" :disabled="!allows('sharing')" :title="allows('sharing') ? '' : t('share.needsPro')" @click="makeTeam">{{ t('teams.make') }}</button>
+    <button class="btn-ghost" @click="makeTeam">{{ t('teams.make') }}</button>
     <template v-if="shares.length">
       <h4 class="team-sub">{{ t('teams.shared') }}</h4>
       <ul class="team-shares">

@@ -1,4 +1,4 @@
-# The hosted service (classroomstack.com): open sign-up, plans and Stripe payments, on top of
+# The hosted service (classroomstack.com): multi-teacher sign-up and email, on top of
 # docker-compose.yml. Run with both files:
 #   docker compose -f docker-compose.yml -f docker-compose.hosted.yml up -d
 # and put the settings in .env (see docs/admin-runbook.md). Self-hosters don't need this file.
@@ -6,12 +6,5 @@ services:
   classroomstack:
     environment:
       AUTH_MODE: multi
-      BILLING: "on"
-      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:?Set STRIPE_SECRET_KEY in .env}
-      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:?Set STRIPE_WEBHOOK_SECRET in .env}
-      STRIPE_PRICE_MONTHLY: ${STRIPE_PRICE_MONTHLY:?Set STRIPE_PRICE_MONTHLY in .env}
-      STRIPE_PRICE_YEARLY: ${STRIPE_PRICE_YEARLY:?Set STRIPE_PRICE_YEARLY in .env}
-      STRIPE_TAX: ${STRIPE_TAX:-off}
-      STRIPE_TRIAL_DAYS: ${STRIPE_TRIAL_DAYS:-0}
       SMTP_URL: "${SMTP_URL:?Set SMTP_URL in .env (password resets and invitations need email)}"
       MAIL_FROM: "${MAIL_FROM:-Classroom Stack <no-reply@classroomstack.com>}"

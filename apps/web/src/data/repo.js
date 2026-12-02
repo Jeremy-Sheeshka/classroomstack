@@ -1,5 +1,4 @@
-// The app's single data entry point. Free mode: everything is saved in this browser (IndexedDB).
-// (Pro and self-host swap in the HTTP store here, phase S05; nothing else in the app changes.)
+// The browser saves its working copy in IndexedDB. Signed-in accounts can also sync it to their server.
 import { createRepo, createHistory } from '@classroomstack/core';
 import { createDexieStore } from '@classroomstack/core/dexie';
 

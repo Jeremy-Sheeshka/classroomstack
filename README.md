@@ -3,14 +3,9 @@
 The classroom screen for busy teachers. Timers, name pickers, polls, math manipulatives, word games,
 music tools and your own teaching files, arranged into stacks of screens for each class and unit.
 
-It's one web app, used three ways:
+Classroom Stack is free, open-source software under AGPL-3.0-only. Use the board in a browser and keep your stacks on the device, with backup files and linked teaching folders. For live activities on pupils’ devices, sync and team sharing, run the same project on a classroom laptop or school server. Every teacher account has the same features.
 
-- **Free:** in the browser at app.classroomstack.com. No account, nothing to install, and it keeps
-  working offline. Work is saved in the browser, with backup files and linked teaching folders.
-- **Pro:** an account on the hosted service (in Canada). Your stacks on every computer, polls and exit
-  tickets on students' devices, sharing by link, and teams. Paid with Stripe.
-- **Self-host:** the same app and server on your own or your school's server, from one Docker image
-  (Intel or ARM, so a Raspberry Pi works), with every feature unlocked. See [docs/self-host.md](docs/self-host.md).
+**Try a lesson.** Choose **Paper bridge inquiry** on the first screen or in Templates. Make a prediction on paper or in the drawing space. On the second screen the class can revise its explanation, save the stack and revisit it. The [course evidence pack](docs/etec534/evidence-pack.md) traces how the design changed.
 
 **New here?** [Run it yourself](docs/run-it-yourself.md) goes step by step: on your own computer, with
 students' devices, on your own hardware (no domain name needed), and making your own changes.
@@ -57,9 +52,9 @@ one owner account, data in `server/data`).
 | `apps/web` | The app: Vue 3 and Vite, a PWA that works offline |
 | `apps/site` | The marketing site (Astro) |
 | `packages/core` | The data model, storage drivers, backups and the old app's importer (TypeScript) |
-| `packages/catalog` | Every tool, app feature and plan: feeds the dock, the site and the launch checks |
+| `packages/catalog` | Every tool and app feature: feeds the dock, the site and the launch checks |
 | `packages/templates` | The starter templates |
-| `server` | The server for Pro and self-hosting: Hono, SQLite, accounts, sync, polls, Stripe |
+| `server` | The optional Hono and SQLite server for accounts, sync, live rooms and sharing |
 | `scripts` | Checks (provenance, launch criteria, site claims, budgets…) and tools |
 | `docs` | Self-hosting, running the hosted service, privacy, architecture, security, release notes |
 

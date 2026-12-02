@@ -9,7 +9,7 @@ import { readFileSync, existsSync, statSync, mkdirSync, writeFileSync } from 'no
 import { join, extname } from 'node:path';
 
 const DIST = 'apps/site/dist';
-const PAGES = ['/', '/tools/', '/tools/timer/', '/pricing/', '/privacy/', '/compare/'];
+const PAGES = ['/', '/tools/', '/tools/timer/', '/self-host/', '/privacy/', '/compare/'];
 const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'seo'];
 const CHROME = process.env.CHROME_PATH || '/usr/bin/chromium';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain', '.json': 'application/json' };

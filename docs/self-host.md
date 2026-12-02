@@ -2,8 +2,8 @@
 
 You can run Classroom Stack on your own server, for yourself or a whole school. It's the same app as classroomstack.com, with accounts and sync.
 
-- **Unlocked:** everything is included, with no plans and no payments.
-- **Private:** your teachers' work stays on your server.
+- **Full toolset.** One installation includes all classroom and collaboration features.
+- **Storage.** You choose the server and backup locations. Teachers can download, sync or deliberately share their own work.
 - **No account required:** anyone can still use the app in their own browser without signing in. Their work then stays in that browser.
 
 ## What you need
@@ -16,6 +16,10 @@ HTTPS is required. Browsers only allow the camera, microphone and folder access 
 No domain name? For one classroom, a home server or trying it out, `docker compose -f docker-compose.local.yml up -d` runs it at `http://localhost:4173` on that computer, without HTTPS. See [Run it yourself](run-it-yourself.md#3-on-your-own-hardware-for-others).
 
 ## Start it
+
+To run edits from a local checkout, build that checkout explicitly. On a classroom laptop the command is `CLASSROOMSTACK_VERSION=edtechdev-local docker compose -f docker-compose.local.yml up -d --build`. For a school domain configured in `.env`, use `CLASSROOMSTACK_VERSION=edtechdev-local docker compose up -d --build`. The local tag keeps this build distinct from a downloaded release.
+
+For a published release:
 
 ```sh
 git clone https://github.com/Jeremy-Sheeshka/classroomstack.git
@@ -42,7 +46,7 @@ To skip that step, put `ADMIN_EMAIL=you@myschool.ca` and `ADMIN_PASSWORD=...` in
 
 Class lists, attendance and behaviour notes stay on each teacher's own computer by default. They don't go to the server.
 
-A teacher can choose to keep one class's student information in their account, under **My class → Keep student information on this computer only**. When a teacher turns that back on, the server deletes that class's student information straight away.
+A teacher can choose to keep one class's student information in their account, under **My class → Keep class lists, attendance and behaviour notes on this computer**. When a teacher turns that back on, the server deletes that class's student information straight away.
 
 Check your district's privacy rules before turning it off.
 
@@ -53,6 +57,7 @@ Set these in `.env`, or in `docker-compose.yml`:
 | Setting | Default | What it does |
 |---|---|---|
 | `DOMAIN` | (required) | The address teachers use. Caddy gets its HTTPS certificate. |
+| `ADMIN_EXPORT` | Defaults to off. Enable only if an administrator should hand over another teacher’s workspace. Teachers can export their own. |
 | `AUTH_MODE` | `single` | `single`: one owner. `multi`: teachers make their own accounts. |
 | `SIGNUP_DOMAINS` | (anyone) | Multi mode: the email domains that can make an account. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | (none) | Single mode: make the owner account at start (password at least 12 characters). |

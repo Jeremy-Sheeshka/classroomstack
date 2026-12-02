@@ -21,8 +21,8 @@ const Env = z.object({
   JOIN_URL: z.url({ protocol: /^https?$/ }).optional(),
   /** single: one teacher (the owner) signs in; multi: anyone can make an account. */
   AUTH_MODE: z.enum(['single', 'multi']).default('single'),
-  /** off: everything is unlocked (self-hosting); on: plans and payments (the hosted service). */
-  BILLING: z.enum(['on', 'off']).default('off'),
+  /** Allow a server administrator to export another teacher’s workspace for a handover. */
+  ADMIN_EXPORT: z.enum(['on', 'off']).default('off'),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error', 'silent']).default('info'),
   /** 1 when a proxy (Caddy) sits in front, so X-Forwarded-For gives the visitor's address. */
   TRUST_PROXY: z.enum(['0', '1']).default('0'),
@@ -35,17 +35,6 @@ const Env = z.object({
   QUOTA_MB: z.coerce.number().min(0).default(0),
   /** Multi mode: only these email domains can make an account, e.g. "sd52.bc.ca,school.ca". Empty: anyone. */
   SIGNUP_DOMAINS: z.string().max(2000).optional(),
-  /** BILLING=on: Stripe keys and the Pro prices' ids (Stripe dashboard → Products). */
-  STRIPE_SECRET_KEY: z.string().startsWith('sk_').optional(),
-  STRIPE_WEBHOOK_SECRET: z.string().startsWith('whsec_').optional(),
-  STRIPE_PRICE_MONTHLY: z.string().startsWith('price_').optional(),
-  STRIPE_PRICE_YEARLY: z.string().startsWith('price_').optional(),
-  /** on: Stripe Tax works out GST/HST/PST (set up in the Stripe dashboard first). */
-  STRIPE_TAX: z.enum(['on', 'off']).default('off'),
-  /** Only for tests: where Stripe's API is (the end-to-end tests run a stand-in). */
-  STRIPE_API_URL: z.url({ protocol: /^https?$/ }).default('https://api.stripe.com/v1/'),
-  /** Days of Pro before the first payment (0: none). Founding-teacher discounts are Stripe promotion codes. */
-  STRIPE_TRIAL_DAYS: z.coerce.number().int().min(0).max(90).default(0),
   /** Email: an SMTP address (smtp:// or smtps://, with user and password) and the sender. */
   SMTP_URL: z.string().regex(/^smtps?:\/\//, 'Use smtp://… or smtps://…').optional(),
   MAIL_FROM: z.string().min(3).max(200).optional(),
@@ -66,14 +55,13 @@ export interface Config {
   baseUrl: string | null;
   joinUrl: string | null;
   authMode: 'single' | 'multi';
-  billing: boolean;
+  adminExport: boolean;
   logLevel: 'debug' | 'info' | 'warn' | 'error' | 'silent';
   trustProxy: boolean;
   admin: { email: string; password: string } | null;
   quotaBytes: number;
   maxUploadBytes: number;
   signupDomains: string[];
-  stripe: { secretKey: string; webhookSecret: string; priceMonthly: string; priceYearly: string; tax: boolean; trialDays: number; apiUrl: string } | null;
   smtp: { url: string; from: string } | null;
   adminEmails: string[];
   google: { clientId: string; clientSecret: string; issuer: string } | null;
@@ -94,7 +82,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     baseUrl: e.BASE_URL ? e.BASE_URL.replace(/\/+$/, '') : null,
     joinUrl: e.JOIN_URL ? e.JOIN_URL.replace(/\/+$/, '') : null,
     authMode: e.AUTH_MODE,
-    billing: e.BILLING === 'on',
+    adminExport: e.ADMIN_EXPORT === 'on',
     logLevel: e.LOG_LEVEL,
     trustProxy: e.TRUST_PROXY === '1',
     admin: e.ADMIN_EMAIL && e.ADMIN_PASSWORD ? { email: e.ADMIN_EMAIL, password: e.ADMIN_PASSWORD } : null,
@@ -102,9 +90,6 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     quotaBytes: Math.round(e.QUOTA_MB * MB),
     maxUploadBytes: Math.round(e.MAX_UPLOAD_MB * MB),
     signupDomains: (e.SIGNUP_DOMAINS || '').split(',').map((d) => d.trim().toLowerCase().replace(/^@/, '')).filter(Boolean),
-    stripe: e.STRIPE_SECRET_KEY && e.STRIPE_WEBHOOK_SECRET && e.STRIPE_PRICE_MONTHLY && e.STRIPE_PRICE_YEARLY
-      ? { secretKey: e.STRIPE_SECRET_KEY, webhookSecret: e.STRIPE_WEBHOOK_SECRET, priceMonthly: e.STRIPE_PRICE_MONTHLY, priceYearly: e.STRIPE_PRICE_YEARLY, tax: e.STRIPE_TAX === 'on', trialDays: e.STRIPE_TRIAL_DAYS, apiUrl: e.STRIPE_API_URL.replace(/\/?$/, '/') }
-      : null,
     smtp: e.SMTP_URL ? { url: e.SMTP_URL, from: e.MAIL_FROM || 'Classroom Stack <no-reply@localhost>' } : null,
     google: e.GOOGLE_CLIENT_ID && e.GOOGLE_CLIENT_SECRET ? { clientId: e.GOOGLE_CLIENT_ID, clientSecret: e.GOOGLE_CLIENT_SECRET, issuer: e.GOOGLE_ISSUER } : null,
   };

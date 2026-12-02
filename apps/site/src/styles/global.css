@@ -7,7 +7,7 @@
    rotates past the screen width (horizontally) or past the bottom of the document
    gets HIDDEN here — it never widens the screen and never lengthens the page. Within
    the page, widgets still bleed over the sections above/below (the clip is only at the
-   document's own edges), so the footer orbit keeps rotating into Pricing/Footer without
+   document's own edges), so the footer orbit keeps rotating into the adjacent sections without
    a hard cut line. */
 .page-clip{ overflow: clip; }
 
@@ -176,7 +176,7 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
   transition: color .15s ease, background .15s ease; white-space: nowrap;
 }
 .nav-links a:hover{ color: var(--ink); }
-.nav-links .nav-links-signin{ display: none; }
+.nav-links .nav-links-signin, .nav-links .nav-links-board{ display: none; }
 .nav-links a.active{ background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(17,17,17,0.06); }
 .nav-actions{ display: flex; align-items: center; gap: 4px; transition: opacity .28s ease, transform .28s ease; }
 .nav-signin{ font-size: 14px; font-weight: 500; color: var(--ink); padding: 8px 16px; border-radius: 999px; }
@@ -544,33 +544,6 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
 .product-feats svg{ width: 16px; height: 16px; flex: none; margin-top: 3px; color: var(--ink); }
 .product-card .btn{ margin-top: auto; align-self: flex-start; }
 
-/* ---------- pricing ---------- */
-.pricing{ position: relative; z-index: 3; padding: 88px 0; }
-.pricing-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
-.price-card{
-  background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
-  padding: 30px 28px; display: flex; flex-direction: column; gap: 18px; position: relative;
-  transition: transform .2s ease, box-shadow .2s ease;
-}
-.price-card:hover{ transform: translateY(-2px); box-shadow: var(--shadow-lg); }
-.price-card.popular{ border-color: rgba(17,17,17,0.28); }
-.price-popular{
-  position: absolute; top: -13px; left: 28px;
-  font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
-  background: var(--ink); color: #fff; border-radius: 999px; padding: 4px 12px;
-}
-.price-head{ display: flex; flex-direction: column; gap: 6px; }
-.price-head h3{ font-size: 20px; }
-.price-head .sub{ font-size: 13px; color: var(--muted); }
-.price{ display: flex; align-items: baseline; gap: 6px; }
-.price .amount{ font-size: 40px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
-.price .per{ font-size: 13px; color: var(--muted); }
-.price-note{ font-size: 12px; color: var(--muted); letter-spacing: 0.01em; }
-.price-feats{ display: flex; flex-direction: column; gap: 9px; }
-.price-feats li{ display: flex; align-items: flex-start; gap: 10px; font-size: 14px; }
-.price-feats svg{ width: 15px; height: 15px; flex: none; margin-top: 3px; color: var(--ink); }
-.price-card .btn{ width: 100%; }
-
 /* ---------- galaxy CTA (people-orbit port) ---------- */
 .people-orbit{
   --orbit-outer: 170vw;
@@ -586,7 +559,7 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
   position: relative;
   /* Full-bleed as a direct child of <main> without relying on 100vw (which includes the
      scrollbar and would widen the page). The widget rings keep rotating and bleed over the
-     Pricing section above and the Footer below, because vertical overflow is VISIBLE — the
+     section above and the footer below, because vertical overflow is VISIBLE — the
      rings never hard-clip. Horizontal overflow is clipped so the page never widens. The fixed
      section height plus visible vertical overflow means the bleed paints over neighbours
      without lengthening the page (same trusted pattern as the hero). */
@@ -760,10 +733,9 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 960px){
-  .pricing-grid{ grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; }
   .products-grid{ grid-template-columns: 1fr; }
   .nav-links, .nav-actions .nav-signin{ display: none; }
-  .nav-toggle{ display: grid; place-items: center; }
+  .nav-toggle{ display: grid; place-items: center; flex: 0 0 44px; height: 44px; }
   .nav-inner.open{ flex-wrap: wrap; height: auto; padding: 12px 0; }
   .site-nav.menu-open{ background: var(--bg); box-shadow: 0 12px 32px rgba(17,17,17,0.10); }
   .site-nav.menu-open .brand, .site-nav.menu-open .nav-actions{ opacity: 1; transform: none; pointer-events: auto; }
@@ -795,3 +767,8 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
 /* The tools' icons (from the app's glyphs): outlines in the text colour over a soft fill. */
 .sketch { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .sketch-thin { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (max-width: 480px) {
+  .nav-actions { display: none; }
+  .nav-inner.open .nav-links .nav-links-board { display: block; }
+}

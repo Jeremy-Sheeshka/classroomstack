@@ -8,7 +8,6 @@ import { createSqlStore } from '../src/store/sql.ts';
 import { createUser, createSession, sessionUser, findUserByEmail } from '../src/auth/accounts.ts';
 import { verifyPassword } from '../src/auth/passwords.ts';
 import { listUsers, resetPassword, backupTo, pruneBackups, signOutEveryone, stats, makeUser } from '../src/admin.ts';
-import { grantPlan } from '../src/plans.ts';
 import { mustChangePassword } from '../src/auth/accounts.ts';
 
 const tmp = (name: string) => mkdtempSync(join(tmpdir(), `cs-${name}-`));
@@ -58,10 +57,9 @@ describe('admin commands', () => {
     expect(await verifyPassword(pw, u.passwordHash)).toBe(true);
     expect(mustChangePassword(db, u.id)).toBe(true);
     await expect(makeUser(db, 'NEW@school.ca')).rejects.toThrow(/already has an account/);
-    grantPlan(db, ['new@school.ca'], 'school', '2099-06-30');
     createSession(db, u.id);
     const s = stats(db);
-    expect(s).toMatchObject({ accounts: 1, newIn30Days: 1, activeIn30Days: 1, plans: { school: 1 }, grants: 1, documents: 0, files: 0, fileBytes: 0 });
+    expect(s).toMatchObject({ accounts: 1, newIn30Days: 1, activeIn30Days: 1, documents: 0, files: 0, fileBytes: 0 });
     expect(JSON.stringify(s)).not.toContain('new@school.ca');
   });
 

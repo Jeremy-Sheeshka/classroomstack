@@ -10,7 +10,7 @@ import JoinPanel from './parts/JoinPanel.vue';
 import { t, tl } from '../../kit/i18n.js';
 
 const props = defineProps({ widget: Object });
-const s = useWidgetState(props, { question: '', room: '', showAnswers: true });
+const s = useWidgetState(props, { question: '', room: '', showAnswers: false });
 const editing = ref(!s.question);
 const draft = ref(s.question);
 const PRESETS = tl('widgets.ticket.presets');
@@ -18,12 +18,16 @@ const { room, error, open, update, end } = useRoom(props.widget.id, () => s.room
 const canGoLive = computed(() => account.status === 'signed-in' && !account.offline);
 const answers = computed(() => (room.value && room.value.answers) || []);
 
+function openTicket() {
+  s.showAnswers = false;
+  open({ kind: 'ticket', question: s.question });
+}
 function ask() {
   const q = draft.value.trim();
   if (!q) return;
   s.question = q;
   editing.value = false;
-  if (s.room) update({ question: q, clear: true });
+  if (s.room) { s.showAnswers = false; update({ question: q, clear: true }); }
 }
 </script>
 
@@ -42,6 +46,7 @@ function ask() {
       <div class="et-q">{{ s.question }}</div>
       <template v-if="s.room">
         <JoinPanel :code="s.room" :status="room && !room.open ? t('widgets.ticket.closed') : t('widgets.ticket.count', { n: answers.length })" />
+        <p v-if="!s.showAnswers" class="et-note">{{ t('widgets.ticket.held') }}</p>
         <ul v-if="s.showAnswers" class="et-answers" :aria-label="t('widgets.ticket.answers')">
           <li v-for="(a, i) in answers" :key="i">{{ a }}</li>
         </ul>
@@ -51,12 +56,12 @@ function ask() {
       <div class="et-actions">
         <button class="w-btn" @click="draft = s.question; editing = true">{{ t('widgets.common.edit') }}</button>
         <template v-if="s.room">
-          <button class="w-btn" @click="s.showAnswers = !s.showAnswers">{{ s.showAnswers ? t('widgets.ticket.hide') : t('widgets.ticket.show') }}</button>
+          <button class="w-btn" :aria-pressed="s.showAnswers" @click="s.showAnswers = !s.showAnswers">{{ s.showAnswers ? t('widgets.ticket.hide') : t('widgets.ticket.show') }}</button>
           <button class="w-btn" @click="update({ open: !(room && room.open) })">{{ room && !room.open ? t('widgets.ticket.reopen') : t('widgets.ticket.close') }}</button>
           <button class="w-btn" :disabled="!answers.length" @click="update({ clear: true })">{{ t('widgets.ticket.clear') }}</button>
           <button class="w-btn" @click="end">{{ t('widgets.ticket.end') }}</button>
         </template>
-        <button v-else-if="canGoLive" class="w-btn primary" @click="open({ kind: 'ticket', question: s.question })">📱 {{ t('widgets.ticket.goLive') }}</button>
+        <button v-else-if="canGoLive" class="w-btn primary" @click="openTicket">📱 {{ t('widgets.ticket.goLive') }}</button>
       </div>
     </template>
   </div>

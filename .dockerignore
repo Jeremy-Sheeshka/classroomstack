@@ -7,6 +7,7 @@
 .shots
 data
 server/data
+.classroom-data
 test-results
 playwright-report
 blob-report

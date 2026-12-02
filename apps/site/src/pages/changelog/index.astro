@@ -1,17 +1,11 @@
 ---
-// The release notes are docs/release-notes.md, kept with the code. A note marked <!-- needs: paid --> or
-// <!-- needs: code --> is left out until that part is open (OPEN in site.js), and named as coming next.
 import Page from '../../layouts/Page.astro';
-import { OPEN } from '../../site.js';
 import * as notes from '../../../../../docs/release-notes.md';
-let html = (await notes.compiledContent()).replace(/<h1[^>]*>[\s\S]*?<\/h1>/, '');
-for (const part of ['paid', 'code']) if (!OPEN[part]) html = html.replace(new RegExp(`<li>\\s*<!--\\s*needs: ${part}\\s*-->[\\s\\S]*?<\\/li>\\s*`, 'g'), '');
-const next = [!OPEN.paid && 'accounts and Pro', !OPEN.code && 'the code, for your school\'s own server'].filter(Boolean);
+const html = (await notes.compiledContent()).replace(/<h1[^>]*>[\s\S]*?<\/h1>/, '');
 ---
 <Page title="What's new" heading="What's new"
   description="What's new in Classroom Stack, version by version.">
   <article class="prose">
     <Fragment set:html={html} />
-    {next.length > 0 && <p><strong>Coming next:</strong> {next.join(', and ')}.</p>}
   </article>
 </Page>

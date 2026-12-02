@@ -26,7 +26,7 @@ import { APP, tools, serverTools, serverWhere, categories, toolIcon, openTool } 
     ))}
     {serverTools.length > 0 && (
       <section class="tools-cat" data-cat="server">
-        <h2>With Pro or your school's own server</h2>
+        <h2>On the classroom network</h2>
         <p class="tools-cat-note">Students take part on their own devices, so these need a Classroom Stack server: <Fragment set:html={serverWhere} />.</p>
         <ul class="tools-grid">
           {serverTools.map((t) => (

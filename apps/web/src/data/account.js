@@ -1,4 +1,4 @@
-// The teacher's account, when Classroom Stack runs on a server (Pro, or self-hosted). On the free
+// The teacher's account, when Classroom Stack runs on a server for the school or the teacher. On the static
 // site there is no server: the status is 'none' and nothing about accounts shows.
 //   status: checking | none | setup (single mode, no owner yet) | signed-out | signed-in
 // The last account is remembered on this computer, so a teacher who opens the app offline keeps
@@ -6,7 +6,7 @@
 import { reactive } from 'vue';
 
 const REMEMBER = 'classroomstack.account';
-export const account = reactive({ status: 'checking', user: null, workspaceId: null, mode: null, billing: false, google: false, plan: null, offline: false, joinUrl: null });
+export const account = reactive({ status: 'checking', user: null, workspaceId: null, mode: null, google: false, offline: false, joinUrl: null });
 /** Sync's state, for the interface (data/sync.js does the work; it loads only on a server).
  *  status: off | syncing | synced | offline | error;  decision: null | 'merge' | 'other-account' */
 export const sync = reactive({ status: 'off', pending: 0, queued: false, lastSyncedAt: null, decision: null, localCount: 0 });
@@ -38,23 +38,9 @@ const remembered = () => { try { return JSON.parse(localStorage.getItem(REMEMBER
 const remember = (v) => { try { if (v) localStorage.setItem(REMEMBER, JSON.stringify(v)); else localStorage.removeItem(REMEMBER); } catch { /* private window */ } };
 
 function signedIn(me) {
-  Object.assign(account, { status: 'signed-in', user: me.user, workspaceId: me.workspace.id, mode: me.mode, billing: !!me.billing, plan: me.plan || null, offline: false, joinUrl: me.joinUrl || null });
+  Object.assign(account, { status: 'signed-in', user: me.user, workspaceId: me.workspace.id, mode: me.mode, offline: false, joinUrl: me.joinUrl || null });
   if (me.mustChangePassword) openAccount('change', null, true); // a password the server's admin made: choose your own
-  remember({ user: me.user, workspaceId: me.workspace.id, mode: me.mode, billing: !!me.billing, plan: me.plan || null });
-}
-
-/** Can this account use something that comes with Pro (live polls, sharing)? Self-hosting: always. */
-export const allows = (what) => !account.plan || !!account.plan[what];
-
-/** Off to Stripe's page to pay for Pro (the hosted service); Stripe brings the teacher back. */
-export async function startCheckout(interval) {
-  const { url } = await api('POST', '/billing/checkout', { interval });
-  location.href = url;
-}
-/** Stripe's page to change the card, switch monthly/yearly, or cancel. */
-export async function openPortal() {
-  const { url } = await api('POST', '/billing/portal');
-  location.href = url;
+  remember({ user: me.user, workspaceId: me.workspace.id, mode: me.mode });
 }
 
 /** Find out whether there's a server, and who is signed in. A server marks the page it serves; the
@@ -74,7 +60,6 @@ export async function checkAccount() {
       else {
         account.status = e.code === 'setup_needed' ? 'setup' : 'signed-out';
         account.mode = (e.data && e.data.mode) || account.mode;
-        account.billing = !!(e.data && e.data.billing); // the paid service: sign-up agrees to its terms
         account.google = !!(e.data && e.data.google); // this server offers sign-in with Google
         account.joinUrl = (e.data && e.data.joinUrl) || null; // a classroom network: where students join
       }
@@ -82,7 +67,7 @@ export async function checkAccount() {
     }
     // offline: carry on as the remembered account, if there is one
     const last = remembered();
-    if (last) Object.assign(account, { status: 'signed-in', ...last, offline: true });
+    if (last) Object.assign(account, { status: 'signed-in', user: last.user, workspaceId: last.workspaceId, mode: last.mode, offline: true });
     else account.status = 'none';
   }
 }
@@ -100,7 +85,7 @@ export async function changePassword(current, password) { signedIn(await api('PO
 /** Delete the account on the server. This browser keeps its copy of the work, no longer linked. */
 export async function deleteAccount(password, confirm) {
   await api('POST', '/account/delete', { password, confirm });
-  Object.assign(account, { status: account.mode === 'single' ? 'setup' : 'signed-out', user: null, plan: null });
+  Object.assign(account, { status: account.mode === 'single' ? 'setup' : 'signed-out', user: null });
   remember(null);
   try { localStorage.removeItem('classroomstack.linked'); } catch { /* private window */ }
   await (await import('./sync.js')).unlink();

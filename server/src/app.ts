@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Hono } from 'hono';
+import { routePath } from 'hono/route';
 import type { Context, MiddlewareHandler } from 'hono';
 import { serveStatic } from '@hono/node-server/serve-static';
 import type { Config } from './config.ts';
@@ -15,7 +16,6 @@ import { syncRoutes } from './api/sync.ts';
 import { fileRoutes, usageRoute } from './api/files.ts';
 import { workspaceStores } from './workspaces.ts';
 import { createRooms, joinRoutes, roomRoutes } from './api/rooms.ts';
-import { billingRoutes } from './api/billing.ts';
 import { accountRoutes } from './api/account.ts';
 import { manageRoutes } from './api/manage.ts';
 import { shareRoutes } from './api/shares.ts';
@@ -57,7 +57,7 @@ function requestLog(log: Log): MiddlewareHandler {
   return async (c, next) => {
     const started = performance.now();
     await next();
-    const entry = { method: c.req.method, path: c.req.path, status: c.res.status, ms: Math.round(performance.now() - started) };
+    const entry = { method: c.req.method, path: routePath(c), status: c.res.status, ms: Math.round(performance.now() - started) };
     if (c.req.path.startsWith('/api/') || c.res.status >= 500) log.info('request', entry); else log.debug('request', entry);
   };
 }
@@ -83,7 +83,7 @@ export function createApp({ config, log, db, mailer, fetchImpl }: AppDeps) {
     }
   });
 
-  app.get('/health', (c) => c.json({ ok: true, version: VERSION, auth: config.authMode, billing: config.billing }));
+  app.get('/health', (c) => c.json({ ok: true, version: VERSION, auth: config.authMode }));
   const stores = workspaceStores(db, config.dataDir);
   app.route('/api/v1/auth', authRoutes({ db, config, mailer, log, ...(fetchImpl ? { fetchImpl } : {}) }));
   app.route('/api/v1/sync', syncRoutes({ db, config, stores }));
@@ -94,9 +94,8 @@ export function createApp({ config, log, db, mailer, fetchImpl }: AppDeps) {
   app.route('/api/v1/join', joinRoutes({ config, rooms }));
   app.route('/api/v1/shares', shareRoutes({ db, config }));
   app.route('/api/v1/teams', teamRoutes({ db, config, mailer, log }));
-  app.route('/api/v1/account', accountRoutes({ db, config, log, stores, ...(fetchImpl ? { fetchImpl } : {}) }));
-  app.route('/api/v1/manage', manageRoutes({ db, config, log, stores, ...(fetchImpl ? { fetchImpl } : {}) }));
-  app.route('/api/v1/billing', billingRoutes({ db, config, log, mailer, stripe: config.stripe, ...(fetchImpl ? { fetchImpl } : {}) }));
+  app.route('/api/v1/account', accountRoutes({ db, config, log, stores }));
+  app.route('/api/v1/manage', manageRoutes({ db, config, log, stores }));
   app.all('/api/*', (c) => apiError(c, 404, 'not_found', 'There is no such API route.'));
 
   // The web app's page carries a mark that it has a server (and which sign-in mode), so the app only
@@ -119,7 +118,7 @@ export function createApp({ config, log, db, mailer, fetchImpl }: AppDeps) {
   app.get('*', (c, next) => (/\.[a-z0-9]+$/i.test(c.req.path) ? next() : page(c)));
 
   app.onError((err, c) => {
-    log.error('unhandled', { path: c.req.path, err });
+    log.error('unhandled', { path: routePath(c), err });
     return apiError(c, 500, 'server_error', 'Something went wrong on the server.');
   });
   return app;

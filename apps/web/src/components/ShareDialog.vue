@@ -1,7 +1,7 @@
 <script setup>
 // Share this stack: by link (anyone with it can add a copy), or into a team's library too.
 import { ref, onMounted, nextTick } from 'vue';
-import { api, allows } from '../data/account.js';
+import { api } from '../data/account.js';
 import { shareStack } from '../data/share.js';
 import { t } from '../kit/i18n.js';
 import { useDialogFocus } from '../kit/dialogFocus.js';
@@ -60,7 +60,6 @@ async function copy() {
             </select>
           </label>
           <p class="sh-private">🔒 {{ t('share.private') }}</p>
-          <p v-if="!allows('sharing')" class="sh-error" role="alert">{{ t('share.needsPro') }}</p>
           <p v-if="error" class="sh-error" role="alert">{{ error }}</p>
         </template>
         <template v-else>
@@ -73,7 +72,7 @@ async function copy() {
       <div class="tc-modal-actions">
         <template v-if="!link">
           <button class="btn-ghost" @click="emit('close')">{{ t('common.cancel') }}</button>
-          <button class="btn-primary" :disabled="busy || !allows('sharing')" @click="share">{{ t('share.go') }}</button>
+          <button class="btn-primary" :disabled="busy" @click="share">{{ t('share.go') }}</button>
         </template>
         <template v-else>
           <button class="btn-ghost" @click="copy">{{ t('share.copy') }}</button>

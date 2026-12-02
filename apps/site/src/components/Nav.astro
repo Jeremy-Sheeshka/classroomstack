@@ -1,7 +1,7 @@
 ---
-import { APP, SIGN_IN, OPEN } from '../site.js';
+import { APP, SIGN_IN, HOSTED_ACCOUNTS } from '../site.js';
 const { active = '' } = Astro.props;
-const links = [['/tools/', 'Tools', 'tools'], ['/pricing/', 'Pricing', 'pricing'], ['/privacy/', 'Privacy', 'privacy'], ['/self-host/', 'Self-host', 'self-host']];
+const links = [['/tools/', 'Tools', 'tools'], ['/privacy/', 'Privacy', 'privacy'], ['/self-host/', 'Self-host', 'self-host']];
 ---
 <header class="site-nav" data-od-id="nav">
   <div class="container nav-inner" id="navInner">
@@ -17,15 +17,16 @@ const links = [['/tools/', 'Tools', 'tools'], ['/pricing/', 'Pricing', 'pricing'
       </svg>
       Classroom Stack
     </a>
-    <nav class="nav-links" aria-label="Primary">
+    <nav class="nav-links" id="primaryNav" aria-label="Primary">
+      <a href={APP} class="nav-links-board">Open the board</a>
       {links.map(([href, label, id]) => <a href={href} class={active === id ? 'active' : undefined} aria-current={active === id ? 'page' : undefined}>{label}</a>)}
-      {OPEN.paid && <a href={SIGN_IN} class="nav-links-signin">Sign in</a>}
+      {HOSTED_ACCOUNTS && <a href={SIGN_IN} class="nav-links-signin">Sign in</a>}
     </nav>
     <div class="nav-actions">
-      {OPEN.paid && <a href={SIGN_IN} class="nav-signin">Sign in</a>}
-      <a href={APP} class="nav-cta" data-od-id="nav-cta">Start free</a>
+      {HOSTED_ACCOUNTS && <a href={SIGN_IN} class="nav-signin">Sign in</a>}
+      <a href={APP} class="nav-cta" data-od-id="nav-cta">Open the board</a>
     </div>
-    <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="navInner">
+    <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="primaryNav">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
   </div>
@@ -68,7 +69,7 @@ const links = [['/tools/', 'Tools', 'tools'], ['/pricing/', 'Pricing', 'pricing'
 
 <script>
   const brandMark = document.getElementById('brandMark');
-  if (brandMark) {
+  if (brandMark && location.pathname === '/') {
     brandMark.addEventListener('click', (e) => {
       e.preventDefault();
       brandMark.classList.remove('is-spring');

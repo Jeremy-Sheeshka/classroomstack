@@ -23,10 +23,19 @@ beforeAll(() => {
 });
 
 describe('the server', () => {
+  it('logs the route pattern for a shared stack without storing its link in the request log', async () => {
+    const entries: string[] = [];
+    const config = loadConfig({ DATA_DIR: mkdtempSync(join(tmpdir(), 'cs-log-')) });
+    const local = createApp({ config, log: createLog('info', (line) => entries.push(line)), db: openDb(':memory:'), mailer: memoryMailer() });
+    await local.request('/api/v1/shares/example-classroom-link');
+    expect(entries.map((line) => JSON.parse(line)).find((entry) => entry.msg === 'request')?.path).toBe('/api/v1/shares/:id');
+    expect(entries.join('')).not.toContain('example-classroom-link');
+  });
+
   it('reports its health', async () => {
     const res = await app.request('/health');
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ ok: true, auth: 'single', billing: false });
+    expect(await res.json()).toMatchObject({ ok: true, auth: 'single' });
   });
 
   it('the free app on Cloudflare Pages sends the same security headers (apps/web/public/_headers)', async () => {
@@ -93,7 +102,7 @@ describe('the server', () => {
 describe('settings', () => {
   it('default to a private server on this computer, with everything unlocked', () => {
     const c = loadConfig({});
-    expect(c).toMatchObject({ host: '127.0.0.1', port: 8787, authMode: 'single', billing: false, baseUrl: null, trustProxy: false, admin: null });
+    expect(c).toMatchObject({ host: '127.0.0.1', port: 8787, authMode: 'single', baseUrl: null, trustProxy: false, admin: null });
   });
   it('explain what is wrong', () => {
     expect(() => loadConfig({ PORT: 'eighty', AUTH_MODE: 'everyone' })).toThrow(/PORT[\s\S]*AUTH_MODE/);

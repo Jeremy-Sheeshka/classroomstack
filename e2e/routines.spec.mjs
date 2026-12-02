@@ -116,7 +116,9 @@ test('try a routine now, skip a step, pause for the day and resume', async ({ pa
 
 test('number keys start a timer over the board while presenting; 0 stops it', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: /Quiet work time/ }).click();
+  await page.getByRole('button', { name: 'Templates' }).first().click();
+  await page.locator('.tc-card', { hasText: 'Quiet work time' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Use template' }).click();
   await page.getByRole('button', { name: 'Present', exact: true }).click();
   await expect(page.locator('.stack-view.presenting')).toBeVisible();
   await page.keyboard.press('3');

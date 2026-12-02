@@ -1,7 +1,6 @@
 export { TOOLS, TOOL_BY_TYPE } from './tools.js';
 export { FEATURES } from './features.js';
 export { COMPETITOR_FEATURES } from './parity.js';
-export { PLANS, PLAN_BY_ID } from './plans.js';
 
 export const TOOL_CATEGORIES = [
   { id: 'time', label: 'Time' },

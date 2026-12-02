@@ -75,19 +75,27 @@ test('Participation tracker: tap names, who is next, counts hidden until shown, 
   await addStudents(page, w);
   await w.getByRole('button', { name: 'Ava shared' }).click();
   await w.getByRole('button', { name: 'Ava shared' }).click();
-  await expect(w).toContainText('1 of 4 has shared');
+  await expect(w).toContainText('Contributions recorded for 1 of 4');
   await expect(w.locator('.pt-count')).toHaveCount(0); // counts stay off the board
   await w.getByRole('button', { name: 'Show counts' }).click();
   await expect(w.locator('.pt-name', { hasText: 'Ava' }).locator('.pt-count')).toHaveText('2');
-  await w.getByRole('button', { name: "Who's next?" }).click();
-  await expect(w.getByRole('status')).not.toHaveText('Ava'); // never the one with the most turns
-  await expect(w).toContainText('2 of 4 have shared');
+  const invite = w.getByRole('button', { name: 'Invite someone' });
+  await invite.click();
+  const invitation = w.locator('.pt-invite-text');
+  const first = await invitation.textContent();
+  expect(first).not.toContain('Ava');
+  await expect(w).toContainText('Contributions recorded for 1 of 4');
+  await w.getByRole('button', { name: 'Pass for now' }).click();
+  await invite.click();
+  await expect(invitation).not.toHaveText(first);
+  await w.getByRole('button', { name: 'Record contribution' }).click();
+  await expect(w).toContainText('Contributions recorded for 2 of 4');
   await w.getByRole('button', { name: 'Not yet' }).click();
   await expect(w.locator('.pt-name')).toHaveCount(2);
   await reopen(page);
-  await expect(widget(page, 'participation')).toContainText('2 of 4 have shared');
+  await expect(widget(page, 'participation')).toContainText('Contributions recorded for 2 of 4');
   await widget(page, 'participation').getByRole('button', { name: 'New lesson' }).click();
-  await expect(widget(page, 'participation')).toContainText('0 of 4 have shared');
+  await expect(widget(page, 'participation')).toContainText('Contributions recorded for 0 of 4');
 });
 
 test('Soundboard: twelve sounds, keys 1 to 9', async ({ page }) => {
@@ -281,7 +289,7 @@ test('Compass rose: tap a direction, and the quiz', async ({ page }) => {
 
 test('Screen shade while presenting: cover the board, then reveal it bit by bit', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: /Quiet work time/ }).click();
+  await page.getByRole('button', { name: /Paper bridge inquiry/ }).first().click();
   await page.getByRole('button', { name: 'Present', exact: true }).click();
   await page.getByRole('button', { name: 'Shade' }).click();
   const grip = page.getByRole('slider', { name: /Screen shade/ });

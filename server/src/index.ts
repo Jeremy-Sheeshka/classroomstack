@@ -27,7 +27,7 @@ if (config.authMode === 'single' && config.admin && userCount(db) === 0) {
 const app = createApp({ config, log, db, mailer: config.smtp ? smtpMailer(config.smtp) : logMailer(log) });
 
 const server = serve({ fetch: app.fetch, port: config.port, hostname: config.host }, (info) => {
-  log.info('listening', { url: `http://${info.address}:${info.port}`, auth: config.authMode, billing: config.billing, data: config.dataDir });
+  log.info('listening', { url: `http://${info.address}:${info.port}`, auth: config.authMode, data: config.dataDir });
 });
 
 // Finish the requests in flight, then stop (Docker and systemd send SIGTERM).

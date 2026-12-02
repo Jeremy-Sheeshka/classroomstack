@@ -15,6 +15,11 @@ describe('participation', () => {
       ['Name', '2026-10-28', '2026-10-27', '2026-10-26'], ['Ava', 2, 0, 1], ['Ben', 0, 1, 0], ['Chloé', 0, 0, 3],
     ]);
   });
+  it('includes contributions from earlier lessons on the same date only once', () => {
+    expect(tallyRows(kids, '2026-12-02', { a: 1 }, { '2026-12-02': { a: 2, b: 1 } })).toEqual([
+      ['Name', '2026-12-02'], ['Ava', 3], ['Ben', 1], ['Chloé', 0],
+    ]);
+  });
   it('keeps the last 30 days', () => {
     const h = Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`2026-09-${String(i + 1).padStart(2, '0')}`, { a: i }]));
     expect(Object.keys(trimHistory(h))).toHaveLength(30);

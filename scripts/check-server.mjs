@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// Server check (D12): the API, workspace isolation, accounts, billing (with a stand-in for Stripe's
-// API and signed events) and the 300-voter live poll, all in the server's test suite, plus its
+// Server check (D12): routes, account isolation, classroom access and the live poll load test, plus server
 // typecheck. The browser side of accounts and sync is in e2e/server.spec.mjs (part of D05).
 //   node scripts/check-server.mjs        prints PASS or FAIL
 import { spawnSync } from 'node:child_process';

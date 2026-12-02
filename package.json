@@ -3,7 +3,7 @@
   "private": true,
   "license": "AGPL-3.0-only",
   "version": "1.0.0",
-  "description": "Classroom Stack: the classroom screen for busy teachers. Free in the browser, Pro hosting, or self-host.",
+  "description": "A free, open-source classroom board for teaching with reusable screens and resources.",
   "type": "module",
   "engines": {
     "node": ">=24"

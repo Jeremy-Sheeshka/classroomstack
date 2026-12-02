@@ -5,7 +5,7 @@
 // out on purpose, and why. Dated, factual, and no one else's prices.
 import Page from '../../layouts/Page.astro';
 import { TOOLS, FEATURES, COMPETITOR_FEATURES } from '@classroomstack/catalog';
-import { APP, OPEN, tools, serverTools } from '../../site.js';
+import { APP, tools, serverTools } from '../../site.js';
 const CHECKED = 'October 13, 2026';
 const CHECKED_LL = 'October 26, 2026';
 const CHECKED_W7 = 'October 27, 2026';
@@ -31,10 +31,10 @@ const math = tools.filter((t) => t.category === 'math').length;
     <ul>
       <li><strong>Every tool in your browser is free</strong>, with no account. Saving stacks and organizing them by class is free too.</li>
       <li><strong>Routines run the parts of the day that repeat</strong>: music, a timer, a message and the right stack at set times, on the days you choose. Free too.</li>
-      <li><strong>A class quiz on students' own devices</strong>, with nicknames and no accounts. {OPEN.code ? 'It can run from your laptop on your classroom\'s own network.' : OPEN.paid ? 'It comes with Pro.' : 'It comes with Pro and your school\'s own server, soon.'}</li>
+      <li><strong>A class quiz on students' own devices</strong>, with nicknames and no accounts. It can run on a laptop on the classroom network.</li>
       <li><strong>It keeps working offline</strong> once it has opened, so a dropped Wi-Fi never stops a lesson.</li>
       <li><strong>Student information stays on your computer</strong> unless you choose otherwise, class by class.</li>
-      <li><strong>Your school can run its own</strong>, on its own server, with every feature included{OPEN.code ? '' : ', with the public release of the code'}.</li>
+      <li><strong>Your school can run its own</strong>, on its own server, with every feature included.</li>
       <li><strong>{math} math tools</strong>: fraction strips and circles, base-ten blocks, a hundreds chart, Canadian money, geoboards, algebra tiles and more.</li>
       <li><strong>English and French</strong>, the whole interface.</li>
     </ul>

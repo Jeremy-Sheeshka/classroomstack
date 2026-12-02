@@ -105,7 +105,7 @@ test('@scenario S8 start a station rotation with groups from the class list in a
   expect(c.count).toBeLessThanOrEqual(5);
 });
 
-// S5 needs a Classroom Stack server (Pro or self-host): the e2e server on port 4174.
+// S5 needs a Classroom Stack server: the e2e server on port 4174.
 test.describe('on a server', () => {
   const SERVER = 'http://127.0.0.1:4174';
   test.use({ baseURL: SERVER });

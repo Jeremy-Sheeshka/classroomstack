@@ -23,7 +23,6 @@ import type { Db } from '../db.ts';
 import { createLimiter } from '../limit.ts';
 import { apiError, clientIp, readJson } from '../http.ts';
 import { requireUser, type AuthVars } from '../auth/routes.ts';
-import { entitlements } from '../plans.ts';
 import { QuizQuestions, newQuiz, join as joinQuiz, answer as answerQuiz, step as stepQuiz, forBoard, forDevice, cleanName, MAX_PLAYERS, type Quiz } from './quiz.ts';
 
 const IDLE_MS = 2 * 60 * 60 * 1000;
@@ -124,7 +123,6 @@ export function roomRoutes({ db, config, rooms }: { db: Db; config: Config; room
   const mine = (code: string, user: string) => { const room = rooms.get(code); return room && room.owner === user ? room : undefined; };
 
   r.post('/', async (c) => {
-    if (!entitlements(config, db, c.var.user.workspaceId).livePolls) return apiError(c, 403, 'pro_needed', 'Live polls and quiz games on students\' devices come with Pro.');
     const body = await readJson(c, NewRoom);
     if (body instanceof Response) return body;
     const user = c.var.user.id;

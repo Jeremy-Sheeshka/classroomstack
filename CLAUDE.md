@@ -3,10 +3,7 @@
 Start every session by reading `progress.md`. It holds the goal, the launch criteria, the backlog and the working loop. Continue the loop from "Next up", and keep `progress.md` current after every item.
 
 ## What this is
-Classroom Stack is a classroom screen for busy teachers. It's one web app, used three ways:
-- **Free:** in the browser, with no account; data lives in IndexedDB.
-- **Pro:** hosted by the owner on a Canadian server, paid with Stripe.
-- **Self-host:** an open-source Docker image of the same server.
+Classroom Stack is a classroom screen for busy teachers. The browser board is free and open source. A classroom or school server adds accounts, sync, live rooms and team sharing. Every account has the same features.
 
 Owner: Jeremy Sheeshka, a grade 4/5 teacher in Prince Rupert, BC. Domain: classroomstack.com.
 
@@ -16,7 +13,7 @@ Owner: Jeremy Sheeshka, a grade 4/5 teacher in Prince Rupert, BC. Domain: classr
 - `packages/core`: data model (zod), the Store interface and drivers, the repo (domain operations), backup zip, legacy import (TypeScript).
 - `packages/catalog`: metadata for every widget, tool and activity. It feeds the dock, the picker, the site catalog and the parity check.
 - `packages/templates`: starter templates (JSON).
-- `server`: Hono + SQLite + auth + Stripe + WebSocket polls (Pro and self-host).
+- `server`: Hono + SQLite + auth and live activity rooms.
 - `scripts`: verify, provenance, launch-check, screenshots.
 - `tools`: asset generators (e.g. `gen-artkit.py`).
 

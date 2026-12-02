@@ -46,7 +46,7 @@ const mainWidgets = computed(() => docked.value.map((type) => WIDGET_BY_TYPE[typ
 const pinned = (type) => docked.value.includes(type);
 const ownDock = computed(() => Array.isArray(prefs.dock));
 function setDock(list) {
-  prefs.dock = list; // straight away; saved with the settings (and to the account, with Pro)
+  prefs.dock = list; // straight away; saved with the settings (and to the account, when signed in)
   return act(null, () => repo.settings.update({ prefs: { dock: list } }));
 }
 function togglePin(wd) {

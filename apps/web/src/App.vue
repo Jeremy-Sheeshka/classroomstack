@@ -14,7 +14,7 @@ const SettingsView = defineAsyncComponent(() => import('./components/SettingsVie
 import ToastHost from './components/ToastHost.vue';
 import ClassListEditor from './components/ClassListEditor.vue';
 const ShortcutsDialog = defineAsyncComponent(() => import('./components/ShortcutsDialog.vue'));
-import { account, accountUi, sync, openAccount, checkAccount, api } from './data/account.js';
+import { account, accountUi, sync, openAccount, api } from './data/account.js';
 const AccountDialog = defineAsyncComponent(() => import('./components/AccountDialog.vue'));
 const SyncDecision = defineAsyncComponent(() => import('./components/SyncDecision.vue'));
 const SharePreview = defineAsyncComponent(() => import('./components/SharePreview.vue'));
@@ -306,15 +306,6 @@ watch(() => account.status, async (st) => {
   try { const team = await api('POST', '/teams/join', { token }); toast(t('teams.joined', { team: team.name }), { kind: 'success' }); }
   catch (e) { toast(e && e.message ? e.message : t('account.offline'), { kind: 'error' }); }
 }, { immediate: true });
-// Back from Stripe's page: thank the teacher, and look again at the plan (Stripe tells the server in a moment).
-const billingReturn = new URLSearchParams(location.search).get('billing');
-if (billingReturn) {
-  window.history.replaceState(null, '', location.pathname);
-  if (billingReturn === 'done') {
-    toast(t('account.thanks'), { kind: 'success' });
-    for (const ms of [3000, 10000]) setTimeout(() => checkAccount(), ms);
-  }
-}
 if (resetToken) openAccount('reset', resetToken);
 // Back from Google with a problem (?google=cancelled|expired|failed|not-allowed): say so, and offer sign-in again.
 const googleProblem = new URLSearchParams(location.search).get('google');

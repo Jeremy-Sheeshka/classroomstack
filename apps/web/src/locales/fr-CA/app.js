@@ -63,6 +63,7 @@ export default {
   "ended": "Ce sondage est terminé.",
   "another": "Participer à un autre sondage",
   "answerLabel": "Ta réponse",
+  "answerAudience": "Ton enseignante ou ton enseignant peut montrer les réponses à la classe. Évite les noms. Tu peux modifier ta réponse sur cet appareil tant que le billet est ouvert.",
   "send": "Envoyer",
   "thanksAnswer": "Merci pour ta réponse!",
   "changeAnswer": "Changer ma réponse"
@@ -311,7 +312,7 @@ export default {
   "noStudents": "Ajoutez la liste de la classe pour commencer.",
   "addList": "Ajouter la liste de la classe",
   "editList": "Modifier la liste de la classe",
-  "privacy": "Les renseignements sur les élèves restent dans ce navigateur, sur cet ordinateur.",
+  "privacy": "Les listes, les présences et les notes de comportement restent sur cet ordinateur, sauf si la synchronisation de la classe est activée. Les outils du tableau et les fichiers peuvent se synchroniser séparément.",
   "tabs": {
    "students": "Élèves",
    "attendance": "Présences",
@@ -542,8 +543,8 @@ export default {
    "choose": "Choisissez une leçon, ou commencez-en une nouvelle.",
    "noDate": "Sans date"
   },
-  "keepHere": "Garder les renseignements des élèves sur cet ordinateur seulement",
-  "keepHereHelp": "La liste, les présences et les notes de comportement de cette classe restent ici et ne vont jamais dans votre compte.",
+  "keepHere": "Garder les listes, les présences et les notes de comportement sur cet ordinateur",
+  "keepHereHelp": "Ces dossiers restent ici. Si vous vous connectez, les noms et les activités enregistrés dans les outils du tableau et les fichiers peuvent quand même se synchroniser.",
   "syncedHelp": "La liste, les présences et les notes de comportement de cette classe sont dans votre compte : elles sont sur chaque ordinateur où vous vous connectez.",
   "syncConfirm": "Mettre les renseignements des élèves de {cls} (liste, présences, notes de comportement) dans votre compte? Vérifiez d'abord que votre école le permet."
  },
@@ -574,7 +575,7 @@ export default {
   "tipsHelp": "Une courte astuce chaque jour.",
   "where": "Où votre travail est enregistré",
   "thisBrowser": "Ce navigateur, sur cet ordinateur",
-  "thisBrowserHelp": "Classroom Stack Gratuit enregistre tout ici, sans compte. Rien n'est envoyé nulle part. Pour l'utiliser sur un autre ordinateur, téléchargez une sauvegarde et restaurez-la là-bas.",
+  "thisBrowserHelp": "Sans compte, votre tableau est enregistré dans ce navigateur. Pour le transférer sur un autre ordinateur, téléchargez une sauvegarde et restaurez-la sur cet appareil.",
   "free": "Gratuit",
   "storage": "Stockage et enregistrement automatique",
   "autosave": "Enregistrement automatique",
@@ -1125,7 +1126,7 @@ export default {
    "forgot": "Entrez le courriel de votre compte. Nous enverrons un lien pour choisir un nouveau mot de passe.",
    "reset": "Choisissez un nouveau mot de passe pour votre compte. Les autres ordinateurs devront se reconnecter.",
    "change": "Choisissez un nouveau mot de passe. Les autres ordinateurs devront se reconnecter.",
-   "delete": "Cela supprime du serveur votre compte et tout ce qu'il contient : piles, écrans, fichiers et les renseignements d'élèves synchronisés. Un abonnement est annulé. C'est sans retour : téléchargez tout d'abord si vous pourriez en avoir besoin. Votre travail reste dans ce navigateur.",
+   "delete": "Cela supprime du serveur votre compte et tout ce qu'il contient : piles, écrans, fichiers et les renseignements d'élèves synchronisés. C'est sans retour : téléchargez tout d'abord si vous pourriez en avoir besoin. Votre travail reste dans ce navigateur.",
    "mustChange": "Votre mot de passe a été réinitialisé pour vous. Choisissez le vôtre pour continuer.",
    "link": "Entrez le courriel de votre compte. Nous vous enverrons un lien qui vous connecte, sans mot de passe.",
    "useLink": "Se connecter à Classroom Stack sur cet ordinateur?"
@@ -1199,20 +1200,6 @@ export default {
    "text": "Il appartient à un autre compte Classroom Stack. Pour utiliser le vôtre ici, il sera retiré de ce navigateur. Il reste dans l'autre compte.",
    "switch": "Le retirer et utiliser mon compte"
   },
-  "planTitle": "Votre forfait : {plan}",
-  "planNames": {
-   "free": "Gratuit",
-   "pro": "Pro",
-   "school": "École",
-   "self-host": "Tout est inclus"
-  },
-  "planFree": "Le forfait gratuit garde vos piles sur tous vos ordinateurs. Pro ajoute les sondages sur les appareils des élèves, de l'espace pour vos fichiers et le partage.",
-  "planPro": "Merci de soutenir Classroom Stack.",
-  "monthly": "Pro : {price} par mois",
-  "yearly": "Pro : {price} par année",
-  "manage": "Gérer mon forfait",
-  "getPro": "Passer à Pro",
-  "thanks": "Merci! Pro est activé.",
   "currentPassword": "Mot de passe actuel",
   "typeDelete": "Tapez SUPPRIMER pour confirmer",
   "show": "Afficher",
@@ -1232,7 +1219,6 @@ export default {
   "agree": "En créant un compte, vous acceptez les {terms} et la {privacy}.",
   "terms": "Conditions d'utilisation",
   "privacy": "Politique de confidentialité",
-  "planSchool": "Votre école paie ce forfait. Tout ce qui est dans Pro est inclus.",
   "signInLinkSent": "Si un compte existe pour ce courriel, un lien de connexion est en route. Il fonctionne une seule fois, pendant 15 minutes.",
   "useLink": "M'envoyer plutôt un lien de connexion",
   "google": {
@@ -1264,8 +1250,7 @@ export default {
   "who": "Qui peut l'ouvrir",
   "anyone": "Toute personne qui a le lien",
   "team": "{team}, et toute personne qui a le lien",
-  "private": "Vos notes et vos listes de classe ne sont pas partagées. Tout ce qui est à l'écran l'est, y compris les noms que vous avez tapés.",
-  "needsPro": "Le partage de piles fait partie de Pro.",
+  "private": "La copie exclut les notes du personnel enseignant, les listes de classe, les décomptes de participation et les codes de séance. Vérifiez si des noms figurent dans le texte, les dessins ou les fichiers avant le partage.",
   "go": "Partager",
   "done": "Voici le lien. Toute personne à qui vous le donnez peut en ajouter une copie à ses piles.",
   "doneTeam": "Elle est dans la bibliothèque de l'équipe, et voici aussi son lien.",
@@ -1336,19 +1321,6 @@ export default {
    "turnoff": "C'est fait : {email}.",
    "delete": "Compte supprimé : {email}."
   },
-  "grantsTitle": "Forfaits École",
-  "grantsHelp": "Donner un forfait à des enseignants, par courriel, jusqu'à une date (une école qui paie sur facture). Il s'applique à leur connexion, ou quand ils créent un compte avec ce courriel.",
-  "plan": "Forfait",
-  "until": "Jusqu'au",
-  "untilDate": "jusqu'au {date}",
-  "note": "École, numéro de facture",
-  "emails": "Les courriels des enseignants, séparés par des virgules ou des retours à la ligne",
-  "give": "Donner le forfait",
-  "granted": {
-   "one": "Forfait donné à {n} enseignant.",
-   "other": "Forfait donné à {n} enseignants."
-  },
-  "revokeFor": "Retirer le forfait à {email}",
   "addEmail": "Le courriel d'un enseignant",
   "addName": "Nom (facultatif)",
   "add": "Ajouter un enseignant",

@@ -3,14 +3,13 @@
 // Reads the addresses from staging.json (written by scripts/deploy-staging.mjs or
 // scripts/deploy-production.mjs --staging), or from STAGING_SITE_URL and STAGING_APP_URL, and needs both.
 // Checks, over the network:
-// - the site: every page in its sitemap answers, the pricing matches the plans, and nothing is broken;
-// - the app (W10-05): when the hosted service isn't open yet (LAUNCH.paid off in apps/site/src/site.js),
+// - the site: every page in its sitemap answers, the hosting guide is available;
+// - the app (W10-05): when the hosted service isn't open yet (HOSTED_ACCOUNTS off in apps/site/src/site.js),
 //   the free app's Pages preview answers like the free app (the page, its headers, the join page, the
 //   offline files, and no server mark); when it is open, the app server: /health, the server mark,
 //   the join page, the security headers, and that a sign-in attempt with no account is refused properly.
 import { existsSync, readFileSync } from 'node:fs';
-import { PLAN_BY_ID } from '../packages/catalog/src/index.js';
-import { OPEN } from '../apps/site/src/site.js';
+import { HOSTED_ACCOUNTS } from '../apps/site/src/site.js';
 
 const saved = existsSync('staging.json') ? JSON.parse(readFileSync('staging.json', 'utf8')) : {};
 const SITE = process.env.STAGING_SITE_URL || saved.site;
@@ -26,7 +25,7 @@ async function get(url, init) {
 // Staging means both: the site as a Cloudflare preview, and the app. While the hosted service isn't
 // open yet, that app half is the free app's own Pages preview; once it opens, an app server.
 if (!SITE) problems.push('no site preview yet: node scripts/deploy-staging.mjs --site (needs owner action O02)');
-if (!APP) problems.push(OPEN.paid
+if (!APP) problems.push(HOSTED_ACCOUNTS
   ? 'no staging app server yet: node scripts/deploy-staging.mjs --local-app, or --app <url> (O04)'
   : "no free app preview yet: node scripts/deploy-production.mjs --staging (W10-05)");
 
@@ -39,19 +38,14 @@ if (SITE) {
     const res = await get(new URL(p.slice(1), base).href);
     if (res && res.status !== 200) problems.push(`${p}: ${res.status}`);
   }
-  const pricing = await get(base + 'pricing/');
-  const text = pricing ? await pricing.text() : '';
-  // the prices once the hosted service is open; before that (LAUNCH in apps/site/src/site.js), none
-  const open = !text.includes('Tell me when it opens');
-  for (const amount of [PLAN_BY_ID.pro.monthly, PLAN_BY_ID.pro.yearly]) {
-    if (open !== text.includes(`$${amount}`)) problems.push(open ? `pricing: $${amount} isn't on the page` : `pricing: $${amount} is on the page, but Pro isn't open yet`);
-  }
+  const guide = await get(base + 'self-host/');
+  if (guide && !guide.ok) problems.push('the hosting guide is unavailable');
   const missing = await get(base + 'no-such-page/');
   if (missing && missing.status !== 404) problems.push(`a missing page answers ${missing.status}, not 404`);
   notes.push(`site ${base}: ${pages.length} pages`);
 }
 
-if (APP && !OPEN.paid) {
+if (APP && !HOSTED_ACCOUNTS) {
   // The free app's Pages preview (W10-05): the same smoke tests as the deploy script's for the free app.
   const base = APP.replace(/\/?$/, '/');
   const home = await get(base);
@@ -66,7 +60,7 @@ if (APP && !OPEN.paid) {
     const res = await get(base + p);
     if (res && res.status !== 200) problems.push(`${p}: ${res.status}`);
   }
-  notes.push(`app ${base}: the free app's preview${OPEN.code ? ' (code public)' : ''}`);
+  notes.push(`app ${base}: the free app's preview`);
 } else if (APP) {
   const base = APP.replace(/\/?$/, '/');
   const health = await get(base + 'health');
@@ -83,7 +77,7 @@ if (APP && !OPEN.paid) {
   if (join && join.status !== 200) problems.push(`join page: ${join.status}`);
   const signin = await get(base + 'api/v1/auth/signin', { method: 'POST', headers: { 'content-type': 'application/json', origin: base.slice(0, -1) }, body: JSON.stringify({ email: 'nobody@staging.example', password: 'not the password at all' }) });
   if (signin && signin.status !== 401) problems.push(`signing in to no account answers ${signin.status}, not 401`);
-  notes.push(`app ${base}: ${h ? `version ${h.version}, ${h.auth}, billing ${h.billing ? 'on' : 'off'}` : 'down'}`);
+  notes.push(`app ${base}: ${h ? `version ${h.version}, ${h.auth}` : 'down'}`);
 }
 
 console.log(`check-staging: ${notes.join('; ') || 'nothing deployed'}`);
