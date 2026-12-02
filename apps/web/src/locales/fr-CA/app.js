@@ -90,6 +90,7 @@ export default {
   "newClass": "Nouvelle classe",
   "newStack": "Nouvelle pile",
   "continue": "Reprendre là où vous étiez",
+  "unavailable": "Cette pile n’est plus disponible. Vous trouverez vos autres piles ici.",
   "resumeScreen": "Reprendre à l’écran « {screen} » de la pile « {stack} »",
   "openNamed": "Ouvrir {name}",
   "opened": "Ouverte {when}",

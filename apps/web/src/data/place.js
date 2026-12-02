@@ -23,9 +23,8 @@ export function rememberScreen(stackId, screenId) {
   try { localStorage.setItem(LAST_SCREEN_KEY, JSON.stringify(lastScreen.value)); } catch { /* still works within this visit */ }
 }
 
-export async function lastTeachingScreen(source = repo) {
-  const saved = lastScreen.value;
-  let stack = saved ? await source.stacks.get(saved.stackId) : null;
+export async function resolveTeachingScreen(saved, source = repo) {
+  let stack = saved?.stackId ? await source.stacks.get(saved.stackId) : null;
   if (!stack || stack.trashedAt) {
     const recent = await source.stacks.recent(1);
     stack = recent[0];
@@ -64,7 +63,7 @@ export async function showOnScreen(doc, destination) {
   const def = TOOL_BY_TYPE[w.type];
   const place = await act(t('library.show'), () => repo.store.transaction(async (tx) => {
     const board = createRepo(tx);
-    const chosen = destination === undefined ? await lastTeachingScreen(board) : destination;
+    const chosen = destination === undefined ? await resolveTeachingScreen(lastScreen.value, board) : destination;
     let target;
     if (chosen) {
       const stack = await board.stacks.get(chosen.stack.id);

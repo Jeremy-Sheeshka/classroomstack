@@ -24,13 +24,15 @@ const RecentlyDeleted = defineAsyncComponent(() => import('./components/Recently
 const RoutineLayer = defineAsyncComponent(() => import('./components/RoutineLayer.vue'));
 import { TOOL_BY_TYPE } from '@classroomstack/catalog';
 import { repo, history } from './data/repo.js';
-import { lastScreen, lastTeachingScreen, showOnScreen } from './data/place.js';
-import { act, toast, setBackupAction } from './data/status.js';
+import { lastScreen, resolveTeachingScreen, showOnScreen } from './data/place.js';
+import { useWorkspaceHistory } from './data/workspaceHistory.js';
+import { flushPendingSaves, whenSaved } from './data/widgetData.js';
+import { act, toast, reportError, setBackupAction } from './data/status.js';
 import { useLive } from './data/live.js';
 import { ui } from './data/ui.js';
 import { downloadBackup } from './data/backups.js';
 import { openClassListEditor } from './kit/classList.js';
-import { chosenTab } from './data/classroom.js';
+import { chosenClass, chosenTab } from './data/classroom.js';
 import { t, tx } from './kit/i18n.js';
 import { localPayload } from './templates.js';
 import { presenter, isProjector, projectorParams, onPresenterMessage } from './data/presenter.js';
@@ -48,11 +50,22 @@ const stackStats = ref({ screens: 0, widgets: 0, types: {} });
 const stackViewRef = ref(null);
 const stackFocus = ref(null); // where to land when a stack opens from Quick find
 let focusCount = 0;
+const navigation = useWorkspaceHistory(restoreWorkspace, !isProjector);
+const { current: historyPage, libraryVisit } = navigation;
 
 const classesLive = useLive(() => repo.classes.list(), ['classes']);
 const stacksLive = useLive(() => repo.stacks.list(), ['stacks']);
 const templatesLive = useLive(() => repo.templates.list(), ['templates']);
-const { value: lastPlace } = useLive(lastTeachingScreen, ['stacks', 'screens'], lastScreen);
+const placeContext = computed(() => historyPage.value.view === 'materials' ? historyPage.value : lastScreen.value);
+const placesLive = useLive(async () => {
+  const target = placeContext.value;
+  return { visit: target?.index ?? null, place: await resolveTeachingScreen(target) };
+}, ['stacks', 'screens'], placeContext);
+// A different visit can point to a different lesson even when its files are already on screen.
+const lastPlace = computed(() => {
+  const result = placesLive.value.value;
+  return result?.visit === (placeContext.value?.index ?? null) ? result.place : undefined;
+});
 const routinesLive = useLive(() => repo.routines.list(), ['routines']);
 const hasRoutines = computed(() => (routinesLive.value.value || []).length > 0);
 // Students whose birthday is today (month and day in their profile): a note on the board.
@@ -111,12 +124,16 @@ function setUnitNotes(cls, unit, notes) {
   return act(t('undo.unitNotes'), () => repo.classes.update(cls.id, { unitNotes: next }));
 }
 async function createStack(classId) {
+  const from = historyPage.value;
   const r = await act(t('undo.newStack'), () => repo.stacks.create({ classId: classId || null }));
-  if (r) openStack(r.stack.id);
+  if (r && historyPage.value === from) openStack(r.stack.id);
 }
 // Opening a stack folds away the side panel so the board gets the room; leaving brings it back.
 let autoCollapsed = false;
 function openStack(id, focus = null) {
+  const current = historyPage.value;
+  const screenId = focus?.screenId ?? (current.view === 'stack' && current.stackId === id ? current.screenId : null);
+  navigation.visit({ view: 'stack', stackId: id, screenId });
   stackFocus.value = focus ? { ...focus, n: ++focusCount } : null;
   activeStackId.value = id;
   view.value = 'stack';
@@ -130,13 +147,24 @@ function leaveStack() {
 }
 function openStackAfterTemplate(id) { openStack(id); }
 async function useTemplate(tpl) {
+  const from = historyPage.value;
   const stack = await act(t('undo.useTemplate', { name: tx(tpl.name) }), () => repo.templates.apply(localPayload(tpl), { classId: classes.value[0] ? classes.value[0].id : null }));
-  if (stack) openStack(stack.id);
+  if (stack && historyPage.value === from) openStack(stack.id);
 }
 function presentStack(id, focus = null) { openStack(id, focus); present(); }
 async function showLibraryFile(file) {
-  const place = await showOnScreen(file, lastPlace.value);
-  if (place) openStack(place.stack.id, { screenId: place.screen.id });
+  const from = historyPage.value;
+  if (from.view !== 'materials') return;
+  const target = lastPlace.value === undefined ? await resolveTeachingScreen(from) : lastPlace.value;
+  if (historyPage.value !== from) return;
+  const place = await showOnScreen(file, target);
+  if (place && historyPage.value === from) {
+    libraryVisit.value.browse.fileId = file.id;
+    if (from.stackId !== place.stack.id || from.screenId !== place.screen.id) {
+      navigation.replace({ view: 'materials', stackId: place.stack.id, screenId: place.screen.id });
+    }
+    openStack(place.stack.id, { screenId: place.screen.id });
+  }
 }
 
 // Routines open stacks and move through screens by themselves (data/routines.js does the timing).
@@ -155,19 +183,24 @@ watch(hasRoutines, (on) => {
 }, { immediate: true });
 
 // ---- Quick find results
-async function runFind(it) {
+async function runFind(it, { fromLink = false } = {}) {
   ui.find = false;
   const inStack = view.value === 'stack' && stackViewRef.value;
   switch (it.kind) {
     case 'tool': {
       if (inStack) return stackViewRef.value.addTool(it.type);
+      const from = historyPage.value;
       const def = TOOL_BY_TYPE[it.type];
       const made = await act(t('undo.newStackWith', { title: it.title }), async () => {
         const r = await repo.stacks.create({ classId: null, title: it.title });
         await repo.widgets.add({ stackId: r.stack.id, screenId: r.screen.id, type: it.type, w: def.w, h: def.h });
         return r;
       });
-      if (made) openStack(made.stack.id);
+      if (made && historyPage.value === from) {
+        // A "Try it" link already opened this browser entry. Back should reach its referring page.
+        if (fromLink) navigation.replace({ view: 'stack', stackId: made.stack.id, screenId: made.screen.id });
+        openStack(made.stack.id);
+      }
       return;
     }
     case 'stack': case 'recent': return openStack(it.stackId);
@@ -198,12 +231,60 @@ async function runAction(id) {
 function nav(id) {
   if (id === 'shortcuts') { ui.shortcuts = true; return; }
   leaveStack();
-  if (id === 'templates' || id === 'customize') { tcTab.value = id === 'customize' ? 'customize' : 'templates'; view.value = 'templates'; return; }
+  if (id === 'templates' || id === 'customize') { tcTab.value = id === 'customize' ? 'customize' : 'templates'; id = 'templates'; }
   if (id === 'progress') { chosenTab.value = 'progress'; id = 'class'; } // Progress now lives in My class
   if (id.startsWith('class:')) { chosenTab.value = id.slice(6); id = 'class'; }
   view.value = id;
+  recordSection();
 }
-function showHome() { leaveStack(); view.value = 'stacks'; exitPresent(); }
+function showHome() { nav('stacks'); exitPresent(); }
+function recordSection() {
+  if (view.value === 'class') navigation.visit({ view: 'class', tab: chosenTab.value, classId: chosenClass.value });
+  else if (view.value === 'templates') navigation.visit({ view: 'templates', tab: tcTab.value, category: category.value });
+  else if (view.value === 'materials') {
+    if (historyPage.value.view !== 'materials') {
+      const stackId = lastScreen.value?.stackId ?? lastPlace.value?.stack.id ?? null;
+      const screenId = lastScreen.value?.screenId ?? lastPlace.value?.screen.id ?? null;
+      navigation.visit({ view: 'materials', stackId, screenId });
+    }
+  } else if (view.value !== 'stack') navigation.visit({ view: view.value });
+}
+watch([chosenClass, chosenTab, category, tcTab], () => {
+  if (historyPage.value.view === view.value && ['class', 'templates'].includes(view.value)) recordSection();
+});
+watch(lastScreen, (screen) => {
+  const page = historyPage.value;
+  if (page.view === 'stack' && page.stackId === screen?.stackId && page.screenId !== screen.screenId) {
+    navigation.replace({ view: 'stack', stackId: screen.stackId, screenId: screen.screenId });
+  }
+});
+
+async function restoreWorkspace(page) {
+  exitPresent();
+  ui.find = ui.deleted = ui.shortcuts = false;
+  if (ui.picker) { const picker = ui.picker; ui.picker = null; picker.resolve(null); }
+  if (page.view === 'stack') {
+    await whenSaved();
+    const result = await Promise.all([repo.stacks.get(page.stackId), repo.screens.list(page.stackId)])
+      .catch((error) => { reportError(error); return null; });
+    if (historyPage.value !== page) return; // another Back, Forward or click won the race
+    const [stack, screens] = result || [];
+    if (stack && !stack.trashedAt && screens.length) {
+      const screen = screens.find((s) => s.id === page.screenId) || screens[0];
+      openStack(stack.id, { screenId: screen.id });
+    } else {
+      navigation.replace({ view: 'stacks' });
+      showHome();
+      if (result) toast(t('home.unavailable'));
+    }
+    return;
+  }
+  flushPendingSaves();
+  leaveStack();
+  if (page.view === 'templates') { tcTab.value = page.tab; category.value = page.category; }
+  if (page.view === 'class') { chosenTab.value = page.tab; chosenClass.value = page.classId; }
+  view.value = page.view;
+}
 function toggleSidebar() { autoCollapsed = false; foldedFrom = null; navState.value = (navState.value + 1) % 3; }
 
 // A narrow window (a small laptop at 150%, a page zoomed in, a tablet) folds the panels away by itself so
@@ -293,11 +374,11 @@ const resetToken = new URLSearchParams(location.search).get('reset');
 const signinParam = new URLSearchParams(location.search).get('signin');
 // A shared stack (?share=…): preview it, and add a copy to my stacks. No account needed.
 ui.shareId = new URLSearchParams(location.search).get('share') || null;
-function closeShare() { ui.shareId = null; if (location.search.includes('share=')) window.history.replaceState(null, '', location.pathname); }
+function closeShare() { ui.shareId = null; if (location.search.includes('share=')) window.history.replaceState(window.history.state, '', location.pathname); }
 // A team invitation (?team=…): join once signed in (the sign-in form opens if needed).
 const teamToken = new URLSearchParams(location.search).get('team');
 if (teamToken) {
-  window.history.replaceState(null, '', location.pathname);
+  window.history.replaceState(window.history.state, '', location.pathname);
   try { sessionStorage.setItem('classroomstack.team', teamToken); } catch { /* private window */ }
 }
 watch(() => account.status, async (st) => {
@@ -314,7 +395,7 @@ if (resetToken) openAccount('reset', resetToken);
 // Back from Google with a problem (?google=cancelled|expired|failed|not-allowed): say so, and offer sign-in again.
 const googleProblem = new URLSearchParams(location.search).get('google');
 if (googleProblem) {
-  window.history.replaceState(null, '', location.pathname);
+  window.history.replaceState(window.history.state, '', location.pathname);
   const key = { cancelled: 'cancelled', expired: 'expired', 'not-allowed': 'notAllowed', off: 'off' }[googleProblem] || 'failed';
   toast(t('account.google.' + key), key === 'cancelled' ? {} : { kind: 'error' });
   if (key !== 'cancelled' && key !== 'off') openAccount('signin');
@@ -322,13 +403,15 @@ if (googleProblem) {
 // ?add=<tool>: the site's "Try it" links. A new stack with that tool on it, like choosing it in Find.
 const addParam = new URLSearchParams(location.search).get('add');
 if (addParam) {
-  window.history.replaceState(null, '', location.pathname);
+  window.history.replaceState(window.history.state, '', location.pathname);
   const def = TOOL_BY_TYPE[addParam];
-  if (def && def.status === 'stable' && !isProjector) runFind({ kind: 'tool', type: addParam, title: tx(def.name) });
+  if (def?.status === 'stable' && !isProjector) {
+    onMounted(() => runFind({ kind: 'tool', type: addParam, title: tx(def.name) }, { fromLink: true }));
+  }
 }
 if (signinParam) openAccount('useLink', signinParam);
 else if (signinParam === '') {
-  window.history.replaceState(null, '', location.pathname);
+  window.history.replaceState(window.history.state, '', location.pathname);
   const stop = watch(() => account.status, (st) => {
     if (st === 'checking') return;
     if (st === 'signed-out' && !accountUi.open) openAccount('signin');
@@ -365,7 +448,7 @@ onUnmounted(() => { window.removeEventListener('resize', fitPanels); window.remo
     <StackView v-else-if="view === 'stack' && activeStackId" ref="stackViewRef" :key="activeStackId" :stack-id="activeStackId" :presenting="presenting"
       :prev-id="navContext.prev" :next-id="navContext.next" :focus="stackFocus"
       :projector="isProjector" @back="showHome" @library="nav('materials')" @present="present" @exit-present="exitPresent" @navigate="openStack" @stats="(s) => (stackStats = s)" />
-    <LibraryView v-else-if="view === 'materials'" :destination="lastPlace" @show-file="showLibraryFile" />
+    <LibraryView v-else-if="view === 'materials'" :key="libraryVisit.index" :browse="libraryVisit.browse" :destination="lastPlace" @show-file="showLibraryFile" />
     <ClassView v-else-if="view === 'class'" @open-stack="openStack" />
     <SettingsView v-else-if="view === 'settings'" />
     <ClassListEditor />

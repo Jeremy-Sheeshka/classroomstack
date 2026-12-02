@@ -4,6 +4,8 @@ This is the single source of truth for building Classroom Stack to launch. It's 
 
 ## Current work · 2 December 2026
 
+Teachers can now retrace a lesson and its Library search with browser Back and Forward. The course log records the two-lesson rehearsal and the decision to keep presentation under teacher control. [Navigation decision](docs/etec534/alignment-log.md#iteration-15--2026-12-02--retrace-a-teaching-session)
+
 The working product is free and open source. The current classroom decisions, software checks and remaining evidence are in [the ETEC 534 log](docs/etec534/alignment-log.md). The [project evidence pack](docs/etec534/evidence-pack.md) links the screenshots, readings, rubric notes and presentation outline. The pre-course code is preserved at commit `315ce0fdd070` and in the independent sibling directory `classroomstack-before-edtechdev`.
 
 ## Historical project journal through 1 December 2026

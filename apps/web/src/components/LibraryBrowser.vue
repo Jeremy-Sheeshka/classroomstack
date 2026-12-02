@@ -2,14 +2,14 @@
 // Browse the Library: linked folders and files kept in Classroom Stack, by folder, kind, favourites or
 // search. Used by the Library page (show on screen, open, delete) and by the file picker that
 // widgets open (choose one file of the kinds they can show).
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, toRefs } from 'vue';
 import { kindOf } from '@classroomstack/core';
 import WidgetIcon from './WidgetIcon.vue';
 import LibraryThumb from './LibraryThumb.vue';
 import { repo } from '../data/repo.js';
 import { act } from '../data/status.js';
 import { useLive } from '../data/live.js';
-import { library, reconnect, reindex, unlinkFolder, openFile } from '../data/library.js';
+import { library, createLibraryBrowse, reconnect, reindex, unlinkFolder, openFile } from '../data/library.js';
 import { t, currentLocale } from '../kit/i18n.js';
 
 const props = defineProps({
@@ -17,6 +17,7 @@ const props = defineProps({
   exts: { type: Array, default: null }, // and only these extensions, e.g. ['txt', 'csv']
   selected: { type: Array, default: null }, // ids already chosen (the picker, choosing several)
   picking: { type: Boolean, default: false },
+  browse: { type: Object, default: createLibraryBrowse },
 });
 const emit = defineEmits(['pick', 'show']);
 
@@ -25,14 +26,19 @@ const rootsLive = useLive(() => repo.files.roots(), ['linkedRoots']);
 const files = computed(() => filesLive.value.value || []);
 const roots = computed(() => rootsLive.value.value || []);
 
-const place = ref('all'); // 'all' | 'stored' | a linked folder id
-const folder = ref('/');
-const q = ref('');
-const kind = ref('all');
-const favs = ref(false);
-const limit = ref(60);
+const { place, folder, query: q, kind, favourites: favs, limit } = toRefs(props.browse);
+const browserEl = ref(null);
+const returnFile = props.browse.fileId;
+if (returnFile) watch(filesLive.loading, (loading) => {
+  if (!loading && !browserEl.value?.contains(document.activeElement)) {
+    browserEl.value?.querySelector(`[data-file-id="${CSS.escape(returnFile)}"]`)?.focus();
+  }
+}, { flush: 'post' });
 watch([place, folder, q, kind, favs], () => { limit.value = 60; });
 watch(place, () => { folder.value = '/'; });
+watch([rootsLive.loading, roots], ([loading, list]) => {
+  if (!loading && !['all', 'stored'].includes(place.value) && !list.some((root) => root.id === place.value)) place.value = 'all';
+});
 
 const extOf = (f) => (f.name.split('.').pop() || '').toLowerCase();
 const allowed = (f) => (!props.kinds || props.kinds.includes(kindOf(f))) && (!props.exts || props.exts.includes(extOf(f)));
@@ -78,7 +84,7 @@ function choose(f) {
 </script>
 
 <template>
-  <div class="lib" :class="{ picking }">
+  <div ref="browserEl" class="lib" :class="{ picking }">
     <nav class="places" :aria-label="t('library.folder')">
       <button class="place" :class="{ on: place === 'all' }" :aria-current="place === 'all' ? 'true' : undefined" @click="place = 'all'"><WidgetIcon name="Document" :size="16" />{{ t('library.all') }}</button>
       <button class="place" :class="{ on: place === 'stored' }" :aria-current="place === 'stored' ? 'true' : undefined" @click="place = 'stored'"><WidgetIcon name="Home" :size="16" />{{ t('library.stored') }} <span class="n">{{ countIn('stored') }}</span></button>
@@ -119,7 +125,7 @@ function choose(f) {
           <span class="name">{{ name }}</span>
         </button>
         <div v-for="f in shown.slice(0, limit)" :key="f.id" class="card" :class="{ chosen: selected && selected.includes(f.id) }" :data-file="f.name">
-          <button class="pick-area" :title="f.name" :aria-label="(picking ? t('library.pick') : t('library.show')) + ': ' + f.name" :aria-pressed="selected ? selected.includes(f.id) : undefined" @click="choose(f)">
+          <button class="pick-area" :data-file-id="f.id" :title="f.name" :aria-label="(picking ? t('library.pick') : t('library.show')) + ': ' + f.name" :aria-pressed="selected ? selected.includes(f.id) : undefined" @click="choose(f)">
             <LibraryThumb :file="f" />
             <span class="name">{{ f.name }}</span>
             <span class="meta">{{ f.source === 'link' ? f.url : size(f.size) }}<template v-if="searching && f.folder !== '/'"> · {{ f.folder }}</template></span>

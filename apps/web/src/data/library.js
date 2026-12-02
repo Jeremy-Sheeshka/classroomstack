@@ -10,6 +10,11 @@ export const canLinkFolders = typeof window !== 'undefined' && typeof window.sho
 /** indexing: the folder being looked through; reconnect: folders the browser wants permission for again. */
 export const library = reactive({ indexing: null, reconnect: {} });
 
+/** One visit to Library, or one file picker. These choices live only in the open tab. */
+export function createLibraryBrowse() {
+  return reactive({ place: 'all', folder: '/', query: '', kind: 'all', favourites: false, limit: 60, fileId: null });
+}
+
 async function handleFor(rootId, { ask = false } = {}) {
   const h = await store.handles.get(rootId);
   if (!h) return null;

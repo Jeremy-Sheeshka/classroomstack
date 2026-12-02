@@ -7,7 +7,7 @@ import LibraryBrowser from './LibraryBrowser.vue';
 import { canLinkFolders, linkFolder, addFiles, addLink, refreshAll } from '../data/library.js';
 import { t } from '../kit/i18n.js';
 
-defineProps({ destination: Object });
+defineProps({ destination: Object, browse: Object });
 const emit = defineEmits(['show-file']);
 const filesInput = ref(null);
 const folderInput = ref(null);
@@ -40,7 +40,7 @@ async function newLink() {
       </div>
     </div>
     <p v-if="canLinkFolders" class="w-muted help">{{ t('library.linkHelp') }}</p>
-    <LibraryBrowser @show="(file) => emit('show-file', file)" />
+    <LibraryBrowser :browse="browse" @show="(file) => emit('show-file', file)" />
   </main>
 </template>
 

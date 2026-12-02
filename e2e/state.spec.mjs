@@ -41,10 +41,15 @@ test('a template with lists in its data renders after a reload', async ({ page }
 });
 
 test('the site\'s "Try it" link opens a new stack with that tool', async ({ page }) => {
+  await page.goto('/apple-touch-icon.png');
   await page.goto('/?add=fraction-strips');
   await expect(widget(page, 'fraction-strips')).toBeVisible();
   await expect(page.locator('.stack-tabs')).toBeVisible();
   expect(new URL(page.url()).search).toBe('');
+  await page.goBack();
+  await expect(page).toHaveURL(/\/apple-touch-icon\.png$/);
+  await page.goForward();
+  await expect(widget(page, 'fraction-strips')).toBeVisible();
   // an unknown tool does nothing
   await page.goto('/?add=not-a-tool');
   await expect(page.getByRole('heading', { name: 'My stacks' })).toBeVisible();

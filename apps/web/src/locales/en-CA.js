@@ -25,6 +25,7 @@ export default {
     newClass: 'New class',
     newStack: 'New stack',
     continue: 'Continue where you left off',
+    unavailable: 'This stack is no longer available. Your other stacks are here.',
     resumeScreen: 'Resume “{screen}” in “{stack}”',
     todayPlan: "Today's plan",
     nowTag: 'Now',
