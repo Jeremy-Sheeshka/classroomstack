@@ -30,7 +30,14 @@ test('Today shows the plan for today and presents what is on now', async ({ page
   const row = todayPlan.getByRole('listitem').filter({ hasText: 'Morning meeting' });
   await expect(row).toContainText('Period 1');
   await expect(row).toContainText('Now');
+  await expect(todayPlan.getByRole('button', { name: /^Resume / })).toHaveCount(0);
   if (process.env.SHOTS) await page.screenshot({ path: '.shots/today-home.png' });
   await row.getByRole('button', { name: 'Present' }).click();
   await expect(page.locator('.stack-view.presenting')).toBeVisible();
+  await page.getByRole('button', { name: 'Exit (Esc)' }).click();
+  const question = page.getByRole('button', { name: 'Question of the day', exact: true });
+  await question.press('Enter');
+  await page.getByRole('button', { name: 'Back to all stacks' }).click();
+  await todayPlan.getByRole('button', { name: 'Resume “Question of the day” in “Morning meeting”' }).press('Enter');
+  await expect(question).toHaveAttribute('aria-current', 'page');
 });

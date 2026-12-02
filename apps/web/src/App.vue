@@ -24,6 +24,7 @@ const RecentlyDeleted = defineAsyncComponent(() => import('./components/Recently
 const RoutineLayer = defineAsyncComponent(() => import('./components/RoutineLayer.vue'));
 import { TOOL_BY_TYPE } from '@classroomstack/catalog';
 import { repo, history } from './data/repo.js';
+import { lastScreen, lastTeachingScreen, showOnScreen } from './data/place.js';
 import { act, toast, setBackupAction } from './data/status.js';
 import { useLive } from './data/live.js';
 import { ui } from './data/ui.js';
@@ -51,7 +52,7 @@ let focusCount = 0;
 const classesLive = useLive(() => repo.classes.list(), ['classes']);
 const stacksLive = useLive(() => repo.stacks.list(), ['stacks']);
 const templatesLive = useLive(() => repo.templates.list(), ['templates']);
-const recentLive = useLive(() => repo.stacks.recent(3), ['stacks']);
+const { value: lastPlace } = useLive(lastTeachingScreen, ['stacks', 'screens'], lastScreen);
 const routinesLive = useLive(() => repo.routines.list(), ['routines']);
 const hasRoutines = computed(() => (routinesLive.value.value || []).length > 0);
 // Students whose birthday is today (month and day in their profile): a note on the board.
@@ -87,7 +88,6 @@ function toPage() {
 }
 const templates = computed(() => templatesLive.value.value || []);
 const screenCounts = computed(() => countsLive.value.value || {});
-const recent = computed(() => recentLive.value.value || []);
 
 const activeStack = computed(() => stacks.value.find((d) => d.id === activeStackId.value) || null);
 const classTitle = (id) => classes.value.find((c) => c.id === id)?.title || '';
@@ -133,7 +133,11 @@ async function useTemplate(tpl) {
   const stack = await act(t('undo.useTemplate', { name: tx(tpl.name) }), () => repo.templates.apply(localPayload(tpl), { classId: classes.value[0] ? classes.value[0].id : null }));
   if (stack) openStack(stack.id);
 }
-function presentStack(id) { openStack(id); present(); }
+function presentStack(id, focus = null) { openStack(id, focus); present(); }
+async function showLibraryFile(file) {
+  const place = await showOnScreen(file, lastPlace.value);
+  if (place) openStack(place.stack.id, { screenId: place.screen.id });
+}
 
 // Routines open stacks and move through screens by themselves (data/routines.js does the timing).
 // A stack a routine opens is presented in the page (full screen needs a tap); the toast offers a way back.
@@ -351,17 +355,17 @@ onUnmounted(() => { window.removeEventListener('resize', fitPanels); window.remo
     <AppSubNav
       :view="view === 'stack' ? 'stacks' : view" :stacks="stacks" :classes="classes" :templates="templates"
       :active-stack="activeStack" :stack-stats="stackStats" :class-title="classTitle" :active-stack-id="activeStackId" :category="category"
-      @select-stack="openStack" @new-stack="createStack" @new-class="createClass" @rename-class="renameClass" @rename-stack="renameStack"
+      @select-stack="openStack" @show-file="showLibraryFile" @new-stack="createStack" @new-class="createClass" @rename-class="renameClass" @rename-stack="renameStack"
       @move-stack="moveStackToClass" @set-notes="setStackNotes" @category="(c) => (category = c)" @nav="nav" />
-    <BoardView v-if="view === 'stacks'" :loaded="!stacksLive.loading.value" :stacks="stacks" :classes="classes" :screen-counts="screenCounts" :recent="recent" @use-template="useTemplate" @present="presentStack"
+    <BoardView v-if="view === 'stacks'" :loaded="!stacksLive.loading.value" :stacks="stacks" :classes="classes" :screen-counts="screenCounts" :last-place="lastPlace" @use-template="useTemplate" @present="presentStack"
       @open="openStack" @new="createStack" @new-class="createClass()" @move-stack="moveStackToClass" @set-unit="setStackUnit"
       @set-notes="setClassNotes" @unit-notes="setUnitNotes" @rename-class="renameClass" @rename-stack="renameStack" @rename-unit="renameUnit" @nav="nav" />
     <TemplatesView v-else-if="view === 'templates'" :templates="templates" :classes="classes" :category="category" :tab="tcTab"
       @open="openStackAfterTemplate" @category="(c) => (category = c)" @tab="(t) => (tcTab = t)" />
     <StackView v-else-if="view === 'stack' && activeStackId" ref="stackViewRef" :key="activeStackId" :stack-id="activeStackId" :presenting="presenting"
       :prev-id="navContext.prev" :next-id="navContext.next" :focus="stackFocus"
-      :projector="isProjector" @back="showHome" @present="present" @exit-present="exitPresent" @navigate="openStack" @stats="(s) => (stackStats = s)" />
-    <LibraryView v-else-if="view === 'materials'" @open-stack="openStack" />
+      :projector="isProjector" @back="showHome" @library="nav('materials')" @present="present" @exit-present="exitPresent" @navigate="openStack" @stats="(s) => (stackStats = s)" />
+    <LibraryView v-else-if="view === 'materials'" :destination="lastPlace" @show-file="showLibraryFile" />
     <ClassView v-else-if="view === 'class'" @open-stack="openStack" />
     <SettingsView v-else-if="view === 'settings'" />
     <ClassListEditor />

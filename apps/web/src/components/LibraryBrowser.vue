@@ -119,7 +119,7 @@ function choose(f) {
           <span class="name">{{ name }}</span>
         </button>
         <div v-for="f in shown.slice(0, limit)" :key="f.id" class="card" :class="{ chosen: selected && selected.includes(f.id) }" :data-file="f.name">
-          <button class="pick-area" :aria-label="(picking ? t('library.pick') : t('library.show')) + ': ' + f.name" :aria-pressed="selected ? selected.includes(f.id) : undefined" @click="choose(f)">
+          <button class="pick-area" :title="f.name" :aria-label="(picking ? t('library.pick') : t('library.show')) + ': ' + f.name" :aria-pressed="selected ? selected.includes(f.id) : undefined" @click="choose(f)">
             <LibraryThumb :file="f" />
             <span class="name">{{ f.name }}</span>
             <span class="meta">{{ f.source === 'link' ? f.url : size(f.size) }}<template v-if="searching && f.folder !== '/'"> · {{ f.folder }}</template></span>
@@ -165,6 +165,7 @@ function choose(f) {
 .card.chosen::after { content: '✓'; position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--signal); color: #fff; font-weight: 800; font-size: 14px; }
 .pick-area { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 0; min-width: 0; }
 .name { font-size: 13.5px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-area .name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
 .meta { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card-actions { display: flex; gap: 2px; justify-content: flex-end; }
 .icon-btn { width: 30px; height: 28px; border-radius: 7px; color: var(--muted); font-size: 15px; display: grid; place-items: center; }

@@ -13,7 +13,6 @@ import { t, tx } from '../kit/i18n.js';
 import { repo } from '../data/repo.js';
 import { chosenTab } from '../data/classroom.js';
 import { useLive } from '../data/live.js';
-import { showOnScreen } from '../data/place.js';
 
 const props = defineProps({
   view: { type: String, default: 'stacks' },
@@ -26,7 +25,7 @@ const props = defineProps({
   classTitle: { type: Function, default: () => '' },
   category: { type: String, default: 'all' }
 });
-const emit = defineEmits(['select-stack', 'new-stack', 'new-class', 'rename-class', 'rename-stack', 'move-stack', 'set-notes', 'category', 'nav']);
+const emit = defineEmits(['select-stack', 'show-file', 'new-stack', 'new-class', 'rename-class', 'rename-stack', 'move-stack', 'set-notes', 'category', 'nav']);
 const addingClass = ref(false);
 const newClassTitle = ref('');
 const collapsedClasses = ref(new Set());
@@ -48,7 +47,6 @@ const templateCats = computed(() => TEMPLATE_CATEGORIES.filter((c) => c.id === '
 // The Library page: files used most recently, one tap to show on a screen.
 const recentLive = useLive(async () => (await repo.files.list()).filter((f) => f.lastUsedAt).sort((a, b) => b.lastUsedAt.localeCompare(a.lastUsedAt)).slice(0, 8), ['files']);
 const recentFiles = computed(() => recentLive.value.value || []);
-async function showRecent(f) { const id = await showOnScreen(f); if (id) emit('select-stack', id); }
 const grouped = computed(() => {
   const byId = {};
   for (const f of props.classes) byId[f.id] = [];
@@ -152,7 +150,7 @@ const CLASS_TABS = ['students', 'attendance', 'behaviour', 'rewards', 'planner',
     <template v-else-if="view === 'materials'">
       <div class="subnav-label">{{ t('library.recent') }}</div>
       <div class="subnav-list">
-        <button v-for="f in recentFiles" :key="f.id" class="subnav-row" :title="t('library.show')" @click="showRecent(f)"><span class="subnav-row-title">{{ f.name }}</span></button>
+        <button v-for="f in recentFiles" :key="f.id" class="subnav-row" :title="t('library.show')" @click="emit('show-file', f)"><span class="subnav-row-title">{{ f.name }}</span></button>
         <div v-if="!recentFiles.length" class="subnav-empty">{{ t('library.recentEmpty') }}</div>
       </div>
     </template>

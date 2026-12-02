@@ -1,7 +1,6 @@
 <script setup>
 // Today on the home screen: the planner's periods for today that link a stack, in order, with what's on
-// now and one tap to present it. Without a plan for today it shows its fallback (Continue where you left
-// off), so the home screen looks exactly as it did.
+// now and one tap to present it. A mid-lesson resume fits underneath the plan.
 import { computed, ref, onMounted, onUnmounted } from 'vue';
 import { repo } from '../data/repo.js';
 import { useLive } from '../data/live.js';
@@ -64,6 +63,7 @@ const severalClasses = computed(() => new Set(rows.value.map((r) => r.cls.id)).s
         <button v-else class="btn-ghost" @click="emit('open', r.stack.id)">{{ t('home.open') }}</button>
       </li>
     </ol>
+    <slot name="resume" />
   </section>
   <slot v-else />
 </template>

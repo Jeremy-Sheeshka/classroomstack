@@ -7,6 +7,7 @@ import WidgetBoundary from './WidgetBoundary.vue';
 import InlineEdit from './InlineEdit.vue';
 import { WIDGET_BY_TYPE, componentFor } from '../widgets.js';
 import { useBoard } from '../data/board.js';
+import { rememberScreen } from '../data/place.js';
 import { repo } from '../data/repo.js';
 import { act, actWithUndo, toast } from '../data/status.js';
 import { whenSaved } from '../data/widgetData.js';
@@ -32,10 +33,13 @@ const props = defineProps({
   nextId: { type: String, default: null },
   focus: { type: Object, default: null }, // { screenId, widgetId } to jump to (from Quick find)
 });
-const emit = defineEmits(['back', 'present', 'exit-present', 'navigate', 'stats']);
+const emit = defineEmits(['back', 'library', 'present', 'exit-present', 'navigate', 'stats']);
 
 const board = useBoard(toRef(props, 'stackId'));
 const { screens, currentScreenId, visibleWidgets } = board;
+watch(() => board.currentScreen.value?.id, (id) => {
+  if (id && !props.projector) rememberScreen(props.stackId, id);
+});
 // for tools that go to another screen of this stack (Link's "go to a screen")
 provide('stackScreens', { screens, current: currentScreenId, go: (id) => { if (screens.value.some((x) => x.id === id)) currentScreenId.value = id; } });
 
@@ -498,7 +502,7 @@ watch([screens, board.widgets], () => {
     <nav class="stack-tabs" :aria-label="t('stack.screens')" :inert="locked || undefined">
       <div ref="tabsEl" class="tabs-scroll" :class="{ 'more-left': tabsMore.left, 'more-right': tabsMore.right }" @scroll="tabsEdges" @wheel="tabsWheel">
       <div v-for="(s, i) in screens" :key="s.id" class="stack-tab" :class="{ active: s.id === currentScreenId }" @click="currentScreenId = s.id">
-        <span class="n">{{ i + 1 }}</span>
+        <button class="n" :aria-label="s.title || t('stack.screenPlaceholder')" :aria-current="s.id === currentScreenId ? 'page' : undefined" @click.stop="currentScreenId = s.id">{{ i + 1 }}</button>
         <span class="t"><InlineEdit trigger="dblclick" :value="s.title" :placeholder="t('stack.screenPlaceholder')" @save="(v) => board.renameScreen(s, v)" /></span>
         <button v-if="s.id === currentScreenId" class="tab-more" :aria-label="t('stack.screenOptions', { name: s.title })" :aria-expanded="screenMenuFor === s.id" @click.stop="toggleScreenMenu(s, $event)">⋯</button>
       </div>
@@ -550,16 +554,17 @@ watch([screens, board.widgets], () => {
             <div v-if="!w.locked" class="resize-handle" aria-hidden="true" @pointerdown.stop.prevent="startPointer($event, w, 'resize')"></div>
           </template>
         </div>
-        <div v-if="board.loaded.value && visibleWidgets.length === 0 && !presenting" class="canvas-empty">
-          <strong>{{ t('stack.empty') }}</strong>
-          <span>{{ t('stack.emptyText') }}</span>
-        </div>
         <div v-if="presenting && shadeAt != null" class="shade" :style="{ top: shadeAt * 100 + '%' }">
           <div v-if="!projector" class="shade-grip" role="slider" tabindex="0" :aria-label="t('stack.shadeGrip')" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="Math.round(shadeAt * 100)" @pointerdown="shadeDown" @pointermove="shadeMove" @pointerup="shadeUp" @pointercancel="shadeUp" @keydown="shadeKey"><span></span></div>
         </div>
         <div v-if="presenting && spotAt" class="spotlight" :style="spotStyle" data-test="spotlight" aria-hidden="true"></div>
         <canvas v-if="annotating" ref="annotationCanvas" class="annotation-layer" @pointerdown="annStart" @pointermove="annMove" @pointerup="annEnd" @pointercancel="annEnd"></canvas>
         <div v-if="locked" class="lock-overlay" aria-hidden="true"></div>
+      </div>
+      <div v-if="board.loaded.value && visibleWidgets.length === 0 && !presenting && !annotating" class="canvas-empty">
+        <strong>{{ t('stack.empty') }}</strong>
+        <button class="btn-ghost" @click="emit('library')">{{ t('stack.chooseFile') }}</button>
+        <span>{{ t('stack.emptyText') }}</span>
       </div>
       <div v-if="placing" class="place-layer" @click="placeAt">
         <span class="place-hint" role="status">{{ t('stack.placing', { name: widgetTitle(placing) }) }}</span>
@@ -635,6 +640,7 @@ watch([screens, board.widgets], () => {
 .stack-tab.active { background: var(--signal); color: #fff; }
 .stack-tab .n { min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--cloud); color: var(--muted); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; display: grid; place-items: center; }
 .stack-tab.active .n { background: rgba(255,255,255,.28); color: #fff; }
+.stack-tab:has(.n:focus-visible) { outline: 2px solid var(--ink); outline-offset: -2px; }
 .stack-tab.add { flex: none; gap: 5px; color: var(--muted); }
 .stack-tab.add:hover { background: var(--lavender); color: var(--signal-ink); }
 .tab-more { color: inherit; padding: 0 2px; font-size: 14px; line-height: 1; }
@@ -651,8 +657,9 @@ watch([screens, board.widgets], () => {
 .widget { touch-action: none; }
 .widget.selected { outline: 2px solid var(--signal); outline-offset: 2px; }
 .widget.dragging { cursor: grabbing; box-shadow: var(--shadow-lg); }
-.canvas-empty { position: absolute; inset: 0; display: grid; place-content: center; gap: 6px; text-align: center; color: var(--muted); font-size: 15px; pointer-events: none; }
+.canvas-empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 16px; text-align: center; color: var(--muted); font-size: 15px; pointer-events: none; }
 .canvas-empty strong { color: var(--ink); font-size: 18px; }
+.canvas-empty button { pointer-events: auto; }
 .widget-toolbar { position: absolute; z-index: 30; display: flex; align-items: center; gap: 2px; padding: 3px; background: rgba(255,255,255,.97); border: 1px solid var(--line-strong); border-radius: 11px; box-shadow: var(--shadow-md); }
 .wt-title { max-width: 160px; padding: 0 10px; height: 32px; border-radius: 8px; font: 600 13px/32px var(--font); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wt-title:hover, .wt-btn:hover { background: var(--cloud); }

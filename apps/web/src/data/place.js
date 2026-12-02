@@ -1,11 +1,40 @@
-// Put a Library file on a screen: the right widget for its kind, on the stack opened most recently
-// (or a new one), so "Show on screen" is one tap.
-import { kindOf, parseLinkFile, parseRows } from '@classroomstack/core';
+// Continue and the Library use the same teaching screen. Only its two IDs are kept on this browser.
+import { shallowRef } from 'vue';
+import { createRepo, kindOf, parseLinkFile, parseRows } from '@classroomstack/core';
 import { TOOL_BY_TYPE } from '@classroomstack/catalog';
 import { repo } from './repo.js';
 import { act, toast } from './status.js';
 import { fileBytes } from './library.js';
 import { t } from '../kit/i18n.js';
+
+const LAST_SCREEN_KEY = 'classroomstack.last-screen';
+function savedScreen() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LAST_SCREEN_KEY));
+    if (typeof saved?.stackId === 'string' && typeof saved.screenId === 'string') return saved;
+  } catch { /* storage may be unavailable */ }
+  return null;
+}
+export const lastScreen = shallowRef(savedScreen());
+
+export function rememberScreen(stackId, screenId) {
+  if (lastScreen.value?.stackId === stackId && lastScreen.value.screenId === screenId) return;
+  lastScreen.value = { stackId, screenId };
+  try { localStorage.setItem(LAST_SCREEN_KEY, JSON.stringify(lastScreen.value)); } catch { /* still works within this visit */ }
+}
+
+export async function lastTeachingScreen(source = repo) {
+  const saved = lastScreen.value;
+  let stack = saved ? await source.stacks.get(saved.stackId) : null;
+  if (!stack || stack.trashedAt) {
+    const recent = await source.stacks.recent(1);
+    stack = recent[0];
+  }
+  if (!stack) return null;
+  const screens = await source.screens.list(stack.id);
+  const screen = screens.find((s) => s.id === saved?.screenId) || screens[0];
+  return screen ? { stack, screen, isFirst: screen.id === screens[0].id } : null;
+}
 
 /** The widget (type and data) that shows a file, or null if it can only be opened. */
 export async function widgetFor(doc) {
@@ -27,25 +56,28 @@ export async function widgetFor(doc) {
   return null;
 }
 
-/** Add the file to the most recent stack's first screen; returns that stack's id, or null. */
-export async function showOnScreen(doc) {
+/** Place the file on the screen named when the teacher clicked, then return that destination. */
+export async function showOnScreen(doc, destination) {
   let w;
   try { w = await widgetFor(doc); } catch { w = null; }
   if (!w) { toast(t('library.cantShow')); return null; }
   const def = TOOL_BY_TYPE[w.type];
-  const stackId = await act(t('library.show'), async () => {
-    let [stack] = await repo.stacks.recent(1);
-    let screenId;
-    if (!stack) {
-      const made = await repo.stacks.create({ title: t('library.newStack') });
-      stack = made.stack;
-      screenId = made.screen.id;
+  const place = await act(t('library.show'), () => repo.store.transaction(async (tx) => {
+    const board = createRepo(tx);
+    const chosen = destination === undefined ? await lastTeachingScreen(board) : destination;
+    let target;
+    if (chosen) {
+      const stack = await board.stacks.get(chosen.stack.id);
+      const screen = await tx.get('screens', chosen.screen.id);
+      if (!stack || stack.trashedAt || !screen || screen.trashedAt || screen.stackId !== stack.id) return null;
+      target = { stack, screen };
     } else {
-      screenId = (await repo.screens.list(stack.id))[0].id;
+      target = await board.stacks.create({ title: t('library.newStack') });
     }
-    await repo.widgets.add({ stackId: stack.id, screenId, type: w.type, w: def.w, h: def.h, data: w.data });
-    toast(t('library.shown', { name: stack.title }), { kind: 'success' });
-    return stack.id;
-  });
-  return stackId || null;
+    await board.widgets.add({ stackId: target.stack.id, screenId: target.screen.id, type: w.type, w: def.w, h: def.h, data: w.data });
+    return target;
+  }));
+  if (place) toast(t('library.shown', { name: place.stack.title, screen: place.screen.title }), { kind: 'success' });
+  else if (place === null) toast(t('library.screenGone'));
+  return place;
 }

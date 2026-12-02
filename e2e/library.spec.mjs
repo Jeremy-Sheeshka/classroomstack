@@ -3,6 +3,32 @@
 import { test, expect } from '@playwright/test';
 import { newStack, widget, settle, PNG, teachingFolder } from './helpers.mjs';
 
+test('a file from an empty second screen returns there, including through Recent files', async ({ page }) => {
+  await newStack(page);
+  await page.getByRole('button', { name: 'Add screen' }).click();
+  const second = page.getByRole('button', { name: 'Screen 2', exact: true });
+  await expect(second).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('button', { name: 'Choose a file from Library' }).press('Enter');
+  await expect(page.locator('.library-view .tc-sub')).toHaveText('Choose a file to show on “Screen 2” in “Untitled stack”.');
+  const originalSize = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => page.locator('.library-view').evaluate((view) => view.scrollWidth - view.clientWidth)).toBeLessThanOrEqual(1);
+  await page.setViewportSize(originalSize);
+  await page.getByLabel('Add files').setInputFiles({ name: 'Bridge-fold.png', mimeType: 'image/png', buffer: Buffer.from(PNG) });
+  await page.getByRole('button', { name: 'Show on screen: Bridge-fold.png' }).press('Enter');
+  await expect(second).toHaveAttribute('aria-current', 'page');
+  await expect(widget(page, 'image').locator('img')).toBeVisible();
+  const first = page.getByRole('button', { name: 'Screen 1', exact: true });
+  await first.press('Enter');
+  await expect(widget(page, 'image')).toHaveCount(0);
+  await second.press('Enter');
+  await page.getByRole('button', { name: 'Back to all stacks' }).click();
+  await page.getByRole('button', { name: 'Library', exact: true }).click();
+  await page.getByRole('button', { name: 'Bridge-fold.png', exact: true }).press('Enter');
+  await expect(second).toHaveAttribute('aria-current', 'page');
+  await expect(widget(page, 'image')).toHaveCount(2);
+});
+
 test('link a folder, browse it, and show a PDF on a screen', async ({ page }) => {
   await teachingFolder(page);
   await page.getByRole('button', { name: 'Library', exact: true }).click();

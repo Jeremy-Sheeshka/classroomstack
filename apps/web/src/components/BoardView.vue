@@ -17,7 +17,7 @@ const GetReady = defineAsyncComponent(() => import('./GetReady.vue'));
 import { previewOfTemplate } from '@classroomstack/core';
 import { repo } from '../data/repo.js';
 import { useLive } from '../data/live.js';
-const props = defineProps({ loaded: { type: Boolean, default: true }, stacks: { type: Array, default: () => [] }, classes: { type: Array, default: () => [] }, screenCounts: { type: Object, default: () => ({}) }, recent: { type: Array, default: () => [] } });
+const props = defineProps({ loaded: { type: Boolean, default: true }, stacks: { type: Array, default: () => [] }, classes: { type: Array, default: () => [] }, screenCounts: { type: Object, default: () => ({}) }, lastPlace: Object });
 const emit = defineEmits(['open', 'new', 'new-class', 'rename-class', 'rename-stack', 'rename-unit', 'move-stack', 'set-unit', 'set-notes', 'unit-notes', 'use-template', 'present', 'nav']);
 // The first run offers six starter templates. They load only for a teacher with no stacks yet, once
 // the stacks have been read (so a returning teacher never sees the first run flash past).
@@ -28,7 +28,6 @@ watch(firstRunShown, (on) => {
   if (on && !starters.value.length) loadStarterTemplates().then((list) => { starters.value = list; }, (e) => console.error('[classroomstack] starter templates', e));
 }, { immediate: true });
 const FIRST_RUN = computed(() => starters.value.filter((x) => FIRST_RUN_IDS.includes(x.id)));
-const lastStack = computed(() => props.recent[0] || null);
 // A picture of each stack's first screen for its card.
 const previewsLive = useLive(() => repo.stacks.previews(), ['stacks', 'screens', 'widgets']);
 const previews = computed(() => previewsLive.value.value || {});
@@ -79,17 +78,20 @@ function editUnitNotes(folder, unit) { const n = window.prompt(t('home.unitNotes
     <TipLine />
 
     <TodayPanel :stacks="stacks" @open="(id) => emit('open', id)" @present="(id) => emit('present', id)">
-    <section v-if="lastStack" class="continue" :aria-label="t('home.continue')">
+    <section v-if="lastPlace" class="continue" :aria-label="t('home.continue')">
       <div class="continue-text">
         <span class="continue-label">{{ t('home.continue') }}</span>
-        <strong>{{ lastStack.title }}</strong>
-        <span class="continue-meta">{{ t('home.opened', { when: when(lastStack.lastOpenedAt) }) }}</span>
+        <strong>{{ lastPlace.stack.title }}</strong>
+        <span class="continue-meta">{{ lastPlace.screen.title }}<template v-if="lastPlace.stack.lastOpenedAt"> · {{ t('home.opened', { when: when(lastPlace.stack.lastOpenedAt) }) }}</template></span>
       </div>
       <div class="continue-actions">
-        <button class="btn-ghost" @click="emit('open', lastStack.id)">{{ t('home.open') }}</button>
-        <button class="btn-primary" @click="emit('present', lastStack.id)">{{ t('home.present') }}</button>
+        <button class="btn-ghost" @click="emit('open', lastPlace.stack.id, { screenId: lastPlace.screen.id })">{{ t('home.open') }}</button>
+        <button class="btn-primary" @click="emit('present', lastPlace.stack.id, { screenId: lastPlace.screen.id })">{{ t('home.present') }}</button>
       </div>
     </section>
+    <template #resume>
+      <button v-if="lastPlace && !lastPlace.isFirst" class="link-btn resume-screen" @click="emit('open', lastPlace.stack.id, { screenId: lastPlace.screen.id })">{{ t('home.resumeScreen', { screen: lastPlace.screen.title, stack: lastPlace.stack.title }) }}</button>
+    </template>
     </TodayPanel>
 
     <GetReady v-if="loaded && stacks.length > 0" @nav="(id) => emit('nav', id)" />
@@ -129,7 +131,7 @@ function editUnitNotes(folder, unit) { const n = window.prompt(t('home.unitNotes
         <div v-if="ug.unit && unitNotesFor(c.cls, ug.unit)" class="unit-notes">{{ unitNotesFor(c.cls, ug.unit) }}</div>
         <div v-if="ug.stacks.length" class="board-grid">
           <div v-for="(d, i) in ug.stacks" :key="d.id" class="deck-card" @click="emit('open', d.id)">
-            <div class="deck-thumb" :style="{ background: colorFor(i) }"><CardPreview :preview="previews[d.id] || null" /></div>
+            <button class="deck-thumb" :aria-label="t('home.openNamed', { name: d.title || t('home.untitled') })" :style="{ background: colorFor(i) }" @click.stop="emit('open', d.id)"><CardPreview :preview="previews[d.id] || null" /></button>
             <div class="deck-body">
               <h3><span v-if="d.pinned" class="pin" :title="t('home.pinned')" :aria-label="t('home.pinned')">📌</span><InlineEdit trigger="dblclick" :value="d.title || ''" :placeholder="t('home.untitled')" @save="(v) => emit('rename-stack', d, v)" /></h3>
               <div class="meta">{{ readableDay(d.createdAt, { short: true }) }} · {{ t('home.screens', { n: screenCount(d) }) }}</div>
@@ -159,7 +161,7 @@ function editUnitNotes(folder, unit) { const n = window.prompt(t('home.unitNotes
         <div v-if="ug.unit" class="unit-head"><span class="unit-title"><InlineEdit :value="ug.unit" @save="(v) => emit('rename-unit', null, ug.unit, v)" /></span><span class="class-count">{{ ug.stacks.length }}</span></div>
         <div class="board-grid">
           <div v-for="(d, i) in ug.stacks" :key="d.id" class="deck-card" @click="emit('open', d.id)">
-            <div class="deck-thumb" :style="{ background: colorFor(i) }"><CardPreview :preview="previews[d.id] || null" /></div>
+            <button class="deck-thumb" :aria-label="t('home.openNamed', { name: d.title || t('home.untitled') })" :style="{ background: colorFor(i) }" @click.stop="emit('open', d.id)"><CardPreview :preview="previews[d.id] || null" /></button>
             <div class="deck-body">
               <h3><span v-if="d.pinned" class="pin" :title="t('home.pinned')" :aria-label="t('home.pinned')">📌</span><InlineEdit trigger="dblclick" :value="d.title || ''" :placeholder="t('home.untitled')" @save="(v) => emit('rename-stack', d, v)" /></h3>
               <div class="meta">{{ readableDay(d.createdAt, { short: true }) }} · {{ t('home.screens', { n: screenCount(d) }) }}</div>
@@ -186,7 +188,10 @@ function editUnitNotes(folder, unit) { const n = window.prompt(t('home.unitNotes
 .continue-label { font-size: 12px; font-weight: 700; color: var(--signal-ink); }
 .continue-text strong { font: 700 18px/1.2 var(--font-head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .continue-meta { font-size: 13px; color: var(--muted); }
+.deck-thumb { display: block; width: 100%; }
+.deck-thumb:focus-visible { outline-offset: -4px; }
 .continue-actions { display: flex; gap: 8px; flex: none; }
+.resume-screen { margin-top: 8px; text-align: start; }
 .first-run h3 { font: 700 18px/1.2 var(--font-head); margin-bottom: 4px; }
 .first-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 14px; }
 .first-card { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-sm); }
