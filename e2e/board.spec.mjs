@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { newStack, widget, drag } from './helpers.mjs';
+import { addFromCatalog, newStack, widget, drag } from './helpers.mjs';
 
 test('add a timer, move it, and it stays put after a reload', async ({ page }, testInfo) => {
   await newStack(page);
@@ -22,7 +22,7 @@ test('add a timer, move it, and it stays put after a reload', async ({ page }, t
 
 test('delete a widget and bring it back with Undo', async ({ page }) => {
   await newStack(page);
-  await page.locator('.dock').getByTitle('Dice').click();
+  await addFromCatalog(page, 'dice');
   await expect(widget(page, 'dice')).toBeVisible();
   await widget(page, 'dice').hover();
   await page.getByRole('button', { name: 'Delete Dice' }).click();
@@ -57,7 +57,7 @@ test('delete a stack, then restore it from Recently deleted', async ({ page }) =
 
 test('save a stack as a template and start a new stack from it', async ({ page }) => {
   await newStack(page);
-  await page.getByRole('button', { name: 'Add Dice', exact: true }).click();
+  await addFromCatalog(page, 'dice');
   await page.getByRole('button', { name: 'Stack options' }).click();
   page.once('dialog', (d) => d.accept('Dice day'));
   await page.getByRole('button', { name: 'Save as template' }).click();

@@ -24,39 +24,34 @@ const live = useLive(async () => {
   };
 }, ['classLists', 'classes', 'plans', 'routines', 'settings']);
 const data = computed(() => live.value.value);
-const doneCount = computed(() => (data.value ? data.value.steps.filter((s) => s.done).length : 0));
-const shown = computed(() => data.value && !data.value.hidden && doneCount.value < data.value.steps.length);
+const shown = computed(() => data.value && !data.value.hidden && data.value.steps.some((s) => !s.done));
 function go(step) { if (step.go === 'backup') downloadBackup(); else emit('nav', step.go); }
 const hide = () => act(null, () => repo.settings.update({ getReadyHidden: true }));
 </script>
 
 <template>
   <section v-if="shown" class="ready" :aria-label="t('getReady.title')">
-    <div class="ready-head">
-      <strong>{{ t('getReady.title') }}</strong>
-      <span class="w-muted">{{ t('getReady.count', { n: doneCount, total: data.steps.length }) }}</span>
-      <span class="ready-bar" aria-hidden="true"><span :style="{ width: (doneCount / data.steps.length) * 100 + '%' }"></span></span>
+    <details>
+      <summary>{{ t('getReady.title') }}</summary>
+      <ol class="ready-steps">
+        <li v-for="s in data.steps" :key="s.id" :class="{ done: s.done }">
+          <span class="tick" aria-hidden="true">{{ s.done ? '✓' : '' }}</span>
+          <span class="what">{{ t('getReady.steps.' + s.id) }}</span>
+          <span v-if="s.done" class="visually-hidden">{{ t('getReady.done') }}</span>
+          <button v-else class="btn-ghost" @click="go(s)">{{ t('getReady.go.' + s.id) }}</button>
+        </li>
+      </ol>
       <button class="link-btn" @click="hide">{{ t('getReady.hide') }}</button>
-    </div>
-    <ol class="ready-steps">
-      <li v-for="s in data.steps" :key="s.id" :class="{ done: s.done }">
-        <span class="tick" aria-hidden="true">{{ s.done ? '✓' : '' }}</span>
-        <span class="what">{{ t('getReady.steps.' + s.id) }}</span>
-        <span v-if="s.done" class="visually-hidden">{{ t('getReady.done') }}</span>
-        <button v-else class="btn-ghost" @click="go(s)">{{ t('getReady.go.' + s.id) }}</button>
-      </li>
-    </ol>
+    </details>
   </section>
 </template>
 
 <style scoped>
 .ready { padding: 14px 18px; margin-bottom: 22px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
-.ready-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
-.ready-head strong { font: 700 15px var(--font-head); }
-.ready-head .w-muted { font-size: 13px; }
-.ready-bar { flex: 1; min-width: 80px; height: 8px; border-radius: 99px; background: var(--cloud); overflow: hidden; }
-.ready-bar span { display: block; height: 100%; background: var(--green-ink); border-radius: inherit; }
-.ready-steps { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 16px; }
+.ready summary { cursor: pointer; padding: 8px 0; font: 600 15px var(--font-head); }
+.ready details[open] summary { margin-bottom: 6px; }
+.ready .link-btn { margin-top: 10px; }
+.ready-steps { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 6px 16px; }
 .ready-steps li { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 14px; }
 .ready-steps li.done .what { color: var(--muted); text-decoration: line-through; }
 .tick { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-strong); display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; }

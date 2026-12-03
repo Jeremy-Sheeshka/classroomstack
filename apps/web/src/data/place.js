@@ -71,7 +71,7 @@ export async function showOnScreen(doc, destination) {
       if (!stack || stack.trashedAt || !screen || screen.trashedAt || screen.stackId !== stack.id) return null;
       target = { stack, screen };
     } else {
-      target = await board.stacks.create({ title: t('library.newStack') });
+      target = await board.stacks.create({ title: t('library.newStack'), firstScreenTitle: t('stack.screenNumber', { n: 1 }) });
     }
     await board.widgets.add({ stackId: target.stack.id, screenId: target.screen.id, type: w.type, w: def.w, h: def.h, data: w.data });
     return target;

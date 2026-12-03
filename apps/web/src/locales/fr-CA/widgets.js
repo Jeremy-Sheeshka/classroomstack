@@ -2791,6 +2791,7 @@ export default {
   }
  },
  "media": {
+  "unavailable": "Aucune ressource à afficher",
   "choosePdf": "Choisir un PDF",
   "chooseMusic": "Choisir de la musique ou un son",
   "chooseVideoFile": "Choisir un fichier vidéo",

@@ -21,7 +21,7 @@ export function stacksRepo(ctx: Ctx) {
   }
 
   /** A new stack always starts with one screen, so there is somewhere to put widgets. */
-  async function create(input: { title?: string; classId?: string | null; unit?: string | null } = {}): Promise<{ stack: StackDoc; screen: ScreenDoc }> {
+  async function create(input: { title?: string; firstScreenTitle?: string; classId?: string | null; unit?: string | null } = {}): Promise<{ stack: StackDoc; screen: ScreenDoc }> {
     const classId = input.classId ?? null;
     return store.transaction(async (tx) => {
       const siblings = await tx.list('stacks', { where: { classId }, includeTrashed: true });
@@ -39,7 +39,7 @@ export function stacksRepo(ctx: Ctx) {
       const screen = await tx.insert('screens', {
         ...ctx.meta(),
         stackId: stack.id,
-        title: 'Screen 1',
+        title: input.firstScreenTitle?.trim() || 'Screen 1',
         order: 0,
         background: null,
         notes: '',

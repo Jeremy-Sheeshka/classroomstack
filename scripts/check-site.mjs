@@ -105,7 +105,7 @@ for (const f of walk(DIST).filter((f) => /\.(woff2?|ttf|otf|eot)$/i.test(f))) {
 }
 for (const l of ['inter-tight-OFL.txt', 'geist-OFL.txt']) if (!existsSync(join(DIST, 'licenses', l))) fail('fonts', `licenses/${l} is missing`);
 
-if (!exists('/shots/paper-bridge.webp')) fail('home', 'missing the classroom example');
+if (!exists('/shots/two-gardens.webp')) fail('home', 'missing the classroom example');
 console.log('check-site: ' + pages.length + ' pages and ' + tools.length + ' browser tools checked');
 if (problems.length) {
   console.log(problems.map((p) => '  ✗ ' + p).join('\n'));

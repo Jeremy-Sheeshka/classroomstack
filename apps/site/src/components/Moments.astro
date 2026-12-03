@@ -1,18 +1,14 @@
 ---
-// Real screens from the app (npm run shots -- site site-math site-routines), each made from a starter template or a
-// couple of clicks: what a teacher actually puts up, not a mock-up.
+// Browser captures from the same local lesson.
 const moments = [
-  ['/shots/templates.png', 'Before the bell', 'Start from a template: morning meeting, quiet work, group work, a brain break, a guest teacher day. Each one is a full screen, ready to go, and yours to change.', 'The Templates page, with starter templates such as Morning meeting, Quiet work time, Group work, Tidy up and line up, Dice brain break and Feelings check-in'],
-  ['/shots/math.png', 'In the middle of math', 'Fraction strips and a hundreds chart, side by side, big enough for the back row. Shade pieces to compare, colour a pattern as the class counts.', 'Fraction strips with one half, two quarters and four eighths shaded, next to a hundreds chart with every fourth number coloured blue'],
-  ['/shots/routines.png', 'Right on time', 'Routines take care of the parts of the day that repeat. Two minutes before recess, the tidy-up message, a countdown and upbeat music come up by themselves. Set them up once in My class, for the days you choose.', 'A stack on the board with a routine running: the message "Materials away, chairs in. Line up when the timer ends." across the top, a two-minute Tidy up countdown in the corner, and upbeat music playing'],
-  ['/shots/all-tools.png', 'Whatever comes up next', 'Every tool is one search away, sorted the way a school day runs: time, people, signals and routines, math, words, maps, games, music, and things to make and print. Pin the ones you use every day, and they stay on your dock.', 'The All tools panel open over a screen, listing time tools and people tools such as Name picker, Groups, Seating chart and Station rotation'],
+  ['/shots/two-gardens-board.webp', 'Teach from one display', 'Leave the garden diagram up while pairs build with counters or draw on paper. Tap Pause when a conversation needs another minute.', 'The projected garden handout with two rectangular grids and a timer beside it.'],
+  ['/shots/two-gardens-return.webp', 'Pick up at the same screen', 'My stacks remembers the last screen you used. Open it to make a change, or choose Present when the class is ready.', 'My stacks with the saved Two gardens lesson and its last teaching screen.'],
 ];
 ---
 <section class="moments" data-od-id="moments">
   <div class="container">
     <div class="section-label">
-      <span class="eyebrow">A real school day</span>
-      <h2>Set up in seconds. Up on the board all day.</h2>
+      <h2>Using the same lesson again</h2>
     </div>
     <div class="moments-list">
       {moments.map(([src, title, text, alt], i) => (

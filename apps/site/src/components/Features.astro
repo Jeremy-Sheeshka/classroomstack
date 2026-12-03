@@ -1,29 +1,15 @@
 ---
-import { tools } from '../site.js';
-// The essential widgets, introduced in depth.
 const widgets = [
-  ['timer.svg','Timer','Countdowns for activities and transitions. Visible to the whole class.'],
-  ['clock.svg','Clock & agenda','Keep the day visible for everyone.'],
-  ['poll.svg','Poll','Quick class polls, answered on the board.'],
-  ['sound-level.svg','Noise meter','Real-time class volume, at a glance.'],
-  ['random-name.svg','Random picker','Pick students fairly with a spin.'],
-  ['scoreboard.svg','Scoreboard','Track points live, right on the screen.'],
-  ['group-maker.svg','Groups','Split the class into groups, fast.'],
-  ['traffic-light.svg','Traffic light','A quick visual signal for the room.'],
-  ['dice.svg','Dice','Roll a die on the big screen.'],
-  ['stopwatch.svg','Stopwatch','Time quick activities with a tap.'],
+  ['clock.svg', 'Clock', 'Keep the time beside the activity on the board.'],
+  ['timer.svg', 'Timer', 'Start a work period. Pause it when the class needs more time.'],
+  ['random-name.svg', 'Name picker', 'Draw a name when you want to invite someone to speak.'],
 ];
 ---
 <section class="meet-stack" id="features" data-od-id="meet-the-stack">
   <div class="container">
     <div class="section-label reveal">
-      <span class="eyebrow">Meet the stack</span>
-      <h2>A stack of tools, not a pile of tabs.</h2>
-      <p class="lede">
-        Every tool lives on one screen. Project it, tap what you need, and teach.
-        The tools you use every day sit on your dock, and everything else is a quick search away.
-        No juggling five different apps or a wall of browser tabs.
-      </p>
+      <h2>Tools on your first screen</h2>
+      <p class="lede">These three sit beside Add resource. Open All tools to find or pin another one for your class.</p>
     </div>
     <div class="widget-grid">
       {widgets.map(([src, name, desc]) => (
@@ -34,11 +20,12 @@ const widgets = [
         </article>
       ))}
     </div>
-    <p class="see-all reveal"><a href="/tools/" class="btn btn-secondary">See all {tools.length} tools</a></p>
+    <p class="see-all reveal"><a href="/tools/" class="btn btn-secondary">Browse all tools</a></p>
   </div>
 </section>
 
 <style>
+  .widget-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
   .see-all { text-align: center; margin-top: 28px; }
 </style>
 

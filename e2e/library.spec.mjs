@@ -8,7 +8,7 @@ test('a file from an empty second screen returns there, including through Recent
   await page.getByRole('button', { name: 'Add screen' }).click();
   const second = page.getByRole('button', { name: 'Screen 2', exact: true });
   await expect(second).toHaveAttribute('aria-current', 'page');
-  await page.getByRole('button', { name: 'Choose a file from Library' }).press('Enter');
+  await page.getByRole('button', { name: 'Library', exact: true }).press('Enter');
   await expect(page.locator('.library-view .tc-sub')).toHaveText('Choose a file to show on “Screen 2” in “Untitled stack”.');
   const originalSize = page.viewportSize();
   await page.setViewportSize({ width: 390, height: 844 });
@@ -18,6 +18,13 @@ test('a file from an empty second screen returns there, including through Recent
   await page.getByRole('button', { name: 'Show on screen: Bridge-fold.png' }).press('Enter');
   await expect(second).toHaveAttribute('aria-current', 'page');
   await expect(widget(page, 'image').locator('img')).toBeVisible();
+  const change = widget(page, 'image').getByRole('button', { name: 'Change', exact: true });
+  await expect(change).toBeVisible();
+  await page.getByRole('button', { name: 'Present', exact: true }).click();
+  await expect(widget(page, 'image').locator('img')).toBeVisible();
+  await expect(change).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(change).toBeVisible();
   const first = page.getByRole('button', { name: 'Screen 1', exact: true });
   await first.press('Enter');
   await expect(widget(page, 'image')).toHaveCount(0);

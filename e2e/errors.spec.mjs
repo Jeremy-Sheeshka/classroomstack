@@ -1,7 +1,7 @@
 // A20: failures stay small and are explained. Each test breaks something from the outside (the test
 // patches the browser), so nothing test-only ships in the app.
 import { test, expect } from '@playwright/test';
-import { newStack, widget } from './helpers.mjs';
+import { addFromCatalog, newStack, widget } from './helpers.mjs';
 
 const toasts = (page) => page.locator('.toast');
 
@@ -45,7 +45,7 @@ test('running out of space says so plainly and offers a backup', async ({ page }
   });
   await newStack(page);
   await page.evaluate(() => { window.__diskFull = true; });
-  await page.locator('.dock').getByTitle('Dice').click();
+  await addFromCatalog(page, 'dice');
   const t = toasts(page).filter({ hasText: 'out of space' });
   await expect(t).toBeVisible();
   await expect(t.getByRole('button', { name: 'Back up now' })).toBeVisible();

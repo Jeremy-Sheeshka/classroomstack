@@ -100,7 +100,7 @@ const CLASS_TABS = ['students', 'attendance', 'behaviour', 'rewards', 'planner',
     </div>
 
     <template v-if="view === 'stacks'">
-      <div class="subnav-actions">
+      <div v-if="stacks.length || classes.length || addingClass" class="subnav-actions">
         <button class="subnav-new" @click="newClass"><WidgetIcon name="plus" :size="13" />{{ addingClass ? t('subnav.saveClass') : t('subnav.newClass') }}</button>
         <button class="subnav-new" @click="emit('new-stack')"><WidgetIcon name="Layout" :size="13" />{{ t('subnav.stack') }}</button>
       </div>

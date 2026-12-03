@@ -125,7 +125,9 @@ function setUnitNotes(cls, unit, notes) {
 }
 async function createStack(classId) {
   const from = historyPage.value;
-  const r = await act(t('undo.newStack'), () => repo.stacks.create({ classId: classId || null }));
+  const r = await act(t('undo.newStack'), () => repo.stacks.create({
+    classId: classId || null, title: t('home.untitled'), firstScreenTitle: t('stack.screenNumber', { n: 1 }),
+  }));
   if (r && historyPage.value === from) openStack(r.stack.id);
 }
 // Opening a stack folds away the side panel so the board gets the room; leaving brings it back.
@@ -447,7 +449,7 @@ onUnmounted(() => { window.removeEventListener('resize', fitPanels); window.remo
       @open="openStackAfterTemplate" @category="(c) => (category = c)" @tab="(t) => (tcTab = t)" />
     <StackView v-else-if="view === 'stack' && activeStackId" ref="stackViewRef" :key="activeStackId" :stack-id="activeStackId" :presenting="presenting"
       :prev-id="navContext.prev" :next-id="navContext.next" :focus="stackFocus"
-      :projector="isProjector" @back="showHome" @library="nav('materials')" @present="present" @exit-present="exitPresent" @navigate="openStack" @stats="(s) => (stackStats = s)" />
+      :projector="isProjector" @back="showHome" @present="present" @exit-present="exitPresent" @navigate="openStack" @stats="(s) => (stackStats = s)" />
     <LibraryView v-else-if="view === 'materials'" :key="libraryVisit.index" :browse="libraryVisit.browse" :destination="lastPlace" @show-file="showLibraryFile" />
     <ClassView v-else-if="view === 'class'" @open-stack="openStack" />
     <SettingsView v-else-if="view === 'settings'" />

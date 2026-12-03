@@ -106,21 +106,14 @@ Follow [Self-hosting](self-host.md): put `DOMAIN=classroom.myschool.ca` in `.env
 
 Read [CONTRIBUTING.md](../CONTRIBUTING.md) before a bigger change: only original work, no student data leaves the computer unless the teacher chooses, every word in English and French.
 
-## 5. A 15-minute tour
+## 5. Teach and reopen one lesson
 
-To try everything after setting it up, or after a change:
-
-1. **Home:** under Start with a ready-made stack, open **Morning meeting**.
-2. **The dock** (the bar at the bottom): add a Timer and start it; add the Name picker; add the Noise meter and allow the microphone.
-3. **All tools** (the last button on the dock): find **Participation tracker** and click its pin, so it stays on your dock. Add it, and add a few made-up students.
-4. **Certificates** (All tools → Make and print): Set up, choose a design, give Ben a different award, Done. **Award it** for the celebration; **Print all** shows the print preview.
-5. **Poster maker:** choose a picture, 3 sheets across; Print shows the sheets and the page on putting them together.
-6. **Bubble letters:** type your class's name; try White, to colour in; print it across 2 sheets.
-7. **Step by step:** Next, then the arrow keys; Edit, choose A story in speech bubbles.
-8. **Present** (top right): Spotlight (L), Shade (S), the arrow keys between screens, Exit (Esc).
-9. **My class → Routines:** Start from an idea, save it, then **Try it now**: music, a timer and a message, by themselves.
-10. **Settings:** switch the language to Français and back; download a backup.
-11. Stop the server (`npm run classroom -- --stop`) and open the installed app: it still works.
+1. In **My stacks**, choose **New stack**. Use **Stack options → Rename stack** to give the lesson a name.
+2. Choose **Add resource → From this computer** and pick a PDF or picture. The same file is now available in the Library. You can try the [two-gardens handout](etec534/evidence/two-gardens.pdf).
+3. Tap **Timer**. Drag it by its top edge. Choose **Add screen** for the next part of your lesson. The active screen’s **⋯** menu lets you rename it or move it within the stack.
+4. Choose **Present**. Start or pause the timer and use the arrows to move between screens. Press **Esc** to finish.
+5. Return to **My stacks**, close the tab and revisit the same address in the same browser. Under **Continue where you left off**, choose **Open** to edit or **Present** to teach.
+6. To take your work to another browser or computer, use **Settings → Backups**. Files imported from your computer can travel in the backup. A linked teaching folder needs access to the original files at the destination. [Backup and restore guide](self-host.md)
 
 ## 6. When something goes wrong
 

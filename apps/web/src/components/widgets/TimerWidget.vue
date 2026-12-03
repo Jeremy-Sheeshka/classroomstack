@@ -1,12 +1,13 @@
 <script setup>
 // Countdown timer. It stores when it will end (not a ticking number), so it keeps counting when
 // the teacher switches screens or reloads, and rings when time is up.
-import { ref, computed } from 'vue';
+import { ref, computed, inject } from 'vue';
 import { useWidgetState } from '../../kit/widgetState.js';
 import { useCountdown, formatMs } from '../../kit/countdown.js';
 import { t } from '../../kit/i18n.js';
 
 const props = defineProps({ widget: Object });
+const classFacing = inject('classFacing', false);
 const s = useWidgetState(props, {
   durationMs: 5 * 60000,
   label: '',
@@ -51,7 +52,7 @@ const presetMinutes = computed(() => s.durationMs / 60000);
 </script>
 
 <template>
-  <div class="timer w-fill" :class="{ finished, warning }">
+  <div class="timer w-fill" :class="{ finished, warning, 'class-facing': classFacing }">
     <div v-if="s.label" class="w-label timer-label">{{ s.label }}</div>
     <input v-if="editing" ref="input" v-model="draft" class="timer-edit w-input" :aria-label="t('widgets.timer.setLabel')" @keydown.enter="commitEdit" @keydown.esc="editing = false" @blur="commitEdit" />
     <button v-else class="timer-digits" :aria-label="t(running ? 'widgets.timer.left' : 'widgets.timer.leftTap', { time: display })" :title="running ? '' : t('widgets.timer.tapToType')" @click="edit">{{ display }}</button>
@@ -63,7 +64,7 @@ const presetMinutes = computed(() => s.durationMs / 60000);
       <button class="w-btn" :disabled="!running && s.remainingMs === null" @click="reset">{{ t('widgets.common.reset') }}</button>
       <button class="w-btn round" :aria-label="t('widgets.timer.more')" @click="nudge(60000)">+</button>
     </div>
-    <div v-if="!running && s.remainingMs === null" class="w-row presets">
+    <div v-if="!classFacing && !running && s.remainingMs === null" class="w-row presets">
       <button v-for="m in PRESETS" :key="m" class="w-btn preset" :class="{ on: presetMinutes === m }" :aria-pressed="presetMinutes === m" @click="setMinutes(m)">{{ m }} min</button>
     </div>
   </div>
@@ -71,6 +72,7 @@ const presetMinutes = computed(() => s.durationMs / 60000);
 
 <style scoped>
 .timer { gap: 2.5cqmin; transition: background .3s; }
+.class-facing .w-row .w-btn { min-height: clamp(34px, 23cqmin, 64px); min-width: clamp(34px, 23cqmin, 64px); }
 .timer-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .timer-digits { font: 800 min(26cqw, 44cqh)/1 var(--font-head); font-variant-numeric: tabular-nums; letter-spacing: -.03em; color: var(--ink); padding: 0 .1em; border-radius: .12em; }
 .timer-digits:hover { background: var(--cloud); }

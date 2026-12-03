@@ -1,25 +1,19 @@
 <script setup>
 // Choose a file for a widget: from the Library, or straight from this computer (it's then kept in
 // Classroom Stack). Opened with pickFile() or pickFiles() (several at once) in data/ui.js.
-import { ref, computed, watch, nextTick } from 'vue';
+import { ref, computed, watch } from 'vue';
 import LibraryBrowser from './LibraryBrowser.vue';
 import { ui } from '../data/ui.js';
 import { addFiles } from '../data/library.js';
 import { t } from '../kit/i18n.js';
+import { useDialogFocus } from '../kit/dialogFocus.js';
 
 const input = ref(null);
 const req = computed(() => ui.picker);
 const chosen = ref([]); // several-at-once mode: the files picked so far
-// Focus moves into the picker when it opens (so Esc and Tab work there) and back to where it was after.
 const card = ref(null);
-let returnTo = null;
-watch(req, (open, was) => {
-  chosen.value = [];
-  if (open && !was) {
-    returnTo = document.activeElement;
-    nextTick(() => { const el = card.value && (card.value.querySelector('input[type="search"], input:not([type="file"])') || card.value); if (el) el.focus(); });
-  } else if (!open && was && returnTo && returnTo.isConnected) { returnTo.focus(); returnTo = null; }
-}, { immediate: true }); // the picker loads the first time it's needed, already open
+useDialogFocus(card);
+watch(req, () => { chosen.value = []; });
 const ACCEPT = { image: 'image/*', pdf: 'application/pdf,.pdf', audio: 'audio/*', video: 'video/*' };
 const accept = computed(() => {
   const r = req.value;
@@ -36,11 +30,13 @@ function toggle(doc) {
 }
 function pick(doc) { if (req.value.multiple) toggle(doc); else done(doc); }
 async function fromComputer(e) {
+  const request = req.value;
   const files = [...(e.target.files || [])];
   e.target.value = '';
-  if (!files.length) return;
-  const docs = await addFiles(req.value.multiple ? files : files.slice(0, 1), { folder: req.value.folder || '/' });
-  if (!req.value.multiple) { if (docs[0]) done(docs[0]); return; }
+  if (!request || !files.length) return;
+  const docs = await addFiles(request.multiple ? files : files.slice(0, 1), { folder: request.folder || '/' });
+  if (req.value !== request) return;
+  if (!request.multiple) { if (docs[0]) done(docs[0]); return; }
   for (const d of docs) if (!chosen.value.some((c) => c.id === d.id) && !full.value) chosen.value = [...chosen.value, d];
 }
 </script>

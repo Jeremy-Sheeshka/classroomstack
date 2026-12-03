@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onMounted, onUnmounted, nextTick, toRef, provide } from 'vue';
+import { ref, computed, watch, watchEffect, onMounted, onUnmounted, nextTick, toRef, provide } from 'vue';
 import WidgetIcon from './WidgetIcon.vue';
 import WidgetDock from './WidgetDock.vue';
 import WidgetSettings from './WidgetSettings.vue';
@@ -7,12 +7,12 @@ import WidgetBoundary from './WidgetBoundary.vue';
 import InlineEdit from './InlineEdit.vue';
 import { WIDGET_BY_TYPE, componentFor } from '../widgets.js';
 import { useBoard } from '../data/board.js';
-import { rememberScreen } from '../data/place.js';
+import { rememberScreen, showOnScreen } from '../data/place.js';
 import { repo } from '../data/repo.js';
 import { act, actWithUndo, toast } from '../data/status.js';
 import { whenSaved } from '../data/widgetData.js';
 import { BOARD } from '@classroomstack/core';
-import { ui } from '../data/ui.js';
+import { pickFile, ui } from '../data/ui.js';
 import { t, tx } from '../kit/i18n.js';
 import { findKeys } from '../kit/keys.js';
 import { useFile } from '../kit/fileUrl.js';
@@ -33,7 +33,7 @@ const props = defineProps({
   nextId: { type: String, default: null },
   focus: { type: Object, default: null }, // { screenId, widgetId } to jump to (from Quick find)
 });
-const emit = defineEmits(['back', 'library', 'present', 'exit-present', 'navigate', 'stats']);
+const emit = defineEmits(['back', 'present', 'exit-present', 'navigate', 'stats']);
 
 const board = useBoard(toRef(props, 'stackId'));
 const { screens, currentScreenId, visibleWidgets } = board;
@@ -48,6 +48,7 @@ provide('projectorWindow', toRef(props, 'projector'));
 // ---- fit the 1600x900 board to whatever screen this is (laptop, projector, smartboard)
 const canvasEl = ref(null);
 const fit = ref({ scale: 1, left: 0, top: 0 });
+provide('boardScale', computed(() => fit.value.scale));
 let ro = null;
 function measure() {
   const el = canvasEl.value;
@@ -188,6 +189,12 @@ function placeAt(e) {
 
 // ---- adding
 function addTool(def) { board.addWidget(def.type); }
+async function addResource() {
+  const stack = board.stack.value, screen = board.currentScreen.value;
+  if (!stack || !screen || locked.value) return;
+  const file = await pickFile({ kinds: ['image', 'pdf', 'audio', 'video', 'link'], title: t('stack.resourceFor', { screen: screen.title }) });
+  if (file) await showOnScreen(file, { stack, screen });
+}
 function addFromWidget(def) { board.addWidget(def.type, { w: def.w, h: def.h, data: def.data }); }
 const presentTypes = computed(() => [...new Set(visibleWidgets.value.map((w) => w.type))]);
 
@@ -410,6 +417,19 @@ const screenMenuAt = ref(null);
 const screenMenuEl = ref(null);
 const screenMenuScreen = computed(() => (screenMenuFor.value && screens.value.find((x) => x.id === screenMenuFor.value)) || null);
 let screenMenuButton = null;
+function finishScreenMenu() {
+  screenMenuFor.value = null;
+  screenMenuButton?.focus();
+}
+function renameActiveScreen(screen) {
+  finishScreenMenu();
+  const name = window.prompt(t('undo.renameScreen'), screen.title);
+  if (name?.trim() && name.trim() !== screen.title) board.renameScreen(screen, name.trim());
+}
+function moveActiveScreen(screen, offset) {
+  finishScreenMenu();
+  board.moveScreen(screen, offset);
+}
 function toggleScreenMenu(s, e) {
   if (screenMenuFor.value === s.id) { screenMenuFor.value = null; return; }
   screenMenuButton = e.currentTarget;
@@ -455,7 +475,7 @@ function tabsWheel(e) {
   el.scrollLeft += e.deltaY;
   e.preventDefault();
 }
-watch(currentScreenId, () => {
+watch([currentScreenId, () => screens.value.findIndex((s) => s.id === currentScreenId.value)], () => {
   screenMenuFor.value = null;
   placingId.value = null;
   nextTick(() => {
@@ -476,11 +496,11 @@ async function confirmDeleteScreen(s) {
 }
 
 // stats for the side panel
-watch([screens, board.widgets], () => {
+watchEffect(() => {
   const types = {};
   for (const w of board.widgets.value) types[w.type] = (types[w.type] || 0) + 1;
   emit('stats', { screens: screens.value.length, widgets: board.widgets.value.length, types });
-}, { deep: false });
+});
 </script>
 
 <template>
@@ -488,7 +508,7 @@ watch([screens, board.widgets], () => {
     <header v-if="!presenting" class="stack-top">
     <div class="stack-bar" :inert="locked || undefined">
       <button class="back-btn" :aria-label="t('stack.back')" @click="$emit('back')">{{ t('stack.allStacks') }}</button>
-      <span class="stack-name" :title="board.stack.value && board.stack.value.title">{{ board.stack.value && board.stack.value.title }}</span>
+      <button v-if="board.stack.value" class="stack-name" :aria-label="t('stack.renameNamed', { name: board.stack.value.title })" :title="t('stack.rename')" @click="renameStack">{{ board.stack.value.title }}</button>
       <button class="find-btn" :aria-label="t('stack.findAnything', { keys: findKeys })" :title="t('stack.findAnything', { keys: findKeys })" @click="ui.find = true"><WidgetIcon name="search" :size="16" /><span class="lbl">{{ t('stack.find') }}</span></button>
       <button ref="stackMenuButton" class="tab-more bar-more" :aria-label="t('stack.options')" :aria-expanded="stackMenu" @click="stackMenu = !stackMenu; screenMenuFor = null">⋯</button>
       <div v-if="stackMenu" class="tab-menu stack-menu" @click.stop>
@@ -513,6 +533,11 @@ watch([screens, board.widgets], () => {
     </nav>
     <Teleport to="body">
       <div v-if="screenMenuScreen" ref="screenMenuEl" class="tab-menu screen-menu" :style="screenMenuAt" @click.stop>
+        <button @click="renameActiveScreen(screenMenuScreen)">{{ t('undo.renameScreen') }}</button>
+        <template v-if="screens.length > 1">
+          <button :disabled="screenMenuScreen.id === screens[0].id" @click="moveActiveScreen(screenMenuScreen, -1)">{{ t('stack.moveEarlier') }}</button>
+          <button :disabled="screenMenuScreen.id === screens[screens.length - 1].id" @click="moveActiveScreen(screenMenuScreen, 1)">{{ t('stack.moveLater') }}</button>
+        </template>
         <button @click="board.duplicateScreen(screenMenuScreen); screenMenuFor = null">{{ t('stack.duplicateScreen') }}</button>
         <button :disabled="screens.length <= 1" @click="confirmDeleteScreen(screenMenuScreen)">{{ t('stack.deleteScreen') }}</button>
       </div>
@@ -565,7 +590,6 @@ watch([screens, board.widgets], () => {
       </div>
       <div v-if="board.loaded.value && visibleWidgets.length === 0 && !presenting && !annotating" class="canvas-empty">
         <strong>{{ t('stack.empty') }}</strong>
-        <button class="btn-ghost" @click="emit('library')">{{ t('stack.chooseFile') }}</button>
         <span>{{ t('stack.emptyText') }}</span>
       </div>
       <div v-if="placing" class="place-layer" @click="placeAt">
@@ -585,7 +609,7 @@ watch([screens, board.widgets], () => {
       <button class="wt-btn" :title="t('stack.hudSave')" :aria-label="t('stack.saveWidget', { name: widgetTitle(chrome.w) })" @click="saveWidget(chrome.w)"><WidgetIcon name="Star" :size="16" /></button>
       <button class="wt-btn" :title="t('stack.hudDelete')" :aria-label="t('stack.deleteWidget', { name: widgetTitle(chrome.w) })" @click="removeFromToolbar(chrome.w)"><WidgetIcon name="Close" :size="14" /></button>
     </div>
-    <WidgetDock v-if="!presenting && !locked" :present="presentTypes" @add="addTool" @add-saved="addSaved" />
+    <WidgetDock v-if="board.currentScreen.value && !presenting && !locked" :present="presentTypes" @add="addTool" @add-saved="addSaved" @resource="addResource" />
     <ShareDialog v-if="shareOpen" :stack-id="stackId" :stack-title="board.stack.value ? board.stack.value.title : ''" @close="shareOpen = false" />
     <div v-if="!presenting && settingsWidget" class="settings-float">
       <WidgetSettings :key="settingsWidget.id" :widget="settingsWidget" @close="settingsId = null" />
@@ -622,7 +646,7 @@ watch([screens, board.widgets], () => {
 .top-btn.annotate:hover { background: var(--cloud); }
 /* The top bar folds its labels as the board's own width shrinks (the panels beside it count), never
    Present's: Annotate and Presenter view first, then the stack's name, then Find's. */
-@container stack (max-width: 1300px) { .stack-tab.add .lbl { display: none; } .stack-tab.add { padding: 5px 9px; } } /* + is enough, as for a browser's tabs */
+@container stack (max-width: 740px) { .stack-tab.add .lbl { display: none; } .stack-tab.add { padding: 5px 9px; } }
 @container stack (max-width: 1100px) { .top-btn .lbl { display: none; } .top-btn.annotate { padding: 8px 11px; } }
 @container stack (max-width: 960px) { .stack-name { display: none; } } /* it's in the page's title too */
 @container stack (max-width: 760px) { .find-btn .lbl { display: none; } .find-btn { padding: 0 9px; } }
@@ -643,7 +667,7 @@ watch([screens, board.widgets], () => {
 .stack-tab .n { min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--cloud); color: var(--muted); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; display: grid; place-items: center; }
 .stack-tab.active .n { background: rgba(255,255,255,.28); color: #fff; }
 .stack-tab:has(.n:focus-visible) { outline: 2px solid var(--ink); outline-offset: -2px; }
-.stack-tab.add { flex: none; gap: 5px; color: var(--muted); }
+.stack-tab.add { flex: none; min-width: 40px; min-height: 32px; gap: 5px; color: var(--muted); }
 .stack-tab.add:hover { background: var(--lavender); color: var(--signal-ink); }
 .tab-more { color: inherit; padding: 0 2px; font-size: 14px; line-height: 1; }
 .tab-menu { position: fixed; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-lg); padding: 4px; display: flex; flex-direction: column; z-index: 60; color: var(--ink); }
@@ -661,7 +685,6 @@ watch([screens, board.widgets], () => {
 .widget.dragging { cursor: grabbing; box-shadow: var(--shadow-lg); }
 .canvas-empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 16px; text-align: center; color: var(--muted); font-size: 15px; pointer-events: none; }
 .canvas-empty strong { color: var(--ink); font-size: 18px; }
-.canvas-empty button { pointer-events: auto; }
 .widget-toolbar { position: absolute; z-index: 30; display: flex; align-items: center; gap: 2px; padding: 3px; background: rgba(255,255,255,.97); border: 1px solid var(--line-strong); border-radius: 11px; box-shadow: var(--shadow-md); }
 .wt-title { max-width: 160px; padding: 0 10px; height: 32px; border-radius: 8px; font: 600 13px/32px var(--font); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wt-title:hover, .wt-btn:hover { background: var(--cloud); }

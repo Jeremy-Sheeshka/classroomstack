@@ -243,7 +243,7 @@ test('Noise meter: decibels with a calibration, a graph and quiet stars', async 
 
 test('Text: scrolls across like a news ticker', async ({ page }) => {
   await newStack(page);
-  await page.locator('.dock').getByTitle('Text').click();
+  await addTool(page, 'Text');
   const w = widget(page, 'text');
   await w.getByLabel('Text').fill('Picture day is Friday\nBring your library book');
   await w.hover();
@@ -371,13 +371,14 @@ test('Screen shade while presenting: cover the board, then reveal it bit by bit'
   await expect(page.locator('.shade')).toHaveCount(1);
 });
 
-test('Get your room ready: ticks off what is done, takes you there, and can be put away', async ({ page }) => {
+test('Optional classroom setup: ticks off what is done, takes you there, and can be put away', async ({ page }) => {
   page.on('dialog', (d) => d.accept());
   await page.goto('/');
   await page.getByRole('button', { name: /Morning meeting/ }).click();
   await page.getByRole('button', { name: 'Back to all stacks' }).click();
-  const list = page.getByRole('region', { name: 'Get your room ready' });
-  await expect(list).toContainText('0 of 5 done');
+  const list = page.getByRole('region', { name: 'Optional classroom setup' });
+  await expect(list.getByRole('button', { name: 'Add students' })).toBeHidden();
+  await list.locator('summary').press('Enter');
   await list.getByRole('button', { name: 'Add students' }).click();
   await page.getByRole('button', { name: 'Make a class' }).click();
   await page.getByRole('button', { name: 'Add the class list' }).first().click();
@@ -385,13 +386,14 @@ test('Get your room ready: ticks off what is done, takes you there, and can be p
   await page.getByRole('button', { name: 'Save students' }).click();
   await settle(page);
   await page.getByRole('button', { name: 'My stacks' }).first().click();
-  await expect(list).toContainText('1 of 5 done');
+  await list.locator('summary').press('Enter');
+  await expect(list.getByRole('listitem').filter({ hasText: 'Add your class list' })).toContainText('Done');
   await list.getByRole('button', { name: 'Hide this list' }).click();
   await expect(list).toHaveCount(0);
   await settle(page);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'My stacks' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Get your room ready' })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Optional classroom setup' })).toHaveCount(0);
 });
 
 test('Birthdays: set in a profile, a Happy birthday note on the day', async ({ page }) => {

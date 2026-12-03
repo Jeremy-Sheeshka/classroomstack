@@ -1,6 +1,6 @@
 // @offline: after the first visit, Classroom Stack opens and works with no network (D11).
 import { test, expect } from '@playwright/test';
-import { widget } from './helpers.mjs';
+import { addFromCatalog, widget } from './helpers.mjs';
 
 test('@offline opens and works with no network after the first visit', async ({ page, context }) => {
   await page.goto('/');
@@ -15,7 +15,7 @@ test('@offline opens and works with no network after the first visit', async ({ 
   await expect(page.getByRole('heading', { name: 'My stacks' })).toBeVisible();
   await page.getByRole('button', { name: /Morning meeting/ }).click();
   await expect(widget(page, 'timer')).toBeVisible();
-  await page.getByRole('button', { name: 'Add Dice', exact: true }).click();
+  await addFromCatalog(page, 'dice');
   await expect(widget(page, 'dice')).toBeVisible();
   await context.setOffline(false);
 });

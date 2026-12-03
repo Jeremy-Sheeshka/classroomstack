@@ -10,7 +10,7 @@ import { prefs } from '../data/prefs.js';
 import { toast } from '../data/status.js';
 import { t, tx } from '../kit/i18n.js';
 const props = defineProps({ present: { type: Array, default: () => [] } });
-const emit = defineEmits(['add', 'add-saved']);
+const emit = defineEmits(['add', 'add-saved', 'resource']);
 const expanded = ref(true);
 const moreOpen = ref(false);
 
@@ -87,13 +87,18 @@ async function removeSaved(sw) {
   </button>
 
   <!-- toolbar version -->
-  <div v-else class="dock">
+  <div v-else class="dock" :class="{ 'short-dock': mainWidgets.length <= 4 }">
     <div class="dock-row">
+      <button class="dock-tile dock-resource" :title="t('stack.addResource')" @click="emit('resource')">
+        <WidgetIcon name="Briefcase" :size="22" /><span>{{ t('stack.addResource') }}</span>
+      </button>
       <button v-for="wd in mainWidgets" :key="wd.type" class="dock-tile" :class="{ present: isPresent(wd.type) }" :title="tx(wd.name)" :aria-label="t('dock.add', { name: tx(wd.name) })" @click="emit('add', wd)">
         <WidgetIcon :name="wd.icon" :size="24" />
+        <span v-if="mainWidgets.length <= 4">{{ tx(wd.name) }}</span>
       </button>
       <button ref="moreBtn" class="dock-tile dock-more" :class="{ open: moreOpen }" :title="t('dock.allTools')" :aria-label="t('dock.allTools')" :aria-expanded="moreOpen" @click="moreOpen = !moreOpen">
         <WidgetIcon name="3x3 Dot Grid" :size="24" />
+        <span>{{ t('dock.allTools') }}</span>
       </button>
       <button class="dock-collapse" :title="t('dock.collapse')" :aria-label="t('dock.collapse')" @click="expanded = false">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>

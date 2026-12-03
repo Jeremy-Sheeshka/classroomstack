@@ -33,7 +33,10 @@ test('@a11y home (first run) and home with a stack', async ({ page }) => {
 
 test('@a11y a stack with many widgets, and presenting', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: /Indoor recess/ }).or(page.getByRole('button', { name: /Group work/ })).first().click();
+  await page.getByRole('button', { name: 'Templates', exact: true }).click();
+  await page.getByPlaceholder('Search templates').fill('Group work');
+  await page.locator('.tc-card').filter({ has: page.getByText('Group work', { exact: true }) }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Use template' }).click();
   await expect(page.locator('.widget').first()).toBeVisible();
   await audit(page, 'stack view');
   await page.getByRole('button', { name: 'Present', exact: true }).click();
@@ -68,7 +71,7 @@ async function tabTo(page, text, { exact = false, max = 80, back = false } = {})
 test('@a11y keyboard only: make a stack, add a timer, present and stop', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'My stacks' })).toBeVisible();
-  await tabTo(page, 'Blank stack');
+  await tabTo(page, 'New stack', { exact: true });
   await page.keyboard.press('Enter');
   await expect(page.locator('.stack-tabs')).toBeVisible();
   await tabTo(page, 'Add Timer');

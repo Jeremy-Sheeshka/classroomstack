@@ -1,11 +1,10 @@
 # Classroom Stack
 
-The classroom screen for busy teachers. Timers, name pickers, polls, math manipulatives, word games,
-music tools and your own teaching files, arranged into stacks of screens for each class and unit.
+Classroom Stack is a classroom display you can prepare once and teach from again. Put a PDF or picture beside a timer, arrange your screens in lesson order, and reopen the stack for your next class.
 
-Classroom Stack is free, open-source software under AGPL-3.0-only. Use the board in a browser and keep your stacks on the device, with backup files and linked teaching folders. For live activities on pupils’ devices, sync and team sharing, run the same project on a classroom laptop or school server. Every teacher account has the same features.
+**Try it.** Choose **New stack**, then **Add resource**. Pick a file from your computer or Library. Tap **Timer** and drag it beside the file. Use **Add screen** for the next part of the lesson. Its **⋯** menu lets you rename it or move it earlier or later. Choose **Present** to teach. Back in **My stacks**, **Continue where you left off** opens your saved screen. You can rehearse with the [two-gardens handout](docs/etec534/evidence/two-gardens.pdf).
 
-**Try a lesson.** Choose **Paper bridge inquiry** on the first screen or in Templates. Make a prediction on paper or in the drawing space. On the second screen the class can revise its explanation, save the stack and revisit it. The [course evidence pack](docs/etec534/evidence-pack.md) traces how the design changed.
+Classroom Stack is free and open source under AGPL-3.0-only. The lesson above works on one display without an account. A local workspace saves in the same browser at the same address. Use **Settings → Backups** to take a copy elsewhere. You can also self-host the app on a classroom computer or school server. Optional tools and templates are available when a lesson calls for them.
 
 **New here?** [Run it yourself](docs/run-it-yourself.md) goes step by step: on your own computer, with
 students' devices, on your own hardware (no domain name needed), and making your own changes.

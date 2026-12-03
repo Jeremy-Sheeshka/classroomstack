@@ -98,7 +98,7 @@ export function useBoard(stackIdRef) {
 
   // ---- screens
   async function addScreen() {
-    const s = await act(t('undo.addScreen'), () => repo.screens.create(stackIdRef.value));
+    const s = await act(t('undo.addScreen'), () => repo.screens.create(stackIdRef.value, { title: (n) => t('stack.screenNumber', { n }) }));
     if (s) { await loadScreens(); currentScreenId.value = s.id; }
     return s;
   }
@@ -117,7 +117,7 @@ export function useBoard(stackIdRef) {
     }
     return r;
   }
-  const reorderScreens = (ids) => act(t('undo.reorderScreens'), () => repo.screens.reorder(stackIdRef.value, ids));
+  const moveScreen = (screen, offset) => act(t('undo.reorderScreens'), () => repo.screens.move(screen.stackId, screen.id, offset));
 
   function goToScreen(offset) {
     const i = screens.value.findIndex((s) => s.id === currentScreenId.value);
@@ -129,6 +129,6 @@ export function useBoard(stackIdRef) {
   return {
     stack, screens, widgets, currentScreenId, currentScreen, background, visibleWidgets, loaded, reload: load,
     addWidget, commitPlacement, removeWidget, duplicateWidget, bringToFront, sendToBack, setLocked, setTitle, setEveryScreen,
-    addScreen, renameScreen, duplicateScreen, deleteScreen, reorderScreens, goToScreen,
+    addScreen, renameScreen, duplicateScreen, deleteScreen, moveScreen, goToScreen,
   };
 }

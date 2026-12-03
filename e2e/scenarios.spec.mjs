@@ -1,7 +1,7 @@
 // @scenario: busy-teacher scenarios with interaction budgets (progress.md, D08).
 // Each counted action is one click, tap or key press a teacher would make.
 import { test, expect } from '@playwright/test';
-import { newStack, widget, teachingFolder, tinyPdf } from './helpers.mjs';
+import { addFromCatalog, newStack, widget, teachingFolder, tinyPdf } from './helpers.mjs';
 
 function counter() {
   let n = 0;
@@ -60,7 +60,7 @@ test('@scenario S7 present a stack with the keyboard only', async ({ page }) => 
   await newStack(page);
   await page.getByRole('button', { name: 'Add Clock', exact: true }).click();
   await page.getByRole('button', { name: 'Add screen', exact: true }).click();
-  await page.getByRole('button', { name: 'Add Dice', exact: true }).click();
+  await addFromCatalog(page, 'dice');
   await page.locator('.stack-tab').first().click();
   await page.getByRole('button', { name: 'Present', exact: true }).click();
   await expect(page.locator('.stack-view.presenting')).toBeVisible();
@@ -117,7 +117,8 @@ test.describe('on a server', () => {
     expect(made.status()).toBe(201);
     await newStack(page);
     const c = counter();
-    await c.tap(page.getByRole('button', { name: 'Add Poll', exact: true }));
+    await c.tap(page.getByRole('button', { name: 'All tools', exact: true }));
+    await c.tap(page.getByRole('dialog', { name: 'All tools' }).locator('button[data-tool-type="poll"]'));
     const w = widget(page, 'poll');
     await c.tap(w.getByRole('button', { name: 'Yes or no?' }));
     await c.tap(w.getByRole('button', { name: 'Start voting' }));

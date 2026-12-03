@@ -1,6 +1,6 @@
 // Widgets keep what you did to them after a reload (regression: lists in saved data broke widgets).
 import { test, expect } from '@playwright/test';
-import { newStack, widget, drag, settle } from './helpers.mjs';
+import { addFromCatalog, newStack, widget, drag, settle } from './helpers.mjs';
 
 async function reopen(page) {
   await settle(page);
@@ -10,10 +10,10 @@ async function reopen(page) {
 
 test('scoreboard, dice, groups and drawing all survive a reload', async ({ page }, testInfo) => {
   await newStack(page);
-  await page.getByRole('button', { name: 'Add Scoreboard', exact: true }).click();
+  await addFromCatalog(page, 'scoreboard');
   await widget(page, 'scoreboard').getByRole('button', { name: 'Give a point to Team 1' }).click();
   await widget(page, 'scoreboard').getByRole('button', { name: 'Give a point to Team 1' }).click();
-  await page.getByRole('button', { name: 'Add Dice', exact: true }).click();
+  await addFromCatalog(page, 'dice');
   await widget(page, 'dice').getByRole('button', { name: 'More dice' }).click();
   await page.getByRole('button', { name: 'All tools' }).click();
   await page.getByRole('dialog', { name: 'All tools' }).getByRole('button', { name: 'Draw', exact: true }).click();

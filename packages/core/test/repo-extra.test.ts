@@ -106,6 +106,24 @@ describe('files', () => {
 });
 
 describe('screens', () => {
+  it('moves only the chosen screen, respects both ends, and keeps its widgets attached', async () => {
+    const repo = createRepo(createMemoryStore());
+    const { stack, screen } = await repo.stacks.create({ firstScreenTitle: 'Écran 1' });
+    const second = await repo.screens.create(stack.id, { title: (n) => `Écran ${n}` });
+    const third = await repo.screens.create(stack.id);
+    await repo.widgets.add({ stackId: stack.id, screenId: second.id, type: 'timer', w: 340, h: 260 });
+    const titles = async () => (await repo.screens.list(stack.id)).map((s) => s.title);
+    await repo.screens.move(stack.id, second.id, -1);
+    await repo.screens.move(stack.id, second.id, -1);
+    expect(await titles()).toEqual(['Écran 2', 'Écran 1', 'Screen 3']);
+    await repo.screens.trash(third.id);
+    await repo.screens.move(stack.id, third.id, -1);
+    await repo.screens.move(stack.id, screen.id, 1);
+    await repo.screens.move(stack.id, second.id, 1);
+    expect(await titles()).toEqual(['Écran 1', 'Écran 2']);
+    expect((await repo.widgets.list(stack.id))[0]?.screenId).toBe(second.id);
+  });
+
   it('a stack keeps at least one screen; a deleted screen can come back', async () => {
     const repo = createRepo(createMemoryStore());
     const { stack, screen } = await repo.stacks.create({ title: 'S' });

@@ -19,9 +19,8 @@ import { repo } from '../data/repo.js';
 import { useLive } from '../data/live.js';
 const props = defineProps({ loaded: { type: Boolean, default: true }, stacks: { type: Array, default: () => [] }, classes: { type: Array, default: () => [] }, screenCounts: { type: Object, default: () => ({}) }, lastPlace: Object });
 const emit = defineEmits(['open', 'new', 'new-class', 'rename-class', 'rename-stack', 'rename-unit', 'move-stack', 'set-unit', 'set-notes', 'unit-notes', 'use-template', 'present', 'nav']);
-// The first run offers six starter templates. They load only for a teacher with no stacks yet, once
-// the stacks have been read (so a returning teacher never sees the first run flash past).
-const FIRST_RUN_IDS = ['daily-morning-meeting', 'stem-paper-bridge', 'classroom-group-work', 'brain-break-dice', 'daily-exit-ticket', 'math-number-talk'];
+// Two examples on first visit. The full collection lives in Templates.
+const FIRST_RUN_IDS = ['daily-morning-meeting', 'stem-paper-bridge'];
 const firstRunShown = computed(() => props.loaded && props.stacks.length === 0);
 const starters = shallowRef([]);
 watch(firstRunShown, (on) => {
@@ -70,12 +69,11 @@ function editUnitNotes(folder, unit) { const n = window.prompt(t('home.unitNotes
       </div>
       <div class="board-head-actions">
         <button class="btn-ghost" @click="emit('new-class')"><WidgetIcon name="plus" :size="14" />{{ t('home.newClass') }}</button>
-        <button class="btn-primary" @click="emit('new')"><WidgetIcon name="plus" :size="14" />{{ t('home.newStack') }}</button>
+        <button v-if="loaded && !firstRunShown" class="btn-primary" @click="emit('new')"><WidgetIcon name="plus" :size="14" />{{ t('home.newStack') }}</button>
       </div>
     </div>
 
     <BackupReminder />
-    <TipLine />
 
     <TodayPanel :stacks="stacks" @open="(id) => emit('open', id)" @present="(id) => emit('present', id)">
     <section v-if="lastPlace" class="continue" :aria-label="t('home.continue')">
@@ -94,20 +92,18 @@ function editUnitNotes(folder, unit) { const n = window.prompt(t('home.unitNotes
     </template>
     </TodayPanel>
 
-    <GetReady v-if="loaded && stacks.length > 0" @nav="(id) => emit('nav', id)" />
-
     <section v-if="firstRunShown" class="first-run" aria-labelledby="first-run-title">
-      <h3 id="first-run-title">{{ t('home.firstRunTitle') }}</h3>
-      <p class="tc-sub">{{ t('home.firstRunText') }}</p>
+      <div class="first-lesson">
+        <h3 id="first-run-title">{{ t('home.firstRunTitle') }}</h3>
+        <p>{{ t('home.firstRunText') }}</p>
+        <button class="btn-primary" @click="emit('new')"><WidgetIcon name="plus" :size="16" />{{ t('home.newStack') }}</button>
+      </div>
+      <h3 class="examples-title">{{ t('home.exampleStacks') }}</h3>
       <div class="first-grid">
         <button v-for="tpl in FIRST_RUN" :key="tpl.id" class="first-card" @click="emit('use-template', tpl)">
           <CardPreview :preview="previewOfTemplate(localPayload(tpl))" />
           <strong>{{ tx(tpl.name) }}</strong>
           <span>{{ tx(tpl.description) }}</span>
-        </button>
-        <button class="first-card blank" @click="emit('new')">
-          <strong>{{ t('home.blank') }}</strong>
-          <span>{{ t('home.blankText') }}</span>
         </button>
       </div>
     </section>
@@ -178,6 +174,8 @@ function editUnitNotes(folder, unit) { const n = window.prompt(t('home.unitNotes
         </div>
       </div>
     </div>
+    <GetReady v-if="loaded && stacks.length > 0" @nav="(id) => emit('nav', id)" />
+    <TipLine />
     <div class="board-foot"><button class="link-btn" @click="ui.deleted = true">{{ t('home.recentlyDeleted') }}</button></div>
   </main>
 </template>
@@ -192,13 +190,16 @@ function editUnitNotes(folder, unit) { const n = window.prompt(t('home.unitNotes
 .deck-thumb:focus-visible { outline-offset: -4px; }
 .continue-actions { display: flex; gap: 8px; flex: none; }
 .resume-screen { margin-top: 8px; text-align: start; }
-.first-run h3 { font: 700 18px/1.2 var(--font-head); margin-bottom: 4px; }
-.first-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 14px; }
+.first-lesson { padding: clamp(18px, 3vw, 32px); border: 1px solid var(--line); border-radius: 18px; background: var(--signal-soft); }
+.first-lesson h3 { font: 700 clamp(22px, 3vw, 32px)/1.15 var(--font-head); color: var(--ink); }
+.first-lesson p { max-width: 52ch; margin: 8px 0 16px; color: var(--ink); line-height: 1.5; }
+.first-lesson .btn-primary { min-height: 44px; }
+.examples-title { font: 700 18px/1.2 var(--font-head); margin: 24px 0 12px; }
+.first-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); max-width: 720px; gap: 12px; margin-bottom: 22px; }
 .first-card { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-sm); }
 .first-card:hover { border-color: var(--signal); box-shadow: var(--shadow-md); }
 .first-card strong { font: 700 16px/1.2 var(--font-head); color: var(--ink); }
 .first-card span { font-size: 13.5px; color: var(--muted); line-height: 1.4; }
-.first-card.blank { border-style: dashed; }
 .board-foot { margin-top: 28px; padding-bottom: 20px; }
 .link-btn { font-size: 13px; color: var(--muted); text-decoration: underline; }
 .link-btn:hover { color: var(--ink); }

@@ -2,6 +2,7 @@
 // same address, so the stacks made before are still there; a student's device votes in a poll at the
 // network address (here 127.0.0.1 stands in for the laptop's address on the classroom network).
 import { test, expect } from '@playwright/test';
+import { addFromCatalog } from './helpers.mjs';
 import { spawnSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
 
@@ -43,7 +44,7 @@ test('the launcher, then classroom network mode at the same address: the stacks 
 
     // a live poll, joined from a phone at the network address
     await page.locator('.deck-card', { hasText: 'Morning meeting' }).click();
-    await page.getByRole('button', { name: 'Add Poll', exact: true }).click();
+    await addFromCatalog(page, 'poll');
     const w = page.locator('.widget[data-widget-type="poll"]');
     await w.getByRole('button', { name: 'Yes or no?' }).click();
     await w.getByRole('button', { name: 'Start voting' }).click();

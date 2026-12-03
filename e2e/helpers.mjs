@@ -35,6 +35,11 @@ export async function newStack(page) {
   await expect(page.locator('.stack-tabs')).toBeVisible();
 }
 
+export async function addFromCatalog(page, type) {
+  await page.getByRole('button', { name: 'All tools', exact: true }).click();
+  await page.getByRole('dialog', { name: 'All tools' }).locator(`button[data-tool-type="${type}"]`).click();
+}
+
 export function widget(page, type) {
   return page.locator(`.widget[data-widget-type="${type}"]`);
 }
