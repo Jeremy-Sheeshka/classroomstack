@@ -2,7 +2,11 @@
 
 This is the single source of truth for building Classroom Stack to launch. It's written so a brand-new session can pick up from here: read **Resume here**, then follow **The loop**.
 
-## Current work · 2 December 2026
+## Current work · 3 December 2026
+
+The four accepted course-informed changes are in the app. The participation roster stays on the teacher’s desk during projection. New bridge lessons invite different results. Downloaded tallies explain missing marks. Class quiz offers teacher-paced discussion and explicit timed competition. The next product proposal is an offline, spoken route through the same quiz questions. [Editable five-minute talk](docs/etec534/presentation.md) · [Decision record and next options](docs/etec534/recommendations.md#after-the-four-changes)
+
+## 2 December 2026
 
 The subsequent course reading review follows one participation mark from the teacher’s device to the projected board and the CSV. Four design proposals are ready for the author’s consideration. [Reading review](docs/etec534/lens-review.md#a-tally-at-the-desk-on-the-wall-and-in-a-spreadsheet) · [Proposals](docs/etec534/recommendations.md#four-proposals-from-the-readings)
 
