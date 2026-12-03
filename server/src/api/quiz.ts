@@ -1,6 +1,4 @@
-// The class quiz game: the teacher's questions on the board, students answering from their own devices
-// with a nickname, timed questions, points for a right answer (more for a quick one), a leaderboard
-// after each question and a podium at the end. It lives in a room (rooms.ts), in memory only.
+// A teacher-paced discussion or a timed competition. Room state lives in memory.
 import { z } from 'zod';
 
 export const QuizQuestion = z.object({
@@ -12,13 +10,15 @@ export const QuizQuestion = z.object({
 export type Question = z.infer<typeof QuizQuestion>;
 export const QuizQuestions = z.array(QuizQuestion).min(1, 'Add at least one question.').max(50);
 
-export interface Player { name: string; score: number; answers: Map<number, { option: number; ms: number; points: number }> }
-export interface Quiz { questions: Question[]; index: number; phase: 'lobby' | 'question' | 'reveal' | 'end'; startedAt: number; players: Map<string, Player> }
+export const QuizMode = z.enum(['discussion', 'competition']);
+type Mode = z.infer<typeof QuizMode>;
+export interface Player { name?: string; score?: number; answers: Map<number, { option: number; ms?: number; points?: number }> }
+export interface Quiz { mode: Mode; questions: Question[]; index: number; phase: 'lobby' | 'question' | 'reveal' | 'end'; startedAt: number; players: Map<string, Player> }
 
 export const MAX_PLAYERS = 60;
 const GRACE_MS = 1500; // a tap just as time runs out still counts
 
-export const newQuiz = (questions: Question[]): Quiz => ({ questions, index: -1, phase: 'lobby', startedAt: 0, players: new Map() });
+export const newQuiz = (questions: Question[], mode: Mode = 'competition'): Quiz => ({ mode, questions, index: -1, phase: 'lobby', startedAt: 0, players: new Map() });
 
 /** A right answer scores 500, plus up to 500 more for answering quickly; a wrong one scores nothing. */
 export function points(correct: boolean, ms: number, seconds: number) {
@@ -35,14 +35,18 @@ export function cleanName(name: string) {
 export type JoinResult = { ok: true } | { ok: false; code: 'bad_name' | 'name_taken' | 'full' | 'over' };
 export function join(quiz: Quiz, voter: string, name: string): JoinResult {
   if (quiz.phase === 'end') return { ok: false, code: 'over' };
-  const clean = cleanName(name);
-  if (!clean) return { ok: false, code: 'bad_name' };
-  const taken = [...quiz.players.entries()].some(([v, p]) => v !== voter && p.name.toLocaleLowerCase() === clean.toLocaleLowerCase());
-  if (taken) return { ok: false, code: 'name_taken' };
   const me = quiz.players.get(voter);
-  if (me) { me.name = clean; return { ok: true }; }
-  if (quiz.players.size >= MAX_PLAYERS) return { ok: false, code: 'full' };
-  quiz.players.set(voter, { name: clean, score: 0, answers: new Map() });
+  if (!me && quiz.players.size >= MAX_PLAYERS) return { ok: false, code: 'full' };
+  const player: Player = me ?? { answers: new Map() };
+  if (quiz.mode === 'competition') {
+    const clean = cleanName(name);
+    if (!clean) return { ok: false, code: 'bad_name' };
+    const taken = [...quiz.players.entries()].some(([v, p]) => v !== voter && p.name?.toLocaleLowerCase() === clean.toLocaleLowerCase());
+    if (taken) return { ok: false, code: 'name_taken' };
+    player.name = clean;
+    player.score ??= 0;
+  }
+  quiz.players.set(voter, player);
   return { ok: true };
 }
 
@@ -53,12 +57,16 @@ export function answer(quiz: Quiz, voter: string, option: number, now: number): 
   if (quiz.phase !== 'question') return { ok: false, code: 'not_now' };
   const q = quiz.questions[quiz.index]!;
   if (option < 0 || option >= q.options.length) return { ok: false, code: 'invalid' };
-  const ms = now - quiz.startedAt;
-  if (ms > q.seconds * 1000 + GRACE_MS) return { ok: false, code: 'too_late' };
   if (me.answers.has(quiz.index)) return { ok: false, code: 'answered' };
-  const p = points(option === q.answer, Math.min(ms, q.seconds * 1000), q.seconds);
-  me.answers.set(quiz.index, { option, ms, points: p });
-  me.score += p;
+  if (quiz.mode === 'competition') {
+    const ms = now - quiz.startedAt;
+    if (ms > q.seconds * 1000 + GRACE_MS) return { ok: false, code: 'too_late' };
+    const p = points(option === q.answer, Math.min(ms, q.seconds * 1000), q.seconds);
+    me.answers.set(quiz.index, { option, ms, points: p });
+    me.score = (me.score ?? 0) + p;
+  } else {
+    me.answers.set(quiz.index, { option });
+  }
   return { ok: true };
 }
 
@@ -73,13 +81,19 @@ export function step(quiz: Quiz, to: 'start' | 'reveal' | 'next' | 'end' | 'rest
   if (to === 'end' && quiz.phase !== 'end') { quiz.phase = 'end'; return true; }
   if (to === 'restart') {
     quiz.index = -1; quiz.phase = 'lobby'; quiz.startedAt = 0;
-    for (const p of quiz.players.values()) { p.score = 0; p.answers.clear(); }
+    for (const p of quiz.players.values()) { if (quiz.mode === 'competition') p.score = 0; p.answers.clear(); }
     return true;
   }
   return false;
 }
 
-export const leaderboard = (quiz: Quiz) => [...quiz.players.values()].map((p) => ({ name: p.name, score: p.score })).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+export function leaderboard(quiz: Quiz) {
+  const rows = [];
+  for (const player of quiz.players.values()) {
+    if (player.name !== undefined && player.score !== undefined) rows.push({ name: player.name, score: player.score });
+  }
+  return rows.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+}
 
 function current(quiz: Quiz) {
   const q = quiz.questions[quiz.index];
@@ -90,14 +104,15 @@ function current(quiz: Quiz) {
   return { q, counts, answered };
 }
 
-/** What the board shows (the teacher's view): everything. */
+/** Response totals appear on the discussion board once the teacher opens the discussion. */
 export function forBoard(quiz: Quiz, now: number) {
   const c = current(quiz);
+  const timed = quiz.mode === 'competition';
   return {
-    phase: quiz.phase, index: quiz.index, total: quiz.questions.length, startedAt: quiz.startedAt, now,
-    players: leaderboard(quiz),
-    question: c ? { q: c.q.q, options: c.q.options, seconds: c.q.seconds, answer: quiz.phase === 'reveal' ? c.q.answer : null } : null,
-    counts: c ? c.counts : null,
+    mode: quiz.mode, phase: quiz.phase, index: quiz.index, total: quiz.questions.length, playerCount: quiz.players.size,
+    ...(timed ? { startedAt: quiz.startedAt, now, players: leaderboard(quiz) } : {}),
+    question: c ? { q: c.q.q, options: c.q.options, ...(timed ? { seconds: c.q.seconds } : {}), answer: quiz.phase === 'reveal' ? c.q.answer : null } : null,
+    counts: c && (timed || quiz.phase === 'reveal') ? c.counts : null,
     answered: c ? c.answered : 0,
   };
 }
@@ -106,17 +121,26 @@ export function forBoard(quiz: Quiz, now: number) {
 export function forDevice(quiz: Quiz, voter: string | null, now: number) {
   const q = quiz.questions[quiz.index];
   const me = voter ? quiz.players.get(voter) : undefined;
-  const board = leaderboard(quiz);
   const mine = me && me.answers.get(quiz.index);
+  const common = { mode: quiz.mode, phase: quiz.phase, index: quiz.index, total: quiz.questions.length, players: quiz.players.size };
+  if (quiz.mode === 'discussion') {
+    const showing = q && quiz.phase === 'reveal';
+    return {
+      ...common,
+      question: q && quiz.phase === 'question' ? { q: q.q, options: q.options } : null,
+      reveal: showing ? { q: q.q, options: q.options, answer: q.answer, counts: current(quiz)!.counts } : null,
+      you: me ? { answered: !!mine, choice: mine?.option ?? null } : null,
+    };
+  }
+  const board = leaderboard(quiz);
   return {
-    phase: quiz.phase, index: quiz.index, total: quiz.questions.length,
+    ...common,
     question: q && quiz.phase === 'question' ? { q: q.q, options: q.options, seconds: q.seconds, left: Math.max(0, q.seconds * 1000 - (now - quiz.startedAt)) } : null,
     reveal: q && quiz.phase === 'reveal' ? { q: q.q, options: q.options, answer: q.answer } : null,
     you: me ? {
       name: me.name, score: me.score, rank: board.findIndex((p) => p.name === me.name) + 1, answered: !!mine,
-      last: quiz.phase === 'reveal' || quiz.phase === 'end' ? (mine ? { correct: mine.points > 0, points: mine.points } : null) : null,
+      last: quiz.phase === 'reveal' || quiz.phase === 'end' ? (mine ? { correct: mine.option === q?.answer, points: mine.points } : null) : null,
     } : null,
-    players: quiz.players.size,
     podium: quiz.phase === 'end' ? board.slice(0, 3) : null,
   };
 }

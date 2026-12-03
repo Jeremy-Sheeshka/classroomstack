@@ -1,9 +1,8 @@
 <script setup>
 // The student page for live polls, exit tickets, word clouds, quiz games and buzzers: type the code from
 // the teacher's screen, then tap a choice (a poll), write a few words (an exit ticket), send up to three
-// words (a word cloud), choose a nickname and answer the questions as they come up (a quiz game), or
-// give your name and buzz when you know (buzzers).
-// No account and no name: a vote is a random id kept on this device, and the choice.
+// words (a word cloud), join a quiz discussion or competition, or give a name and buzz.
+// A random device identifier associates a response with its sender. Only competitions and buzzers ask for a nickname.
 import { ref, computed, onUnmounted } from 'vue';
 import { t, currentLocale } from '../kit/i18n.js';
 
@@ -15,13 +14,16 @@ const choice = ref(null);
 const answer = ref('');
 const loading = ref(false);
 let timer = null;
+let deviceId;
 
 function voter() {
-  try {
-    let v = localStorage.getItem('classroomstack.voter');
-    if (!v) { v = crypto.randomUUID(); localStorage.setItem('classroomstack.voter', v); }
-    return v;
-  } catch { return 'device-' + Math.random().toString(36).slice(2, 14); }
+  if (deviceId) return deviceId;
+  try { deviceId = localStorage.getItem('classroomstack.voter'); } catch { /* storage may be disabled */ }
+  if (!deviceId) {
+    deviceId = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+    try { localStorage.setItem('classroomstack.voter', deviceId); } catch { /* keep this tab's ID for the session */ }
+  }
+  return deviceId;
 }
 async function call(method, path, body) {
   const res = await fetch('/api/v1/join/' + path, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
@@ -50,7 +52,9 @@ function keepUp() {
   clearInterval(timer);
   timer = setInterval(async () => {
     try {
+      const previous = poll.value;
       const p = await call('GET', code.value + '?voter=' + voter());
+      if (poll.value !== previous) return;
       if (poll.value && p.version !== poll.value.version && step.value === 'done' && p.open) { step.value = 'poll'; choice.value = null; answer.value = ''; }
       poll.value = p;
     } catch (e) {
@@ -68,16 +72,20 @@ async function vote(i) {
     error.value = e.message;
   }
 }
-// ---- a quiz game: a nickname, then the questions as they come up on the board
+// ---- quiz participation: discussion joins directly; competition and buzzers use a nickname
 const nickname = ref('');
 const quiz = computed(() => (poll.value && poll.value.quiz) || null);
+const discussion = computed(() => quiz.value?.mode === 'discussion');
 async function setName() {
   error.value = '';
-  try { poll.value = await call('POST', code.value + '/name', { voter: voter(), name: nickname.value }); } catch (e) { error.value = e.message; }
+  try { poll.value = await call('POST', code.value + '/name', { voter: voter(), name: discussion.value ? '' : nickname.value }); } catch (e) { error.value = e.message; }
 }
 async function pick(i) {
   error.value = '';
-  try { await call('POST', code.value + '/vote', { voter: voter(), option: i }); poll.value = await call('GET', code.value + '?voter=' + voter()); } catch (e) { error.value = e.message; }
+  try {
+    await call('POST', code.value + '/vote', { voter: voter(), option: i, version: poll.value.version });
+    poll.value = await call('GET', code.value + '?voter=' + voter());
+  } catch (e) { error.value = e.code === 'question_changed' ? t('join.quiz.changed') : e.message; }
 }
 const SHAPES = ['▲', '◆', '●', '■'];
 const COLOURS = ['#E23B2E', '#2B5CE6', '#B07F00', '#12A05A'];
@@ -185,7 +193,15 @@ if (code.value.length === 6) enter();
 
       <!-- a quiz game -->
       <template v-else-if="step === 'quiz' && quiz">
-        <template v-if="!quiz.you">
+        <template v-if="discussion && quiz.phase === 'end'">
+          <h1>{{ t('join.quiz.discussed') }}</h1>
+        </template>
+        <template v-else-if="!quiz.you && discussion">
+          <h1>{{ t('join.quiz.discuss') }}</h1>
+          <p class="join-sub">{{ t('join.quiz.discussionHelp') }}</p>
+          <button class="join-btn" @click="setName">{{ t('join.quiz.joinDiscussion') }}</button>
+        </template>
+        <template v-else-if="!quiz.you">
           <h1>{{ t('join.quiz.nameTitle') }}</h1>
           <p class="join-sub">{{ t('join.quiz.nameSub') }}</p>
           <input v-model="nickname" class="join-name" maxlength="20" autocomplete="off" :aria-label="t('join.quiz.name')" :placeholder="t('join.quiz.name')" @keyup.enter="setName" />
@@ -193,16 +209,22 @@ if (code.value.length === 6) enter();
         </template>
         <template v-else-if="quiz.phase === 'lobby'">
           <div class="join-check" aria-hidden="true">&#10003;</div>
-          <h1>{{ t('join.quiz.in', { name: quiz.you.name }) }}</h1>
+          <h1>{{ discussion ? t('join.quiz.ready') : t('join.quiz.in', { name: quiz.you.name }) }}</h1>
           <p class="join-sub">{{ t('join.quiz.watch') }}</p>
         </template>
         <template v-else-if="quiz.phase === 'question' && quiz.question">
           <p class="join-sub">{{ t('join.quiz.of', { n: quiz.index + 1, total: quiz.total }) }}</p>
           <h1>{{ quiz.question.q }}</h1>
-          <p v-if="quiz.you.answered" class="join-locked" role="status">{{ t('join.quiz.locked') }}</p>
-          <div v-else class="join-quiz">
-            <button v-for="(o, i) in quiz.question.options" :key="i" class="join-quiz-opt" :style="{ background: COLOURS[i] }" @click="pick(i)"><span aria-hidden="true">{{ SHAPES[i] }}</span> {{ o }}</button>
+          <p v-if="quiz.you.answered" class="join-locked" role="status">{{ t(discussion ? 'join.quiz.received' : 'join.quiz.locked') }}</p>
+          <div v-if="!quiz.you.answered || discussion" class="join-quiz" :class="{ discussion }">
+            <button v-for="(o, i) in quiz.question.options" :key="i" class="join-quiz-opt" :style="discussion ? {} : { background: COLOURS[i] }" :disabled="quiz.you.answered" :aria-pressed="discussion ? quiz.you.choice === i : undefined" @click="pick(i)"><span aria-hidden="true">{{ SHAPES[i] }}</span> {{ o }}</button>
           </div>
+        </template>
+        <template v-else-if="discussion && quiz.phase === 'reveal'">
+          <h1>{{ quiz.reveal.q }}</h1>
+          <p class="join-feedback" role="status">{{ t('join.quiz.answerWas', { answer: quiz.reveal.options[quiz.reveal.answer] }) }}</p>
+          <ul class="join-distribution" :aria-label="t('join.quiz.results')"><li v-for="(o, i) in quiz.reveal.options" :key="i"><span>{{ o }}</span><span>{{ t('join.quiz.responses', { n: quiz.reveal.counts[i] }) }}</span></li></ul>
+          <p>{{ t('join.quiz.reasoning') }}</p>
         </template>
         <template v-else-if="quiz.phase === 'reveal'">
           <div class="join-result" :class="{ right: quiz.you.last && quiz.you.last.correct }" aria-hidden="true">{{ quiz.you.last && quiz.you.last.correct ? '✓' : '✗' }}</div>
@@ -243,7 +265,7 @@ if (code.value.length === 6) enter();
 
       <!-- the poll ended -->
       <template v-else>
-        <h1>{{ poll && poll.kind === 'quiz' ? t('join.quiz.ended') : poll && poll.kind === 'buzz' ? t('join.buzz.ended') : t('join.ended') }}</h1>
+        <h1>{{ poll && poll.kind === 'quiz' ? t(discussion ? 'join.quiz.discussed' : 'join.quiz.ended') : poll && poll.kind === 'buzz' ? t('join.buzz.ended') : t('join.ended') }}</h1>
         <button class="join-btn" @click="leave">{{ poll && poll.kind === 'quiz' ? t('join.quiz.another') : t('join.another') }}</button>
       </template>
     </div>
@@ -273,6 +295,12 @@ if (code.value.length === 6) enter();
 .join-name:focus { border-color: var(--signal); }
 .join-quiz { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .join-quiz-opt { min-height: 96px; border-radius: 16px; color: #fff; font: 800 17px/1.2 var(--font-head); padding: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+.discussion .join-quiz-opt { color: var(--ink); background: var(--surface); border: 2px solid var(--line-strong); overflow-wrap: anywhere; min-width: 0; }
+.discussion .join-quiz-opt[aria-pressed="true"] { background: var(--signal-soft); border-color: var(--signal); }
+.join-feedback { font-weight: 700; color: var(--signal-ink); }
+.join-distribution { list-style: none; padding: 0; }
+.join-distribution li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.join-distribution li span:last-child { flex: none; color: var(--muted); }
 .join-locked { font: 700 18px var(--font-head); color: var(--signal-ink); text-align: center; padding: 16px; border-radius: 14px; background: var(--lavender); }
 .join-result { width: 64px; height: 64px; border-radius: 50%; background: #FBE9EC; color: #B0263B; display: grid; place-items: center; font-size: 32px; font-weight: 800; margin: 0 auto; }
 .join-result.right { background: var(--mint); color: #0F6A3C; }

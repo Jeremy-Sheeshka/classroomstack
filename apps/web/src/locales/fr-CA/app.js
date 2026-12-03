@@ -27,6 +27,16 @@ export default {
    "done": "Merci! Tes mots sont au tableau."
   },
   "quiz": {
+   "discuss": "Discuter ensemble",
+   "discussionHelp": "Participe sans donner de surnom. Quand ton enseignante ou ton enseignant affiche les réponses, la classe voit combien d’appareils ont servi à choisir chaque réponse.",
+   "joinDiscussion": "Participer à la discussion",
+   "ready": "Tu participes à la discussion.",
+   "received": "Ta réponse est enregistrée. Tu peux expliquer ton choix.",
+   "changed": "La classe est passée à la suite avant de recevoir ta réponse.",
+   "results": "Réponses de la classe",
+   "responses": { "one": "{n} réponse", "other": "{n} réponses" },
+   "reasoning": "Comment as-tu choisi ta réponse?",
+   "discussed": "Discussion terminée",
    "nameTitle": "Choisis un surnom",
    "nameSub": "Il s'affiche au tableau, alors choisis-en un gentil. Ton enseignant ou ton enseignante le voit aussi.",
    "name": "Surnom",

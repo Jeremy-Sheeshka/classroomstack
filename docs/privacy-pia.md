@@ -48,10 +48,8 @@ lists, attendance and behaviour collections stay on the device unless the teache
 
 - Students go to the join page and type a 6-digit code. For polls, exit tickets and word clouds they're
   never asked for names.
-- For the Class quiz and buzzers, each student types a name to show on the board (letters and numbers,
-  up to 20; a nickname is fine, and teachers can ask for one). It's kept with the answers, in memory.
-- Their device sends the answer and a random id kept on that device (so a second answer replaces the
-  first). No cookies.
+- In a quiz discussion the room keeps one choice per device per question. The teacher reveals the distribution. Timed quiz competitions keep a nickname, response timing and points. Buzzers also ask for a name.
+- A random browser identifier associates answers with a device. A poll or open exit ticket allows revisions. In either quiz mode a device can submit once per question.
 - Answers and names are kept in the server's memory only, never written to disk, and are gone when the
   teacher ends the room or after two idle hours on the next room lookup or creation (`server/src/api/rooms.ts`, `server/src/api/quiz.ts`).
 - A wrong code is rate-limited per network address, so codes can't be guessed.

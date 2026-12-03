@@ -64,6 +64,33 @@ describe('quiz rules', () => {
     expect(() => QuizQuestions.parse([{ q: 'Q', options: ['a', 'b'], answer: 3 }])).toThrow(/right answer/);
     expect(QuizQuestions.parse([{ q: 'Q', options: ['a', 'b'], answer: 1 }])[0]!.seconds).toBe(20);
   });
+  it('keeps discussion open across fast, slow and untimed answers, revealing only on teacher action', () => {
+    const quiz = newQuiz(QS, 'discussion');
+    for (const id of ['fast', 'slow', 'later']) expect(join(quiz, id, 'unused nickname')).toEqual({ ok: true });
+    step(quiz, 'start', 0);
+    for (const [id, time] of [['fast', 1_000], ['slow', 15_000], ['later', 90_000]] as const) {
+      expect(answer(quiz, id, 0, time)).toEqual({ ok: true });
+      expect(quiz.players.get(id)).toEqual({ answers: new Map([[0, { option: 0 }]]) });
+    }
+    expect(answer(quiz, 'fast', 1, 99_000)).toMatchObject({ code: 'answered' });
+    const board = forBoard(quiz, 100_000);
+    expect(board).toMatchObject({ mode: 'discussion', phase: 'question', answered: 3, playerCount: 3, counts: null });
+    for (const k of ['players', 'startedAt', 'question.seconds']) expect(board).not.toHaveProperty(k);
+    expect(forDevice(quiz, 'fast', 100_000).reveal).toBeNull();
+    step(quiz, 'reveal', 101_000);
+    const phone = forDevice(quiz, 'fast', 101_000);
+    expect(phone).toEqual(forDevice(quiz, 'later', 101_000));
+    expect(phone).toMatchObject({ reveal: { answer: 0, counts: [3, 0, 0] }, you: { answered: true, choice: 0 } });
+    expect(forBoard(quiz, 101_000).counts).toEqual([3, 0, 0]);
+    for (const k of ['you.rank', 'you.score', 'you.name', 'podium']) expect(phone).not.toHaveProperty(k);
+    expect(answer(quiz, 'fast', 1, 102_000)).toMatchObject({ code: 'not_now' });
+    step(quiz, 'next', 103_000);
+    expect(forDevice(quiz, 'fast', 103_000)).toMatchObject({ phase: 'question', index: 1, you: { answered: false } });
+    step(quiz, 'end', 104_000);
+    expect(forDevice(quiz, 'fast', 104_000)).not.toHaveProperty('podium');
+    step(quiz, 'restart', 105_000);
+    expect(quiz.players.get('fast')).toEqual({ answers: new Map() });
+  });
 });
 
 describe('the quiz in a room', () => {
@@ -86,5 +113,18 @@ describe('the quiz in a room', () => {
     expect(board.quiz).toMatchObject({ phase: 'reveal', counts: [1, 0, 0], question: { answer: 0 } });
     expect(board.quiz.players[0].name).toBe('Ava');
     expect((await call('PATCH', `/api/v1/rooms/${room.code}`, { quiz: 'start' }, cookie)).status).toBe(409); // not from here
+    // Reopening this widget in the other mode requires a fresh join on the same code.
+    const discussion = await t('POST', '/api/v1/rooms', { kind: 'quiz', widgetId: 'w-quiz', questions: QS, mode: 'discussion' });
+    expect(discussion).toMatchObject({ code: room.code, quiz: { mode: 'discussion', playerCount: 0 } });
+    const rejoin = await call('POST', `/api/v1/join/${room.code}/name`, { voter: 'device-ava-1', name: '' });
+    expect(await rejoin.json()).toMatchObject({ quiz: { mode: 'discussion', you: { answered: false } } });
+    const firstQuestion = await t('PATCH', `/api/v1/rooms/${room.code}`, { quiz: 'start' });
+    await t('PATCH', `/api/v1/rooms/${room.code}`, { quiz: 'reveal' });
+    await t('PATCH', `/api/v1/rooms/${room.code}`, { quiz: 'next' });
+    const stale = await call('POST', `/api/v1/join/${room.code}/vote`, { voter: 'device-ava-1', version: firstQuestion.version, option: 0 });
+    expect(stale.status).toBe(409);
+    expect((await t('GET', `/api/v1/rooms/${room.code}`)).quiz.answered).toBe(0);
+    const competition = await t('POST', '/api/v1/rooms', { kind: 'quiz', widgetId: 'w-quiz', questions: QS, mode: 'competition' });
+    expect(competition.quiz.players).toEqual([]);
   });
 });

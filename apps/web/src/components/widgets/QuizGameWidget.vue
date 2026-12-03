@@ -1,9 +1,6 @@
 <script setup>
-// Class quiz game: the teacher's questions on the board, answered from students' own devices with a
-// nickname (no accounts). Each question is timed; a right answer scores more the quicker it comes;
-// the answer, the counts and the top five come after each question, and a podium at the end. Needs a
-// Classroom Stack server (a school's server or the classroom network mode on the teacher's laptop).
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+// The same question set can support a teacher-paced discussion or a timed competition.
+import { ref, computed, inject, nextTick, watch, onUnmounted } from 'vue';
 import { useWidgetState } from '../../kit/widgetState.js';
 import { account, api } from '../../data/account.js';
 import { parseQuiz } from '../../kit/data/quizgame.js';
@@ -12,62 +9,90 @@ import JoinPanel from './parts/JoinPanel.vue';
 import { t, tl } from '../../kit/i18n.js';
 
 const props = defineProps({ widget: Object });
+const projector = inject('projectorWindow', ref(false));
 const s = useWidgetState(props, { lines: tl('widgets.quizGame.starter'), seconds: 20, room: '' });
 const canGoLive = computed(() => account.status === 'signed-in' && !account.offline);
 const questions = computed(() => parseQuiz(s.lines, s.seconds, s.lines.length + 7));
 
 // ---- the room: the board asks every second while a game is on
-const room = ref(null); // { code, quiz: { phase, index, total, startedAt, now, players, question, counts, answered } }
+const room = ref(null);
 const error = ref('');
+const opening = ref(false);
+const phaseAction = ref(null);
 const skew = ref(0); // the server's clock minus this one's, for the countdown
 let poller = null;
-async function refresh() {
+async function refresh(code) {
   try {
-    const r = await api('GET', '/rooms/' + s.room);
-    skew.value = r.quiz.now - Date.now();
+    const r = await api('GET', '/rooms/' + code);
+    if (s.room !== code || (room.value?.code === code && r.version < room.value.version)) return;
+    if (r.quiz.now != null) skew.value = r.quiz.now - Date.now();
     room.value = r;
-  } catch (e) { if (e && e.code === 'room_ended') { stopPolling(); room.value = null; s.room = ''; } }
+  } catch (e) { if (s.room === code && e.code === 'room_ended') { room.value = null; if (!projector.value) s.room = ''; } }
 }
 function stopPolling() { clearInterval(poller); poller = null; }
-function follow() { stopPolling(); refresh(); poller = setInterval(refresh, 1000); }
-onMounted(() => { if (s.room) follow(); });
+watch(() => s.room, (code) => {
+  stopPolling();
+  if (room.value?.code !== code) room.value = null;
+  if (code) { refresh(code); poller = setInterval(() => refresh(code), 1000); }
+}, { immediate: true });
 onUnmounted(stopPolling);
-async function open() {
+async function open(mode) {
+  if (opening.value) return;
+  opening.value = true;
   error.value = '';
   try {
-    room.value = await api('POST', '/rooms', { kind: 'quiz', widgetId: props.widget.id, questions: questions.value });
+    room.value = await api('POST', '/rooms', { kind: 'quiz', mode, widgetId: props.widget.id, questions: questions.value });
     s.room = room.value.code;
-    follow();
-  } catch (e) { error.value = (e && e.message) || ''; }
+  } catch (e) { error.value = e.message; } finally { opening.value = false; }
 }
 async function stepTo(to) {
-  try { room.value = await api('PATCH', '/rooms/' + s.room, { quiz: to }); } catch { /* the next refresh shows where the game is */ }
+  const code = s.room;
+  const previous = phaseAction.value;
+  const keepFocus = previous && document.activeElement === previous;
+  error.value = '';
+  try {
+    const result = await api('PATCH', '/rooms/' + code, { quiz: to });
+    if (s.room !== code || result.version < (room.value?.version ?? 0)) return;
+    room.value = result;
+    await nextTick();
+    if (keepFocus && (document.activeElement === previous || document.activeElement === document.body)) phaseAction.value?.focus();
+  } catch (e) {
+    if (s.room !== code) return;
+    if (e.code === 'not_now') await refresh(code);
+    else error.value = e.message;
+  }
 }
 async function endGame() {
-  stopPolling();
-  try { await api('DELETE', '/rooms/' + s.room); } catch { /* it ends by itself after two hours */ }
+  try { await api('DELETE', '/rooms/' + s.room); } catch (e) {
+    if (e.code !== 'room_ended') { error.value = e.message; return; }
+  }
   room.value = null;
   s.room = '';
+  error.value = '';
 }
 
 // ---- the game on the board
 const quiz = computed(() => (room.value && room.value.quiz) || null);
+const discussion = computed(() => quiz.value?.mode === 'discussion');
+const joined = computed(() => quiz.value?.playerCount ?? quiz.value?.players?.length ?? 0);
 const now = ref(Date.now());
-const tick = setInterval(() => { now.value = Date.now(); }, 250);
-onUnmounted(() => clearInterval(tick));
+watch(() => quiz.value?.phase === 'question' && !discussion.value, (timed, _, onCleanup) => {
+  if (!timed) return;
+  now.value = Date.now();
+  const tick = setInterval(() => { now.value = Date.now(); }, 250);
+  onCleanup(() => clearInterval(tick));
+});
 const left = computed(() => {
   const q = quiz.value;
-  if (!q || q.phase !== 'question' || !q.question) return 0;
+  if (!q || discussion.value || q.phase !== 'question' || !q.question) return 0;
   return Math.max(0, q.startedAt + q.question.seconds * 1000 - (now.value + skew.value));
 });
-// time's up, or everyone has answered: the answer shows by itself
-watch(() => quiz.value && quiz.value.phase === 'question' && (left.value <= 0 || (quiz.value.players.length > 0 && quiz.value.answered >= quiz.value.players.length)), (done) => {
+// Only the teacher's competition view advances automatically.
+watch(() => !projector.value && !discussion.value && quiz.value?.phase === 'question' && (left.value <= 0 || (joined.value > 0 && quiz.value.answered >= joined.value)), (done) => {
   if (done) { playSound('chime', { volume: 0.6 }); stepTo('reveal'); }
 });
 const SHAPES = ['▲', '◆', '●', '■'];
 const COLOURS = ['#E23B2E', '#2B5CE6', '#E0A106', '#12A05A'];
-const top5 = computed(() => (quiz.value ? quiz.value.players.slice(0, 5) : []));
-const podium = computed(() => (quiz.value ? quiz.value.players.slice(0, 3) : []));
 
 // ---- writing the questions
 const editing = ref(false);
@@ -77,7 +102,7 @@ function save() { s.lines = draft.value.split('\n').map((x) => x.trim()).filter(
 </script>
 
 <template>
-  <div class="qg">
+  <div class="qg" :class="{ discussion }">
     <template v-if="!s.room">
       <template v-if="editing">
         <div class="w-label">{{ t('widgets.quizGame.write') }}</div>
@@ -90,71 +115,77 @@ function save() { s.lines = draft.value.split('\n').map((x) => x.trim()).filter(
         </div>
       </template>
       <template v-else>
-        <div class="title">🏁 {{ t('widgets.quizGame.title') }}</div>
+        <div class="title">{{ t('widgets.quizGame.title') }}</div>
         <p class="w-muted">{{ t('widgets.quizGame.count', { n: questions.length }) }}</p>
         <ol class="preview">
           <li v-for="(q, i) in questions.slice(0, 4)" :key="i">{{ q.q }}</li>
           <li v-if="questions.length > 4" class="w-muted">…</li>
         </ol>
-        <div class="w-row">
-          <button v-if="canGoLive" class="w-btn primary" :disabled="!questions.length" @click="open">📱 {{ t('widgets.quizGame.start') }}</button>
+        <div v-if="!projector" class="w-row">
+          <template v-if="canGoLive">
+            <button class="w-btn primary" :disabled="!questions.length || opening" @click="open('discussion')">{{ t('widgets.quizGame.discuss') }}</button>
+            <button class="w-btn" :disabled="!questions.length || opening" @click="open('competition')">{{ t('widgets.quizGame.compete') }}</button>
+          </template>
           <button class="w-btn" @click="edit">{{ t('widgets.quizGame.edit') }}</button>
         </div>
         <p v-if="!canGoLive" class="w-muted need">{{ t('widgets.quizGame.needsServer') }}</p>
-        <p v-if="error" class="w-muted err" role="alert">{{ error }}</p>
       </template>
     </template>
 
     <template v-else-if="quiz">
       <template v-if="quiz.phase === 'lobby'">
         <div class="lobby">
-          <JoinPanel :code="s.room" :status="t('widgets.quizGame.joined', { n: quiz.players.length })" />
-          <div class="names" aria-live="polite">
+          <JoinPanel :code="s.room" :status="t(discussion ? 'widgets.quizGame.devices' : 'widgets.quizGame.joined', { n: joined })" />
+          <p v-if="discussion" class="w-muted">{{ t('widgets.quizGame.discussionHelp') }}</p>
+          <div v-else class="names" aria-live="polite">
             <span v-for="p in quiz.players" :key="p.name" class="name">{{ p.name }}</span>
             <span v-if="!quiz.players.length" class="w-muted">{{ t('widgets.quizGame.waiting') }}</span>
           </div>
         </div>
-        <div class="w-row">
-          <button class="w-btn primary" :disabled="!quiz.players.length" @click="stepTo('start')">▶ {{ t('widgets.quizGame.go') }}</button>
-          <button class="w-btn" @click="endGame">{{ t('widgets.quizGame.end') }}</button>
+        <div v-if="!projector" class="w-row">
+          <button ref="phaseAction" class="w-btn primary" :disabled="!discussion && !joined" @click="stepTo('start')">▶ {{ t('widgets.quizGame.go') }}</button>
+          <button class="w-btn" @click="endGame">{{ t(discussion ? 'widgets.quizGame.closeRoom' : 'widgets.quizGame.end') }}</button>
         </div>
       </template>
 
       <template v-else-if="quiz.phase === 'question' || quiz.phase === 'reveal'">
         <div class="q-head">
           <span class="w-muted">{{ t('widgets.quizGame.of', { n: quiz.index + 1, total: quiz.total }) }}</span>
-          <span v-if="quiz.phase === 'question'" class="clock" role="timer">{{ Math.ceil(left / 1000) }}</span>
-          <span class="w-muted">{{ t('widgets.quizGame.answered', { n: quiz.answered, total: quiz.players.length }) }}</span>
+          <span v-if="!discussion && quiz.phase === 'question'" class="clock" role="timer">{{ Math.ceil(left / 1000) }}</span>
+          <span class="w-muted">{{ discussion ? t('join.quiz.responses', { n: quiz.answered }) : t('widgets.quizGame.answered', { n: quiz.answered, total: joined }) }}</span>
         </div>
         <div class="q">{{ quiz.question.q }}</div>
         <div class="opts">
-          <div v-for="(o, i) in quiz.question.options" :key="i" class="opt" :class="{ right: quiz.phase === 'reveal' && quiz.question.answer === i, faded: quiz.phase === 'reveal' && quiz.question.answer !== i }" :style="{ background: COLOURS[i] }">
+          <div v-for="(o, i) in quiz.question.options" :key="i" class="opt" :class="{ right: !discussion && quiz.phase === 'reveal' && quiz.question.answer === i, faded: !discussion && quiz.phase === 'reveal' && quiz.question.answer !== i }" :style="discussion ? {} : { background: COLOURS[i] }">
             <span class="shape" aria-hidden="true">{{ SHAPES[i] }}</span>
             <span class="o-text">{{ o }}</span>
-            <span v-if="quiz.phase === 'reveal'" class="o-count">{{ quiz.counts[i] }}</span>
+            <span v-if="quiz.phase === 'reveal'" class="o-count">{{ discussion ? t('join.quiz.responses', { n: quiz.counts[i] }) : quiz.counts[i] }}</span>
           </div>
         </div>
         <template v-if="quiz.phase === 'reveal'">
-          <ol class="board" :aria-label="t('widgets.quizGame.leaders')">
-            <li v-for="(p, i) in top5" :key="p.name"><span>{{ i + 1 }}. {{ p.name }}</span><strong>{{ p.score }}</strong></li>
+          <p v-if="discussion" class="q-feedback">{{ t('join.quiz.answerWas', { answer: quiz.question.options[quiz.question.answer] }) }} · {{ t('join.quiz.reasoning') }}</p>
+          <ol v-else class="board" :aria-label="t('widgets.quizGame.leaders')">
+            <li v-for="(p, i) in quiz.players.slice(0, 5)" :key="p.name"><span>{{ i + 1 }}. {{ p.name }}</span><strong>{{ p.score }}</strong></li>
           </ol>
-          <div class="w-row"><button class="w-btn primary" @click="stepTo('next')">{{ quiz.index + 1 < quiz.total ? t('widgets.quizGame.next') : t('widgets.quizGame.winners') }} ›</button></div>
+          <div v-if="!projector" class="w-row"><button ref="phaseAction" class="w-btn primary" @click="stepTo('next')">{{ quiz.index + 1 < quiz.total ? t('widgets.quizGame.next') : t(discussion ? 'widgets.quizGame.finish' : 'widgets.quizGame.winners') }} ›</button></div>
         </template>
-        <div v-else class="w-row"><button class="w-btn" @click="stepTo('reveal')">{{ t('widgets.quizGame.showAnswer') }}</button></div>
+        <div v-else-if="!projector" class="w-row"><button ref="phaseAction" class="w-btn" @click="stepTo('reveal')">{{ t(discussion ? 'widgets.quizGame.reveal' : 'widgets.quizGame.showAnswer') }}</button></div>
       </template>
 
       <template v-else>
-        <div class="title">🏆 {{ t('widgets.quizGame.podium') }}</div>
-        <ol class="podium">
-          <li v-for="(p, i) in podium" :key="p.name" :class="'place' + (i + 1)"><span class="medal">{{ ['🥇', '🥈', '🥉'][i] }}</span><span class="pn">{{ p.name }}</span><strong>{{ p.score }}</strong></li>
+        <div v-if="discussion" class="title">{{ t('join.quiz.discussed') }}</div>
+        <div v-else class="title">🏆 {{ t('widgets.quizGame.podium') }}</div>
+        <ol v-if="!discussion" class="podium">
+          <li v-for="(p, i) in quiz.players.slice(0, 3)" :key="p.name" :class="'place' + (i + 1)"><span class="medal">{{ ['🥇', '🥈', '🥉'][i] }}</span><span class="pn">{{ p.name }}</span><strong>{{ p.score }}</strong></li>
         </ol>
-        <div class="w-row">
-          <button class="w-btn primary" @click="stepTo('restart')">↻ {{ t('widgets.quizGame.again') }}</button>
-          <button class="w-btn" @click="endGame">{{ t('widgets.quizGame.end') }}</button>
+        <div v-if="!projector" class="w-row">
+          <button ref="phaseAction" class="w-btn primary" @click="stepTo('restart')">↻ {{ t(discussion ? 'widgets.quizGame.revisit' : 'widgets.quizGame.again') }}</button>
+          <button class="w-btn" @click="endGame">{{ t(discussion ? 'widgets.quizGame.closeRoom' : 'widgets.quizGame.end') }}</button>
         </div>
       </template>
     </template>
     <div v-else class="w-muted">…</div>
+    <p v-if="error" class="w-muted err" role="alert">{{ error }}</p>
   </div>
 </template>
 
@@ -175,6 +206,10 @@ function save() { s.lines = draft.value.split('\n').map((x) => x.trim()).filter(
 .opt { display: flex; align-items: center; gap: .6em; padding: 0 1em; border-radius: 2cqmin; color: #fff; font: 800 clamp(12px, 5cqmin, 36px)/1.1 var(--font-head); transition: opacity .3s, transform .3s; }
 .opt.right { box-shadow: 0 0 0 5px var(--ink); transform: scale(1.02); }
 .opt.faded { opacity: .35; }
+.discussion .opt { color: var(--ink); background: var(--surface); border: 2px solid var(--line-strong); }
+.discussion .shape { color: var(--signal-ink); }
+.discussion .o-count { background: var(--signal-soft); color: var(--signal-ink); font-size: .7em; }
+.q-feedback { margin: 0; color: var(--ink); font: 650 clamp(14px, 4cqmin, 28px)/1.25 var(--font); text-align: center; text-wrap: balance; }
 .shape { font-size: 1.1em; }
 .o-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .o-count { font-size: .9em; background: rgba(0,0,0,.2); border-radius: 999px; padding: .1em .5em; }

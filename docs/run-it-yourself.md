@@ -43,7 +43,7 @@ You never need an account to use Classroom Stack, and students never sign in.
 
 ## 2. With students' devices, on your classroom network
 
-Polls, exit tickets, word clouds, the Class quiz and buzzers on students' devices need a server their devices can reach. Your laptop can be that server for the room. Students never make accounts: they type a code (or scan it) and, for the quiz and buzzers, a nickname.
+Polls, exit tickets, word clouds, the Class quiz and buzzers on students' devices need a server their devices can reach. Your laptop can be that server for the room. Pupils enter or scan a code. A quiz discussion accepts responses without nicknames. Timed quiz competitions and buzzers ask for a nickname.
 
 1. Do part 1, steps 1 to 5.
 2. Start it for the room: `npm run classroom -- --network --open`.

@@ -1,7 +1,7 @@
 // Live polls, exit tickets, word clouds, quiz games and buzzers: a teacher opens a room with a 6-digit
 // code, and students answer from their own devices: a choice (kind 'poll'), a few words (kind 'ticket',
-// an exit ticket), up to three short words for a cloud (kind 'cloud'), a quiz game's questions with a
-// nickname (kind 'quiz', rules in quiz.ts), or a buzzer with a name (kind 'buzz': who buzzed first).
+// an exit ticket), up to three short words for a cloud (kind 'cloud'), quiz questions in discussion or
+// competition mode (kind 'quiz', rules in quiz.ts), or a buzzer with a name (kind 'buzz': who buzzed first).
 //   Teacher (signed in):  POST   /api/v1/rooms               { widgetId, kind, question, options } → { code }
 //                         GET    /api/v1/rooms/:code         the question and the counts so far
 //                         PATCH  /api/v1/rooms/:code         { question?, options?, open? }
@@ -23,7 +23,7 @@ import type { Db } from '../db.ts';
 import { createLimiter } from '../limit.ts';
 import { apiError, clientIp, readJson } from '../http.ts';
 import { requireUser, type AuthVars } from '../auth/routes.ts';
-import { QuizQuestions, newQuiz, join as joinQuiz, answer as answerQuiz, step as stepQuiz, forBoard, forDevice, cleanName, MAX_PLAYERS, type Quiz } from './quiz.ts';
+import { QuizMode, QuizQuestions, newQuiz, join as joinQuiz, answer as answerQuiz, step as stepQuiz, forBoard, forDevice, cleanName, MAX_PLAYERS, type Quiz } from './quiz.ts';
 
 const IDLE_MS = 2 * 60 * 60 * 1000;
 const MAX_ROOMS_PER_TEACHER = 10;
@@ -54,7 +54,7 @@ const Options = z.array(z.string().trim().max(120)).min(2, 'A poll needs at leas
 const NewRoom = z.preprocess((v) => (v && typeof v === 'object' && !('kind' in v) ? { ...v, kind: 'poll' } : v), z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('poll'), widgetId: z.string().min(1).max(100), question: Text, options: Options }),
   z.object({ kind: z.literal('ticket'), widgetId: z.string().min(1).max(100), question: Text.min(1, 'Write the question first.') }),
-  z.object({ kind: z.literal('quiz'), widgetId: z.string().min(1).max(100), questions: QuizQuestions }),
+  z.object({ kind: z.literal('quiz'), widgetId: z.string().min(1).max(100), questions: QuizQuestions, mode: QuizMode.default('competition') }),
   z.object({ kind: z.literal('cloud'), widgetId: z.string().min(1).max(100), question: Text.min(1, 'Write the question first.') }),
   z.object({ kind: z.literal('buzz'), widgetId: z.string().min(1).max(100) }),
 ]));
@@ -62,7 +62,7 @@ const Change = z.object({ question: Text.optional(), options: Options.optional()
 const Name = z.object({ voter: z.string().min(8).max(100), name: z.string().max(60) });
 const BuzzIn = z.object({ voter: z.string().min(8).max(100) });
 const Vote = z.union([
-  z.object({ voter: z.string().min(8).max(100), option: z.number().int().min(0).max(11) }),
+  z.object({ voter: z.string().min(8).max(100), option: z.number().int().min(0).max(11), version: z.number().int().positive().optional() }),
   z.object({ voter: z.string().min(8).max(100), text: z.string().trim().min(1, 'Write an answer first.').max(280, 'Keep it to 280 characters.') }),
 ]);
 
@@ -131,8 +131,11 @@ export function roomRoutes({ db, config, rooms }: { db: Db; config: Config; room
     const question = body.kind === 'quiz' || body.kind === 'buzz' ? '' : body.question;
     // one room per widget: opening it again gives the same room back (a quiz starts over with its players)
     for (const room of rooms.rooms.values()) if (room.owner === user && room.widgetId === body.widgetId) {
-      const quiz = body.kind === 'quiz' ? Object.assign(newQuiz(body.questions), { players: room.quiz ? room.quiz.players : new Map() }) : undefined;
-      if (quiz) for (const p of quiz.players.values()) { p.score = 0; p.answers.clear(); }
+      const quiz = body.kind === 'quiz' ? newQuiz(body.questions, body.mode) : undefined;
+      if (quiz && room.quiz?.mode === quiz.mode) {
+        quiz.players = room.quiz.players;
+        stepQuiz(quiz, 'restart', Date.now());
+      }
       // buzzers keep their names (a new round, not a new class)
       const buzz = body.kind === 'buzz' ? { names: room.buzz ? room.buzz.names : new Map(), order: [] } : undefined;
       Object.assign(room, { kind: body.kind, question, options, quiz, buzz, words: body.kind === 'cloud' ? new Map() : undefined, open: true, version: room.version + 1, usedAt: Date.now() });
@@ -141,7 +144,7 @@ export function roomRoutes({ db, config, rooms }: { db: Db; config: Config; room
     if ([...rooms.rooms.values()].filter((x) => x.owner === user).length >= MAX_ROOMS_PER_TEACHER) {
       return apiError(c, 429, 'too_many_rooms', 'End a live poll you no longer need, then start this one.');
     }
-    const room: Room = { code: rooms.newCode(), owner: user, widgetId: body.widgetId, kind: body.kind, question, options, open: true, votes: new Map(), answers: new Map(), version: 1, usedAt: Date.now(), ...(body.kind === 'quiz' ? { quiz: newQuiz(body.questions) } : {}), ...(body.kind === 'cloud' ? { words: new Map() } : {}), ...(body.kind === 'buzz' ? { buzz: { names: new Map(), order: [] } } : {}) };
+    const room: Room = { code: rooms.newCode(), owner: user, widgetId: body.widgetId, kind: body.kind, question, options, open: true, votes: new Map(), answers: new Map(), version: 1, usedAt: Date.now(), ...(body.kind === 'quiz' ? { quiz: newQuiz(body.questions, body.mode) } : {}), ...(body.kind === 'cloud' ? { words: new Map() } : {}), ...(body.kind === 'buzz' ? { buzz: { names: new Map(), order: [] } } : {}) };
     rooms.rooms.set(room.code, room);
     return c.json(forTeacher(room), 201);
   });
@@ -204,13 +207,13 @@ export function joinRoutes({ config, rooms }: { config: Config; rooms: Rooms }) 
     return error ?? c.json(forStudents(room!, voter && voter.length <= 100 ? voter : null));
   });
 
-  // A quiz game: a nickname for this device (again, to change it).
+  // Register this device. Only a competition or buzzer uses the submitted nickname.
   const QUIZ_ERRORS: Record<string, [number, string]> = {
     bad_name: [400, 'Choose a name with letters or numbers.'],
     name_taken: [409, 'Someone already has that name. Choose another.'],
     full: [403, 'This game is full.'],
     over: [409, 'This game is over.'],
-    not_playing: [403, 'Choose a name first.'],
+    not_playing: [403, 'Join the room first.'],
     not_now: [409, 'Wait for the next question.'],
     too_late: [409, 'Time\'s up for this question.'],
     answered: [409, 'You already answered this one.'],
@@ -251,6 +254,7 @@ export function joinRoutes({ config, rooms }: { config: Config; rooms: Rooms }) 
     if (body instanceof Response) return body;
     if (room!.quiz) {
       if ('text' in body) return apiError(c, 400, 'invalid', 'A quiz takes a choice, not words.');
+      if (body.version !== undefined && body.version !== room!.version) return apiError(c, 409, 'question_changed', 'The teacher has moved on from that question.');
       const res = answerQuiz(room!.quiz, body.voter, body.option, Date.now());
       if (!res.ok) { const [status, msg] = QUIZ_ERRORS[res.code]!; return apiError(c, status as 400, res.code, msg); }
       return c.json({ ok: true });

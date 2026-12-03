@@ -42,6 +42,8 @@ watch(() => board.currentScreen.value?.id, (id) => {
 });
 // for tools that go to another screen of this stack (Link's "go to a screen")
 provide('stackScreens', { screens, current: currentScreenId, go: (id) => { if (screens.value.some((x) => x.id === id)) currentScreenId.value = id; } });
+provide('classFacing', computed(() => props.presenting || props.projector));
+provide('projectorWindow', toRef(props, 'projector'));
 
 // ---- fit the 1600x900 board to whatever screen this is (laptop, projector, smartboard)
 const canvasEl = ref(null);

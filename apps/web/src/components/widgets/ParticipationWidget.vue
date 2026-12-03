@@ -73,7 +73,8 @@ function pass() {
 }
 function newLesson() { bank(); undoStack.value = []; clearInvitations(); }
 function exportCsv() {
-  download(`participation-${day.value}.csv`, csv(tallyRows(students.value, day.value, s.counts, s.history)));
+  const label = t('widgets.participation.csvHeader', { measure: t('widgets.participation.title'), legend: t('widgets.participation.legend') });
+  download(`participation-${day.value}.csv`, csv(tallyRows(roster.all.value, day.value, s.counts, s.history, label)));
 }
 </script>
 
@@ -117,6 +118,7 @@ function exportCsv() {
         <button class="w-btn" @click="newLesson">{{ t('widgets.participation.newLesson') }}</button>
         <button class="w-btn" :title="t('widgets.participation.downloadHelp')" @click="exportCsv">{{ t('widgets.participation.download') }}</button>
       </div>
+      <p class="pt-legend">{{ t('widgets.participation.legend') }}</p>
     </template>
   </div>
 </template>
@@ -136,4 +138,5 @@ function exportCsv() {
 .pt-tick { width: .9em; color: var(--green-ink); }
 .pt-count { min-width: 1.5em; padding: 0 .35em; border-radius: 999px; background: var(--green-ink); color: #fff; font-size: .8em; text-align: center; }
 .pt-controls { justify-content: flex-start; flex: none; }
+.pt-legend { margin: 0; color: var(--muted); font-size: clamp(13px, 4cqmin, 20px); line-height: 1.25; }
 </style>

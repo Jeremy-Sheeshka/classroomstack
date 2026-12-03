@@ -26,11 +26,18 @@ export default {
    "one": "{n} question",
    "other": "{n} questions"
   },
-  "start": "Lancer la partie",
+  "discuss": "Discuter ensemble",
+  "compete": "Défi chronométré",
+  "devices": { "one": "{n} appareil connecté", "other": "{n} appareils connectés" },
+  "discussionHelp": "Participez sur un appareil ou discutez de vive voix. Le personnel enseignant choisit quand afficher les réponses.",
+  "reveal": "Afficher les réponses",
+  "finish": "Terminer la discussion",
+  "revisit": "Revoir les questions",
+  "closeRoom": "Fermer la séance",
   "edit": "Modifier les questions",
   "write": "Vos questions, une par ligne",
   "writeHelp": "Question | la bonne réponse | jusqu'à trois mauvaises réponses. Les réponses sont mélangées dans la partie.",
-  "seconds": "Secondes par question",
+  "seconds": "Secondes par question du défi",
   "needsServer": "Les élèves jouent sur leurs propres appareils avec un serveur Classroom Stack : celui de votre école ou le mode réseau de classe sur votre portable.",
   "joined": {
    "one": "{n} joueur",
@@ -1380,7 +1387,10 @@ export default {
   "nothingPlanned": "Rien n'est prévu aujourd'hui pour cette classe."
  },
  "participation": {
-  "title": "Qui a participé?",
+  "title": "Contributions consignées par le personnel enseignant",
+  "prompt": "Tu peux partager une idée, montrer ton travail, écouter ou passer ton tour.",
+  "legend": "Une cellule vide signifie qu’aucune contribution n’a été consignée.",
+  "csvHeader": "Nom — {measure}. {legend}",
   "empty": "Ajoutez la liste de votre classe pour suivre qui a participé.",
   "sum": {
    "one": "Contributions consignées pour {n} élèves sur {total}",

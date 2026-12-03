@@ -40,7 +40,7 @@ const PdfWidget = lazy(() => import('./components/widgets/PdfWidget.vue'));
 const MusicWidget = lazy(() => import('./components/widgets/MusicWidget.vue'));
 const DoNowWidget = lazy(() => import('./components/widgets/DoNowWidget.vue'));
 const AgendaWidget = lazy(() => import('./components/widgets/AgendaWidget.vue'));
-const ParticipationWidget = lazy(() => import('./components/widgets/ParticipationWidget.vue'));
+const ParticipationWidget = lazy(() => import('./components/widgets/parts/ParticipationSurface.vue'));
 const SoundboardWidget = lazy(() => import('./components/widgets/SoundboardWidget.vue'));
 const RhythmBuilderWidget = lazy(() => import('./components/widgets/RhythmBuilderWidget.vue'));
 const CanadaMapWidget = lazy(() => import('./components/widgets/CanadaMapWidget.vue'));

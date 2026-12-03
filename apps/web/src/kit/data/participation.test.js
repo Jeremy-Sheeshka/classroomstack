@@ -11,13 +11,19 @@ describe('participation', () => {
     expect(fairPool([], {})).toEqual([]);
   });
   it('makes CSV rows, today first, then earlier days', () => {
-    expect(tallyRows(kids, '2026-10-28', { a: 2 }, { '2026-10-27': { b: 1 }, '2026-10-26': { a: 1, c: 3 } })).toEqual([
-      ['Name', '2026-10-28', '2026-10-27', '2026-10-26'], ['Ava', 2, 0, 1], ['Ben', 0, 1, 0], ['Chloé', 0, 0, 3],
+    expect(tallyRows(kids, '2026-10-28', { a: 2, c: 0 }, { '2026-10-27': { b: 1 }, '2026-10-26': { a: 1, c: 3 } }, 'Nom')).toEqual([
+      ['Nom', '2026-10-28', '2026-10-27', '2026-10-26'], ['Ava', 2, '', 1], ['Ben', '', 1, ''], ['Chloé', '', '', 3],
     ]);
   });
   it('includes contributions from earlier lessons on the same date only once', () => {
-    expect(tallyRows(kids, '2026-12-02', { a: 1 }, { '2026-12-02': { a: 2, b: 1 } })).toEqual([
-      ['Name', '2026-12-02'], ['Ava', 3], ['Ben', 1], ['Chloé', 0],
+    expect(tallyRows(kids, '2026-12-02', { a: 1 }, { '2026-12-02': { a: 2, b: 1 } }, 'Name')).toEqual([
+      ['Name', '2026-12-02'], ['Ava', 3], ['Ben', 1], ['Chloé', ''],
+    ]);
+  });
+  it('includes a hidden roster member only when a recorded contribution survives', () => {
+    const roster = kids.map((p) => ({ ...p, hidden: true }));
+    expect(tallyRows(roster, '2026-12-03', { b: 0 }, { '2026-12-02': { a: 2 } }, 'Name')).toEqual([
+      ['Name', '2026-12-03', '2026-12-02'], ['Ava', '', 2],
     ]);
   });
   it('keeps the last 30 days', () => {

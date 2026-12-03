@@ -1,6 +1,7 @@
 // Wave 6 tools (the owner's ideas and the best of Lesson Launchpad): each one is added, used, and still
 // right after a reload. Made-up names only.
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import { newStack, widget, settle } from './helpers.mjs';
 
 async function addTool(page, name) {
@@ -96,6 +97,73 @@ test('Participation tracker: tap names, who is next, counts hidden until shown, 
   await expect(widget(page, 'participation')).toContainText('Contributions recorded for 2 of 4');
   await widget(page, 'participation').getByRole('button', { name: 'New lesson' }).click();
   await expect(widget(page, 'participation')).toContainText('Contributions recorded for 0 of 4');
+});
+
+test('participation stays on the desk during projection and a downloaded blank explains the missing record', async ({ page, context }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 3, 10));
+  await newStack(page);
+  await addTool(page, 'Participation tracker');
+  const desk = widget(page, 'participation');
+  const [projector] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Presenter view' }).click()]);
+  const wall = widget(projector, 'participation');
+  const prompt = 'You can share an idea, show your work, listen or pass.';
+  await expect(wall).toHaveText(prompt);
+  await addStudents(page, desk);
+  await desk.getByRole('button', { name: 'Ava shared' }).click();
+  await desk.getByRole('button', { name: 'New lesson' }).click();
+  await desk.getByRole('button', { name: 'Ava shared' }).click();
+  await desk.getByRole('button', { name: 'Ben shared' }).click();
+  await desk.getByRole('button', { name: 'Show counts' }).click();
+  await desk.getByRole('button', { name: 'Not yet' }).click();
+  await desk.getByRole('button', { name: 'Invite someone' }).click();
+  await desk.getByRole('button', { name: 'Pass for now' }).click();
+  await desk.getByRole('button', { name: 'Invite someone' }).click();
+  const outstanding = await desk.locator('.pt-invite-text').innerText();
+  await expect(wall).toHaveText(prompt);
+  await expect(wall.locator('button, [aria-label], .pt-tick')).toHaveCount(0);
+  const capture = process.env.ETEC534_EVIDENCE && test.info().project.name === 'laptop';
+  if (capture) await wall.screenshot({ path: 'docs/etec534/evidence/tracker-projector.png' });
+  await page.getByRole('button', { name: 'Close the projector window' }).click();
+  await page.getByRole('button', { name: 'Present', exact: true }).click();
+  await expect(desk).toHaveText(prompt);
+  await expect(desk.locator('button, [aria-label], .pt-tick')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Exit (Esc)' }).click();
+  await expect(desk.locator('.pt-invite-text')).toHaveText(outstanding);
+  await desk.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(desk).toContainText('Contributions recorded for 1 of 4');
+  await desk.getByRole('button', { name: 'Not yet' }).click();
+  const downloaded = page.waitForEvent('download');
+  await desk.getByRole('button', { name: 'Download', exact: true }).click();
+  const file = await downloaded;
+  const csv = await readFile(await file.path(), 'utf8');
+  expect(csv.replace(/^\uFEFF/, '').trimEnd().split('\r\n')).toEqual([
+    'Name — Teacher-recorded contributions. A blank cell means no contribution was recorded.,2026-12-03',
+    'Ava,2', 'Ben,', 'Chloé,', 'Dev,',
+  ]);
+  await expect(desk).toContainText('A blank cell means no contribution was recorded.');
+  if (capture) {
+    await desk.screenshot({ path: 'docs/etec534/evidence/tracker-desk.png' });
+    await file.saveAs('docs/etec534/evidence/teacher-recorded-example.csv');
+  }
+});
+
+test('the standalone tracker projects its French prompt and downloads an explained French tally', async ({ page }) => {
+  await page.goto('/?solo=participation&lang=fr-CA');
+  const desk = page.locator('.solo-widget[data-widget-type="participation"]');
+  await desk.getByRole('button', { name: 'Ajouter des élèves' }).click();
+  await page.getByLabel('Noms des élèves, un par ligne').fill('Sacha\nLou');
+  await page.getByRole('button', { name: 'Enregistrer les élèves' }).click();
+  await desk.getByRole('button', { name: 'Sacha a participé' }).click();
+  await page.getByRole('button', { name: 'Plein écran' }).click();
+  await expect(desk).toHaveText('Tu peux partager une idée, montrer ton travail, écouter ou passer ton tour.');
+  await expect(desk.getByRole('button')).toHaveCount(0);
+  await page.evaluate(() => document.exitFullscreen());
+  const downloaded = page.waitForEvent('download');
+  await desk.getByRole('button', { name: 'Télécharger', exact: true }).click();
+  const csv = await readFile(await (await downloaded).path(), 'utf8');
+  expect(csv).toContain('Nom — Contributions consignées par le personnel enseignant. Une cellule vide signifie qu’aucune contribution n’a été consignée.');
+  expect(csv).toContain('Sacha,1\r\n');
+  expect(csv).toContain('Lou,\r\n');
 });
 
 test('Soundboard: twelve sounds, keys 1 to 9', async ({ page }) => {

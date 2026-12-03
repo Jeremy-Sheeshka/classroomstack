@@ -28,7 +28,7 @@ test('a 5-question quiz game with 3 devices: join by code, answer, leaderboard, 
   await w.getByLabel('Your questions, one per line').fill(QUESTIONS.map(([q, right, wrong]) => [q, right, ...wrong].join(' | ')).join('\n'));
   await w.getByRole('button', { name: 'Save' }).click();
   await expect(w).toContainText('5 questions');
-  await w.getByRole('button', { name: /Start the game/ }).click();
+  await w.getByRole('button', { name: 'Timed competition' }).click();
   await expect(w.locator('.join-code, .pw-code, [class*="code"]').first()).toBeVisible();
   const code = (await w.getByText(/^\d{6}$/).first().textContent()).trim();
 
@@ -77,15 +77,87 @@ test('a 5-question quiz game with 3 devices: join by code, answer, leaderboard, 
   }
 });
 
+test('a discussion accepts unnamed devices, waits for the teacher, and shows the distribution on both screens', async ({ page, browser, context }) => {
+  const made = await page.request.post('/api/v1/auth/signup', { headers: { origin: SERVER }, data: { email: `discuss-${Date.now()}@school.example`, password: 'correct horse battery' } });
+  expect(made.status()).toBe(201);
+  await newStack(page);
+  await page.getByRole('button', { name: 'All tools' }).click();
+  await page.getByRole('dialog', { name: 'All tools' }).getByRole('button', { name: 'Class quiz', exact: true }).click();
+  const desk = widget(page, 'quiz-game');
+  await desk.getByRole('button', { name: 'Edit the questions' }).click();
+  await desk.getByLabel('Your questions, one per line').fill('Which gap is wider? | 12 cm | 8 cm');
+  await desk.getByRole('button', { name: 'Save' }).click();
+  const [projector] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Presenter view' }).click()]);
+  const wall = widget(projector, 'quiz-game');
+  await expect(wall).toContainText('Which gap is wider?');
+  await desk.getByRole('button', { name: 'Discuss together' }).click();
+  const code = await desk.locator('.jp-code').innerText();
+  await expect(wall.locator('.jp-code')).toHaveText(code);
+  await expect(wall.getByRole('button')).toHaveCount(0);
+  const pupil = await browser.newContext({ baseURL: SERVER, locale: 'fr-CA', viewport: { width: 360, height: 740 } });
+  try {
+    // Device storage can be unavailable on a shared school browser.
+    await pupil.addInitScript(() => {
+      Storage.prototype.getItem = () => { throw new Error('Storage is disabled'); };
+      Storage.prototype.setItem = () => { throw new Error('Storage is disabled'); };
+    });
+    const phone = await pupil.newPage();
+    await phone.goto('/join/?code=' + code);
+    await expect(phone.getByRole('textbox')).toHaveCount(0);
+    await phone.getByRole('button', { name: 'Participer à la discussion' }).press('Enter');
+    await expect(phone.getByRole('heading', { name: 'Tu participes à la discussion.' })).toBeVisible();
+    await expect(desk).toContainText('1 device joined');
+    await desk.getByRole('button', { name: /Start$/ }).click();
+    await expect(desk.getByRole('timer')).toHaveCount(0);
+    await phone.getByRole('button', { name: '8 cm' }).click();
+    await expect(phone.getByRole('status')).toContainText('Ta réponse est enregistrée');
+    await expect(desk).toContainText('1 response');
+    await expect(wall).toContainText('1 response');
+    await expect(phone.getByRole('button', { name: '8 cm' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(desk.locator('.o-count')).toHaveCount(0);
+    await desk.getByRole('button', { name: 'Show responses' }).press('Enter');
+    await expect(desk.getByRole('button', { name: /Finish discussion/ })).toBeFocused();
+    await expect(desk.locator('.opt').filter({ hasText: '8 cm' })).toContainText('1 response');
+    await expect(desk.locator('.opt').filter({ hasText: '12 cm' })).toContainText('0 responses');
+    await expect(wall).toContainText('What led you to your answer?');
+    await expect(wall.getByRole('button')).toHaveCount(0);
+    await expect(phone.getByRole('list', { name: 'Réponses de la classe' })).toContainText('1 réponse');
+    await expect(phone.getByRole('status')).toContainText('12 cm');
+    expect(await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await expect(desk.getByRole('list', { name: 'Top five' })).toHaveCount(0);
+    await expect(phone.locator('.join-score, .join-podium')).toHaveCount(0);
+    if (process.env.ETEC534_EVIDENCE && test.info().project.name === 'laptop') {
+      await wall.screenshot({ path: 'docs/etec534/evidence/quiz-discussion.png' });
+    }
+    await desk.getByRole('button', { name: /Finish discussion/ }).click();
+    await expect(phone.getByRole('heading', { name: 'Discussion terminée' })).toBeVisible();
+    await expect(desk.locator('.podium')).toHaveCount(0);
+    await desk.getByRole('button', { name: 'Revisit questions' }).click();
+    await expect(desk).toContainText('1 device joined');
+    await desk.getByRole('button', { name: 'Close room' }).click();
+    await expect(wall.locator('.jp-code')).toHaveCount(0);
+    // A lesson can also use the board and spoken responses without any pupil devices.
+    await desk.getByRole('button', { name: 'Discuss together' }).click();
+    await expect(desk).toContainText('0 devices joined');
+    await desk.getByRole('button', { name: /Start$/ }).click();
+    await desk.getByRole('button', { name: 'Show responses' }).click();
+    await expect(desk.locator('.o-count')).toHaveText(['0 responses', '0 responses']);
+  } finally {
+    await pupil.close();
+    await projector.close();
+  }
+});
+
 test('opened on its own from the site, the Class quiz works for a signed-in teacher', async ({ page }) => {
   const made = await page.request.post('/api/v1/auth/signup', { headers: { origin: SERVER }, data: { email: `quiz-solo-${Date.now()}@school.example`, password: 'correct horse battery' } });
   expect(made.status()).toBe(201);
   await page.goto('/?solo=quiz-game');
   const w = page.locator('.solo-widget[data-widget-type="quiz-game"]');
-  await w.getByRole('button', { name: /Start the game/ }).click();
+  await expect(w.getByRole('button', { name: 'Timed competition' })).toBeVisible();
+  await w.getByRole('button', { name: 'Discuss together' }).click();
   await expect(w.getByText(/^\d{6}$/).first()).toBeVisible();
-  await w.getByRole('button', { name: 'End the game' }).click();
-  await expect(w.getByRole('button', { name: /Start the game/ })).toBeVisible();
+  await w.getByRole('button', { name: 'Close room' }).click();
+  await expect(w.getByRole('button', { name: 'Discuss together' })).toBeVisible();
 });
 
 // The Class quiz's picture on the site (apps/site/public/tools/quiz-game.webp): the board after a question,
@@ -102,7 +174,7 @@ test('the Class quiz picture for the site (SITE_SHOT=1)', async ({ page }) => {
   await w.getByRole('button', { name: 'Edit the questions' }).click();
   await w.getByLabel('Your questions, one per line').fill(questions.map(([q, right, wrong]) => [q, right, ...wrong].join(' | ')).join('\n'));
   await w.getByRole('button', { name: 'Save' }).click();
-  await w.getByRole('button', { name: /Start the game/ }).click();
+  await w.getByRole('button', { name: 'Timed competition' }).click();
   const code = (await w.getByText(/^\d{6}$/).first().textContent()).trim();
   const players = ['Ava', 'Ben', 'Chloé', 'Dev', 'Emeka', 'Farah', 'Gus', 'Hana'];
   const join = (path, data) => page.request.post(`/api/v1/join/${code}/${path}`, { data });

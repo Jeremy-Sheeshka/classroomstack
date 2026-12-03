@@ -2,7 +2,7 @@
 // One tool on its own, filling the screen (?solo=<type>): the site's tool pages open it. It keeps its
 // own small database (data/repo.js), so it never touches the teacher's saved stacks; "Add it to a stack"
 // opens the app with the tool on a new stack (?add=<type>). ?lang=fr-CA chooses French for it.
-import { ref, computed, onMounted, onBeforeUnmount, defineAsyncComponent } from 'vue';
+import { ref, computed, provide, onMounted, onBeforeUnmount, defineAsyncComponent } from 'vue';
 import { repo, solo } from './data/repo.js';
 import { act, reportError } from './data/status.js';
 import { useBoard } from './data/board.js';
@@ -26,6 +26,9 @@ const board = useBoard(stackId);
 const widget = computed(() => board.widgets.value.find((w) => w.type === solo && !w.trashedAt) || null);
 const name = computed(() => (usable ? tx(def.name) : ''));
 const settingsOpen = ref(false);
+const classFacing = ref(!!document.fullscreenElement);
+provide('classFacing', classFacing);
+function fullscreenChanged() { classFacing.value = !!document.fullscreenElement; }
 
 async function open() {
   const lang = new URLSearchParams(location.search).get('lang');
@@ -46,9 +49,13 @@ const onKey = (e) => { if (e.key === 'Escape' && settingsOpen.value) settingsOpe
 onMounted(() => {
   document.title = usable ? `${name.value} · Classroom Stack` : 'Classroom Stack';
   window.addEventListener('keydown', onKey);
+  document.addEventListener('fullscreenchange', fullscreenChanged);
   if (usable) open().catch(reportError);
 });
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKey);
+  document.removeEventListener('fullscreenchange', fullscreenChanged);
+});
 </script>
 
 <template>
