@@ -14,8 +14,8 @@ async function reopen(page) {
   await page.locator('.deck-card').first().click();
 }
 async function addStudents(page, w, names = ['Ava', 'Ben', 'Chloé', 'Dev']) {
-  // the tracker starts with numbered seats; a class list is one tap away
-  if (await w.getByRole('button', { name: 'Class list', exact: true }).isVisible()) await w.getByRole('button', { name: 'Class list', exact: true }).click();
+  // the tracker starts with numbered seats; a class list is one tap away (tapping it again changes nothing)
+  await w.getByRole('button', { name: 'Class list', exact: true }).click();
   await w.getByRole('button', { name: 'Add students' }).click();
   await page.getByLabel('Student names, one per line').fill(names.join('\n'));
   await page.getByRole('button', { name: 'Save students' }).click();
