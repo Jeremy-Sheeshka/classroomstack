@@ -27,12 +27,60 @@ export async function drag(page, testInfo, from, to) {
   return mouseDrag(page, from, to);
 }
 
-/** Start on the home page with a brand-new stack open on its first screen. */
+/** Open the saved workspace with a brand-new stack open on its first screen. */
 export async function newStack(page) {
-  await page.goto('/');
+  await page.goto('/?workspace');
   await expect(page.getByRole('heading', { name: 'My stacks' })).toBeVisible();
   await page.getByRole('button', { name: 'New stack' }).first().click();
   await expect(page.locator('.stack-tabs')).toBeVisible();
+}
+
+/** Reopen real workspace data through the same backup format used by earlier releases. */
+export async function restoreWorkspaceBackup(page, prepare) {
+  const { createMemoryStore, createRepo } = await import('@classroomstack/core');
+  const { exportBackup } = await import('@classroomstack/core/backup');
+  const store = createMemoryStore();
+  await prepare(createRepo(store));
+  const backup = Buffer.from(await exportBackup(store));
+  await page.goto('/?workspace');
+  await page.getByRole('button', { name: 'Settings', exact: true }).first().click();
+  await page.getByLabel('Backup file', { exact: true }).setInputFiles({ name: 'saved-work.zip', mimeType: 'application/zip', buffer: backup });
+  await expect(page.getByText(/Added \d+ and updated \d+ items from the backup/)).toBeVisible();
+}
+
+/** The Paper bridge inquiry, as a teacher made it from the starter in an earlier release (the starters left the
+ *  app with the December 2026 tool review), back from a backup and opened from My stacks. */
+export async function openPaperBridge(page) {
+  const { STARTER_TEMPLATES } = await import('@classroomstack/templates');
+  const tpl = STARTER_TEMPLATES.find((x) => x.id === 'stem-paper-bridge');
+  await restoreWorkspaceBackup(page, (repo) => repo.templates.apply(tpl.payload));
+  await page.getByRole('button', { name: 'My stacks', exact: true }).first().click();
+  await page.locator('.deck-card', { hasText: 'Paper bridge inquiry' }).first().click();
+  await expect(page.locator('.stack-tabs')).toBeVisible();
+}
+
+/** Earlier releases let teachers save a copy of any widget. Exercise those copies in the current editor. */
+export async function openSavedWidgetStack(page) {
+  const { TOOLS, isClassroomTool } = await import('@classroomstack/catalog');
+  await restoreWorkspaceBackup(page, async repo => {
+    const { stack, screen } = await repo.stacks.create({ title: 'Saved lesson' });
+    for (const tool of TOOLS.filter(t => t.status === 'stable' && !isClassroomTool(t.type))) {
+      const existing = await repo.widgets.add({
+        stackId: stack.id, screenId: screen.id, type: tool.type, w: tool.w, h: tool.h, x: 0, y: 0,
+      });
+      await repo.savedWidgets.save(existing.id, tool.name);
+      await repo.store.remove('widgets', existing.id);
+    }
+  });
+  await page.getByRole('button', { name: 'My stacks', exact: true }).first().click();
+  await page.locator('.deck-card').filter({ hasText: 'Saved lesson' }).first().click();
+  await expect(page.locator('.stack-tabs')).toBeVisible();
+}
+
+/** Add a teacher's saved copy of a tool (its name in All tools → Saved tools). */
+export async function addSaved(page, name) {
+  await page.getByRole('button', { name: 'All tools', exact: true }).click();
+  await page.getByRole('dialog', { name: 'All tools' }).getByRole('button', { name, exact: true }).click();
 }
 
 export async function addFromCatalog(page, type) {
@@ -83,7 +131,7 @@ export async function teachingFolder(page, extra = []) {
   await page.addInitScript(() => {
     window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('Teaching', { create: true });
   });
-  await page.goto('/');
+  await page.goto('/?workspace');
   await page.evaluate(async ({ files }) => {
     const root = await (await navigator.storage.getDirectory()).getDirectoryHandle('Teaching', { create: true });
     for (const [path, bytes] of files) {

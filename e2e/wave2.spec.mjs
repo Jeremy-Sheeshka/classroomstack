@@ -1,6 +1,6 @@
 // Wave 2 tools: each one is added, used, and still right after a reload.
 import { test, expect } from '@playwright/test';
-import { newStack, widget, settle, PNG, quietPrint, catchCopies } from './helpers.mjs';
+import { openSavedWidgetStack, widget, settle, PNG, quietPrint, catchCopies, newStack } from './helpers.mjs';
 
 async function addTool(page, name) {
   await page.getByRole('button', { name: 'All tools' }).click();
@@ -20,7 +20,7 @@ async function addStudents(page, w, names = ['Ava', 'Ben', 'Chloé', 'Dev', 'Eli
 
 test('Roll call: students tap in, the teacher sees who is missing, next day starts fresh', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 9, 14, 8, 20));
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Roll call');
   const w = widget(page, 'roll-call');
   await addStudents(page, w, ['Ava', 'Ben', 'Chloé']);
@@ -37,7 +37,7 @@ test('Roll call: students tap in, the teacher sees who is missing, next day star
 });
 
 test('To-do list: add, tick and clear', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'To-do list');
   const w = widget(page, 'todos');
   for (const task of ['Photocopy the math sheets', 'Email about the field trip']) {
@@ -54,7 +54,7 @@ test('To-do list: add, tick and clear', async ({ page }) => {
 });
 
 test('Lunch choice: tap to choose, counts add up, and copy them for the office', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Lunch choice');
   const w = widget(page, 'lunch');
   await addStudents(page, w, ['Ava', 'Ben', 'Chloé']);
@@ -72,7 +72,7 @@ test('Lunch choice: tap to choose, counts add up, and copy them for the office',
 });
 
 test('Station rotation: groups from the class list rotate through the stations', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Station rotation');
   const w = widget(page, 'stations');
   await addStudents(page, w);
@@ -89,7 +89,7 @@ test('Station rotation: groups from the class list rotate through the stations',
 });
 
 test('Seating chart: a layout, seats by tapping, swapping, random seats', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Seating chart');
   const w = widget(page, 'seating');
   await addStudents(page, w, ['Ava', 'Ben', 'Chloé']);
@@ -113,7 +113,7 @@ test('Seating chart: a layout, seats by tapping, swapping, random seats', async 
 });
 
 test('Ten frames: counters by tapping, two colours, the count, and a flash', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Ten frames');
   const w = widget(page, 'ten-frame');
   await w.getByRole('button', { name: 'Frame 1, box 1: empty' }).click();
@@ -128,7 +128,7 @@ test('Ten frames: counters by tapping, two colours, the count, and a flash', asy
 });
 
 test('Rekenrek: tapping a bead slides it and the ones before it', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Rekenrek and abacus');
   const w = widget(page, 'rekenrek');
   await w.getByRole('button', { name: 'Row 1, bead 7' }).click();
@@ -141,7 +141,7 @@ test('Rekenrek: tapping a bead slides it and the ones before it', async ({ page 
 });
 
 test('Arrays: rows and columns, a split, and the equation', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Arrays and area model');
   const w = widget(page, 'arrays');
   await expect(w.locator('.eq')).toHaveText('4 × 7 = 28');
@@ -152,7 +152,7 @@ test('Arrays: rows and columns, a split, and the equation', async ({ page }) => 
 });
 
 test('Geoboard: a closed band shows its area and perimeter', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Geoboard');
   const w = widget(page, 'geoboard');
   for (const [x, y] of [[1, 1], [4, 1], [4, 3], [1, 3], [1, 1]]) await w.getByRole('button', { name: `Peg ${x}, ${y}`, exact: true }).click();
@@ -164,7 +164,7 @@ test('Geoboard: a closed band shows its area and perimeter', async ({ page }) =>
 });
 
 test('Pattern blocks: add, turn with a double-tap, and keep the turn after a move', async ({ page }, testInfo) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Pattern blocks');
   const w = widget(page, 'pattern-blocks');
   await w.getByRole('button', { name: 'Add a triangle' }).click();
@@ -180,7 +180,7 @@ test('Pattern blocks: add, turn with a double-tap, and keep the turn after a mov
 });
 
 test('Word search: find words by tapping their first and last letters', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Word search');
   const w = widget(page, 'word-search');
   await expect(w.locator('.cell')).toHaveCount(100); // the widget loads on first use: wait for the whole grid
@@ -205,7 +205,7 @@ test('Word search: find words by tapping their first and last letters', async ({
 });
 
 test('Word guess: the class fills in the word; wrong guesses build a snowman', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Word guess');
   const w = widget(page, 'word-guess');
   page.once('dialog', (d) => d.accept('ferry'));
@@ -220,7 +220,7 @@ test('Word guess: the class fills in the word; wrong guesses build a snowman', a
 
 test('Story dice: roll a story prompt and keep it', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Story dice');
   const w = widget(page, 'story-dice');
   await w.getByRole('button', { name: /Roll the story dice/ }).click();
@@ -231,7 +231,7 @@ test('Story dice: roll a story prompt and keep it', async ({ page }) => {
 });
 
 test('Alphabet cards: step through letters and see them all', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Alphabet cards');
   const w = widget(page, 'alphabet');
   await expect(w.getByRole('img', { name: 'A is for apple' })).toBeVisible();
@@ -244,7 +244,7 @@ test('Alphabet cards: step through letters and see them all', async ({ page }) =
 });
 
 test('Sentence builder: put the words back in order and check', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Sentence builder');
   const w = widget(page, 'sentence-builder');
   for (const word of 'The ferry left the harbour in the rain.'.split(' ')) await w.locator('.bank .tile', { hasText: new RegExp(`^${word.replace('.', '\\.')}$`) }).first().click();
@@ -255,7 +255,7 @@ test('Sentence builder: put the words back in order and check', async ({ page })
 });
 
 test('Memory match: find every pair, alone or in teams', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Memory match');
   const w = widget(page, 'memory');
   await w.getByLabel('Pairs').selectOption('4');
@@ -287,7 +287,7 @@ test('Memory match: find every pair, alone or in teams', async ({ page }) => {
 });
 
 test('Quiz board: open a question, reveal the answer, score it', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Quiz board');
   const w = widget(page, 'quiz-board');
   await w.getByRole('button', { name: 'Canada for 100' }).click();
@@ -304,7 +304,7 @@ test('Quiz board: open a question, reveal the answer, score it', async ({ page }
 });
 
 test('Connect four: four in a column wins, and the score is kept', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Connect four');
   const w = widget(page, 'connect-four');
   for (const col of [1, 2, 1, 2, 1, 2, 1]) await w.getByRole('button', { name: `Drop in column ${col}` }).click();
@@ -317,7 +317,7 @@ test('Connect four: four in a column wins, and the score is kept', async ({ page
 });
 
 test('Bingo caller: call numbers, switch to words, and print cards', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Bingo caller');
   const w = widget(page, 'bingo');
   for (let i = 0; i < 3; i++) await w.getByRole('button', { name: 'Call the next one' }).click();
@@ -341,7 +341,7 @@ test('Bingo caller: call numbers, switch to words, and print cards', async ({ pa
 });
 
 test('Number merge: a slide adds one new tile, and the board is kept', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Number merge');
   const w = widget(page, 'merge-game');
   const cells = w.locator('.board [role="img"]');
@@ -366,7 +366,7 @@ test('Number merge: a slide adds one new tile, and the board is kept', async ({ 
 });
 
 test('Would you rather: vote, move on, and the question of the day', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Would you rather');
   const w = widget(page, 'would-you-rather');
   const a = w.getByRole('button', { name: 'Vote for: Be able to fly' });
@@ -384,7 +384,7 @@ test('Would you rather: vote, move on, and the question of the day', async ({ pa
 });
 
 test('Xylophone: play along with a song; the next bar is marked', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Xylophone');
   const w = widget(page, 'xylophone');
   await w.getByLabel('Song').selectOption({ label: 'Hot Cross Buns' });
@@ -400,7 +400,7 @@ test('Xylophone: play along with a song; the next bar is marked', async ({ page 
 });
 
 test('Rhythm maker: toggle steps, presets, steps per bar, play and stop', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Rhythm maker');
   const w = widget(page, 'rhythm');
   await expect(w.getByRole('button', { name: 'Kick, beat 1: on' })).toHaveAttribute('aria-pressed', 'true');
@@ -420,7 +420,7 @@ test('Rhythm maker: toggle steps, presets, steps per bar, play and stop', async 
 });
 
 test('Memory match with the teacher\'s own pictures from the Library', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Memory match');
   const w = widget(page, 'memory');
   await w.getByLabel('Cards').selectOption('library');
@@ -439,7 +439,7 @@ test('Memory match with the teacher\'s own pictures from the Library', async ({ 
 });
 
 test('Quiz board: questions from a spreadsheet file', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Quiz board');
   const w = widget(page, 'quiz-board');
   await w.getByRole('button', { name: 'Edit questions' }).click();
@@ -453,7 +453,7 @@ test('Quiz board: questions from a spreadsheet file', async ({ page }) => {
 });
 
 test('Saved widgets: keep a set-up checklist and add it to another stack', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Checklist');
   const w = widget(page, 'checklist');
   await w.getByRole('button', { name: 'Edit steps' }).click();
@@ -465,6 +465,7 @@ test('Saved widgets: keep a set-up checklist and add it to another stack', async
   await page.getByRole('button', { name: 'Save Checklist for reuse' }).click();
   await expect(page.getByText(`Saved "Clean-up routine": it's under Saved tools, in All tools`)).toBeVisible();
 
+  // another stack
   await newStack(page);
   await page.getByRole('button', { name: 'All tools' }).click();
   const dialog = page.getByRole('dialog', { name: 'All tools' });

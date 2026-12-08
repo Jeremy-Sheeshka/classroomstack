@@ -22,8 +22,8 @@ test('All tools opens with its search ready, closes with Escape or a click elsew
   const panel = page.getByRole('dialog', { name: 'All tools' });
   await button.click();
   await expect(panel.getByRole('textbox', { name: 'Find a tool' })).toBeFocused();
-  await page.keyboard.type('stop');
-  await expect(panel.locator('[data-tool-type="stopwatch"]')).toBeVisible();
+  await page.keyboard.type('tree');
+  await expect(panel.locator('[data-tool-type="grow-tree"]')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(panel).toHaveCount(0);
   await expect(button).toBeFocused();
@@ -35,14 +35,14 @@ test('All tools opens with its search ready, closes with Escape or a click elsew
 
 test('a tool gets bigger and smaller without dragging its corner: the toolbar or + and −', async ({ page }) => {
   await newStack(page);
-  await addTool(page, 'Timer');
-  const w = widget(page, 'timer');
+  await addTool(page, 'Teaching clock');
+  const w = widget(page, 'teaching-clock');
   const start = await w.boundingBox();
   await w.hover();
-  await page.getByRole('button', { name: 'Make Timer bigger' }).click();
+  await page.getByRole('button', { name: 'Make Teaching clock bigger' }).click();
   await expect.poll(async () => (await w.boundingBox()).width).toBeGreaterThan(start.width * 1.15);
-  await page.getByRole('button', { name: 'Make Timer smaller' }).click();
-  await page.getByRole('button', { name: 'Make Timer smaller' }).click();
+  await page.getByRole('button', { name: 'Make Teaching clock smaller' }).click();
+  await page.getByRole('button', { name: 'Make Teaching clock smaller' }).click();
   await expect.poll(async () => (await w.boundingBox()).width).toBeLessThan(start.width * 0.9);
   // with the keyboard, once it's selected
   const small = await w.boundingBox();
@@ -52,11 +52,11 @@ test('a tool gets bigger and smaller without dragging its corner: the toolbar or
   await settle(page);
   await page.reload();
   await page.locator('.deck-card').first().click();
-  await expect.poll(async () => (await widget(page, 'timer').boundingBox()).width).toBeGreaterThan(small.width * 1.15);
+  await expect.poll(async () => (await widget(page, 'teaching-clock').boundingBox()).width).toBeGreaterThan(small.width * 1.15);
 });
 
 test('Less motion in Settings reaches the whole page, and Follow this computer follows it', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?workspace');
   const html = page.locator('html');
   await expect(html).not.toHaveClass(/\bcalm\b/);
   await page.getByRole('button', { name: 'Settings', exact: true }).first().click();
@@ -70,15 +70,15 @@ test('Less motion in Settings reaches the whole page, and Follow this computer f
 
 test('@a11y a tool\'s toolbar and settings, All tools, keyboard shortcuts, the Library, and the join page on a phone', async ({ page }) => {
   await newStack(page);
-  await addTool(page, 'Timer');
-  await widget(page, 'timer').hover();
+  await addTool(page, 'Teaching clock');
+  await widget(page, 'teaching-clock').hover();
   await audit(page, "a tool's toolbar");
   await page.getByRole('button', { name: 'All tools' }).click();
   await audit(page, 'All tools, open');
   await page.keyboard.press('Escape');
   // the settings panel takes the keyboard's focus, and Escape closes it
-  await widget(page, 'timer').hover();
-  await page.getByRole('button', { name: 'Settings for Timer' }).click();
+  await widget(page, 'teaching-clock').hover();
+  await page.getByRole('button', { name: 'Settings for Teaching clock' }).click();
   const settings = page.getByRole('dialog', { name: 'Tool settings' });
   await expect(settings.locator('input, select, textarea').first()).toBeFocused();
   await audit(page, 'tool settings');
@@ -102,8 +102,8 @@ test('@a11y a tool\'s toolbar and settings, All tools, keyboard shortcuts, the L
 
 test("a tool's toolbar stays whole beside the board's right edge, Delete and all", async ({ page }) => {
   await newStack(page);
-  await addTool(page, 'Timer');
-  const w = widget(page, 'timer');
+  await addTool(page, 'Teaching clock');
+  const w = widget(page, 'teaching-clock');
   await w.click({ position: { x: 6, y: 6 } });
   for (let i = 0; i < 120; i++) await page.keyboard.press('Shift+ArrowRight');
   await settle(page);
@@ -111,12 +111,12 @@ test("a tool's toolbar stays whole beside the board's right edge, Delete and all
   const bar = await page.locator('.widget-toolbar').boundingBox();
   const view = await page.locator('.stack-view').boundingBox();
   expect(bar.x + bar.width).toBeLessThanOrEqual(view.x + view.width);
-  await page.getByRole('button', { name: 'Delete Timer' }).click();
+  await page.getByRole('button', { name: 'Delete Teaching clock' }).click();
   await expect(w).toHaveCount(0);
 });
 
 test('dialogs give the keyboard back to what opened them: the shortcuts, Quick find, the class list', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?workspace');
   const opener = page.getByRole('button', { name: 'New stack' }).first();
   await opener.focus();
   await page.keyboard.press('?');
@@ -128,9 +128,11 @@ test('dialogs give the keyboard back to what opened them: the shortcuts, Quick f
   await page.keyboard.press('Escape');
   await expect(opener).toBeFocused();
   // the class list: its box takes the keyboard once the saved names are in, and gives it back on Cancel
-  await page.getByRole('button', { name: 'My class' }).first().click();
-  await page.getByRole('button', { name: 'Make a class' }).click();
-  const add = page.getByRole('button', { name: 'Add the class list' }).first();
+  await opener.click();
+  await page.getByRole('button', { name: 'Add Participation tracker', exact: true }).click();
+  const tracker = widget(page, 'participation');
+  await tracker.getByRole('button', { name: 'Class list', exact: true }).click();
+  const add = tracker.getByRole('button', { name: 'Add students' });
   await add.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByLabel('Student names, one per line')).toBeFocused();
@@ -180,12 +182,12 @@ test("a screen's menu opens whole below its tab; a full tab strip keeps the curr
 
 test('a tool moves without dragging: tap its handle, then tap the board; Escape leaves it be', async ({ page }) => {
   await newStack(page);
-  await addTool(page, 'Timer');
-  const w = widget(page, 'timer');
+  await addTool(page, 'Teaching clock');
+  const w = widget(page, 'teaching-clock');
   const board = await page.locator('.board').boundingBox();
   await w.hover();
   await page.locator('.wt-grip').click();
-  await expect(page.getByRole('status').filter({ hasText: 'Tap where Timer goes' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Tap where Teaching clock goes' })).toBeVisible();
   await page.mouse.click(board.x + board.width * 0.8, board.y + board.height * 0.7);
   await expect(page.locator('.place-layer')).toHaveCount(0);
   await expect.poll(async () => { const b = await w.boundingBox(); return b.x + b.width / 2; }).toBeGreaterThan(board.x + board.width * 0.7);
@@ -199,5 +201,5 @@ test('a tool moves without dragging: tap its handle, then tap the board; Escape 
   await settle(page);
   await page.reload();
   await page.locator('.deck-card').first().click();
-  await expect.poll(async () => { const b = await widget(page, 'timer').boundingBox(); return b.x + b.width / 2; }).toBeGreaterThan(board.x + board.width * 0.7);
+  await expect.poll(async () => { const b = await widget(page, 'teaching-clock').boundingBox(); return b.x + b.width / 2; }).toBeGreaterThan(board.x + board.width * 0.7);
 });

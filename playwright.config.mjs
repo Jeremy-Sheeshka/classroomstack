@@ -4,6 +4,9 @@ import { defineConfig, devices } from '@playwright/test';
 
 // Locally: the system Chromium. In CI: Playwright's own Chromium (installed by the workflow).
 const chromium = process.env.CS_CHROMIUM || (process.env.CI ? undefined : '/usr/bin/chromium');
+// The classroom launcher owns 4173 and may be running yesterday's build.
+const previewPort = 4183;
+const previewURL = 'http://127.0.0.1:' + previewPort;
 
 export default defineConfig({
   testDir: 'e2e',
@@ -13,7 +16,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: previewURL,
     // A fake camera and microphone (test patterns), allowed without a prompt, for the webcam and noise meter.
     launchOptions: { ...(chromium ? { executablePath: chromium } : {}), args: ['--no-sandbox', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
     trace: 'retain-on-failure',
@@ -31,9 +34,9 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'npm run build -w apps/web --silent && npm run preview -w apps/web -- --host 127.0.0.1 --strictPort',
-      url: 'http://127.0.0.1:4173',
-      reuseExistingServer: !process.env.CI,
+      command: 'npm run build -w apps/web --silent && npm run preview -w apps/web -- --host 127.0.0.1 --port ' + previewPort + ' --strictPort',
+      url: previewURL,
+      reuseExistingServer: false,
       timeout: 120_000,
     },
     // The same app on a Classroom Stack server (accounts and sync), for e2e/server.spec.mjs. It starts

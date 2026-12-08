@@ -1,6 +1,6 @@
 // Wave 1 tools: each one is added, used, and still right after a reload.
 import { test, expect } from '@playwright/test';
-import { newStack, widget, settle, drag } from './helpers.mjs';
+import { openSavedWidgetStack, widget, settle, drag } from './helpers.mjs';
 
 async function addTool(page, name) {
   await page.getByRole('button', { name: 'All tools' }).click();
@@ -14,7 +14,7 @@ async function reopen(page) {
 
 test('Checklist: tick steps, keep them after a reload, clear them the next morning', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 9, 14, 8, 30));
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Checklist');
   const w = widget(page, 'checklist');
   await w.getByRole('button', { name: /Hang up your coat/ }).click();
@@ -28,7 +28,7 @@ test('Checklist: tick steps, keep them after a reload, clear them the next morni
 });
 
 test('Check-in: taps are counted, hidden until shown, and a new round starts fresh', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Check-in');
   const w = widget(page, 'check-in');
   await w.getByRole('button', { name: /Great/ }).click();
@@ -45,7 +45,7 @@ test('Check-in: taps are counted, hidden until shown, and a new round starts fre
 });
 
 test('Class points: marbles go in, stay after a reload, and a full jar celebrates', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Class points jar');
   const w = widget(page, 'class-points');
   for (let i = 0; i < 3; i++) await w.getByRole('button', { name: /Add a marble/ }).click();
@@ -61,7 +61,7 @@ test('Class points: marbles go in, stay after a reload, and a full jar celebrate
 });
 
 test('Hundreds chart: colour and cover numbers, kept after a reload; hundredths read out', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Hundreds chart');
   const w = widget(page, 'hundreds-chart');
   await w.getByRole('button', { name: '7', exact: true }).click();
@@ -79,7 +79,7 @@ test('Hundreds chart: colour and cover numbers, kept after a reload; hundredths 
 });
 
 test('Tic-tac-toe: a win is spotted and scored, and the next game swaps who starts', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Tic-tac-toe');
   const w = widget(page, 'tic-tac-toe');
   for (const [r, c] of [[1, 1], [2, 1], [1, 2], [2, 2], [1, 3]]) await w.getByRole('button', { name: new RegExp(`^Row ${r}, column ${c}`) }).click();
@@ -92,7 +92,7 @@ test('Tic-tac-toe: a win is spotted and scored, and the next game swaps who star
 });
 
 test('Drum pad: record a loop and keep it', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Drum pad');
   const w = widget(page, 'drum-pad');
   await w.getByRole('button', { name: /Record/ }).click();
@@ -115,7 +115,7 @@ async function cameraOn(w) {
 }
 
 test('Webcam: turn it on, freeze, save a picture, and the settings stay', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Webcam');
   const w = widget(page, 'webcam');
   await cameraOn(w);
@@ -131,7 +131,7 @@ test('Webcam: turn it on, freeze, save a picture, and the settings stay', async 
 });
 
 test('Flashcards: turn cards over, keep the known pile, practise the rest, switch decks', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Flashcards');
   const w = widget(page, 'flashcards');
   const card = w.locator('.flip-card');
@@ -153,7 +153,7 @@ test('Flashcards: turn cards over, keep the known pile, practise the rest, switc
 });
 
 test('Base-ten blocks: add, trade 10 for 1, break apart, put back, undo, and keep them', async ({ page }, testInfo) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Base-ten blocks');
   const w = widget(page, 'base-ten');
   const readout = w.locator('.readout');
@@ -182,7 +182,7 @@ test('Base-ten blocks: add, trade 10 for 1, break apart, put back, undo, and kee
 });
 
 test('Canadian money: count, trade for smaller change, and make change with cash rounding', async ({ page }, testInfo) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Canadian money');
   const w = widget(page, 'money');
   await w.getByRole('button', { name: 'Add a toonie' }).click();
@@ -213,7 +213,7 @@ test('Canadian money: count, trade for smaller change, and make change with cash
 });
 
 test('Word builder: build a word, capitals, mix up and line up, sound boxes', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Word builder');
   const w = widget(page, 'word-builder');
   for (const l of ['c', 'a', 't']) await w.getByRole('button', { name: `Add ${l}`, exact: true }).click();
@@ -235,7 +235,7 @@ test('Word builder: build a word, capitals, mix up and line up, sound boxes', as
 });
 
 test('Fraction strips: shade pieces, change labels, keep the shading', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Fraction strips');
   const w = widget(page, 'fraction-strips');
   await w.getByRole('button', { name: '1/2 piece 1 of 2' }).click();
@@ -249,7 +249,7 @@ test('Fraction strips: shade pieces, change labels, keep the shading', async ({ 
 });
 
 test('Number line: draw a jump, use fractions, and quiz with hidden labels', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Number line');
   const w = widget(page, 'number-line');
   await w.getByRole('button', { name: 'Mark 2', exact: true }).click();
@@ -268,7 +268,7 @@ test('Number line: draw a jump, use fractions, and quiz with hidden labels', asy
 
 test('Teaching clock: now, drag the minute hand, words, and a random-time quiz', async ({ page }, testInfo) => {
   await page.clock.setFixedTime(new Date(2026, 9, 14, 10, 20));
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Teaching clock');
   const w = widget(page, 'teaching-clock');
   await w.getByRole('button', { name: 'Now' }).click();

@@ -1,7 +1,7 @@
 // Wave 7 tools (the ideas behind Gynzy's and TeacherScreen's tools, built our own way): each one is added,
 // used, and still right after a reload. Made-up names only.
 import { test, expect } from '@playwright/test';
-import { newStack, widget, settle, quietPrint, underPresentBar } from './helpers.mjs';
+import { openSavedWidgetStack, restoreWorkspaceBackup, widget, settle, quietPrint, underPresentBar } from './helpers.mjs';
 
 async function addTool(page, name) {
   await page.getByRole('button', { name: 'All tools' }).click();
@@ -14,7 +14,7 @@ async function reopen(page) {
 }
 
 test('Calculator: keys and typing, the order of operations, a hidden answer, the last sums', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Calculator');
   const w = widget(page, 'calculator');
   for (const k of ['1', '2', 'Times', '4', 'Plus', '3']) await w.getByRole('button', { name: k, exact: true }).click();
@@ -36,7 +36,7 @@ test('Calculator: keys and typing, the order of operations, a hidden answer, the
 });
 
 test('Thermometer: warmer and colder, the arrow keys, Fahrenheit, a hidden reading', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Thermometer');
   const w = widget(page, 'thermometer');
   const slider = w.getByRole('slider', { name: /Temperature/ });
@@ -57,7 +57,7 @@ test('Thermometer: warmer and colder, the arrow keys, Fahrenheit, a hidden readi
 });
 
 test('Measuring cup: more and less, another size, litres, a hidden amount', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Measuring cup');
   const w = widget(page, 'measuring-cup');
   const cup = w.getByRole('slider', { name: /Amount/ });
@@ -75,7 +75,7 @@ test('Measuring cup: more and less, another size, litres, a hidden amount', asyn
 });
 
 test('Metric converter: the chart of units, other units, mass, hidden answers', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Metric converter');
   const w = widget(page, 'metric');
   await expect(w.getByRole('table', { name: 'Chart of units' })).toContainText('2.500'); // 2 under m, then 5, 0, 0
@@ -93,7 +93,7 @@ test('Metric converter: the chart of units, other units, mass, hidden answers', 
 });
 
 test('Number bonds: parts and the whole, a hidden circle, a new bond, three parts', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Number bonds');
   const w = widget(page, 'number-bonds');
   await expect(w.getByRole('button', { name: 'The whole: 10' })).toBeVisible();
@@ -111,7 +111,7 @@ test('Number bonds: parts and the whole, a hidden circle, a new bond, three part
 });
 
 test('Random number: a range, no repeats until every number has come up', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Random number');
   const w = widget(page, 'random-number');
   await w.getByLabel('From').fill('1');
@@ -133,7 +133,7 @@ test('Random number: a range, no repeats until every number has come up', async 
 });
 
 test('Graph maker: a circle graph with each share, and a line graph', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Graph maker');
   const w = widget(page, 'graph-maker');
   await w.getByRole('button', { name: 'Circle graph' }).click();
@@ -147,7 +147,7 @@ test('Graph maker: a circle graph with each share, and a line graph', async ({ p
 });
 
 test('small additions: a sand timer, a bead string, 24-hour time, a set square', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   // the Visual timer as a sand timer (in its settings)
   await addTool(page, 'Visual timer');
   await widget(page, 'visual-timer').hover();
@@ -187,7 +187,7 @@ test('small additions: a sand timer, a bead string, 24-hour time, a set square',
 
 // (two tests, as the timed ones wait on purpose: together they ran out of time in Firefox)
 test('small additions: timed flashcards, and the Problem generator\'s sprint', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Flashcards');
   const fc = widget(page, 'flashcards');
   await fc.getByLabel('Each card for').selectOption('3');
@@ -205,7 +205,7 @@ test('small additions: timed flashcards, and the Problem generator\'s sprint', a
 });
 
 test('small additions: picture bingo, circles in Draw', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Bingo caller');
   const bg = widget(page, 'bingo');
   await bg.getByLabel('Bingo').selectOption('pictures');
@@ -226,7 +226,7 @@ test('small additions: picture bingo, circles in Draw', async ({ page }) => {
 });
 
 test('small additions: a Link to another screen, and a list of videos', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await page.getByRole('button', { name: 'Add screen', exact: true }).click();
   await expect(page.locator('.stack-tab')).toHaveCount(3);
   await page.locator('.stack-tab').first().click();
@@ -251,7 +251,7 @@ test('small additions: a Link to another screen, and a list of videos', async ({
 });
 
 test('Spotlight while presenting: L or its button, it follows the pointer, + and − for its size', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Calculator');
   await page.getByRole('button', { name: 'Present', exact: true }).click();
   const spot = page.locator('[data-test="spotlight"]');
@@ -270,9 +270,14 @@ test('Spotlight while presenting: L or its button, it follows the pointer, + and
 });
 
 test("Presenting's buttons go to a corner with no tool under them", async ({ page }) => {
-  // Morning meeting has a tool in both top corners at this size
-  await page.goto('/');
-  await page.getByRole('button', { name: /Morning meeting/ }).click();
+  // a lesson with a tool in both top corners of the board
+  await restoreWorkspaceBackup(page, async (repo) => {
+    const { stack, screen } = await repo.stacks.create({ title: 'Corners' });
+    await repo.widgets.add({ stackId: stack.id, screenId: screen.id, type: 'teaching-clock', w: 680, h: 460, x: 0, y: 0 });
+    await repo.widgets.add({ stackId: stack.id, screenId: screen.id, type: 'letter-grid', w: 520, h: 540, x: 1080, y: 0 });
+  });
+  await page.getByRole('button', { name: 'My stacks', exact: true }).first().click();
+  await page.locator('.deck-card', { hasText: 'Corners' }).first().click();
   await expect(page.locator('.widget').first()).toBeVisible();
   await page.getByRole('button', { name: 'Present', exact: true }).click();
   await page.mouse.move(600, 400);
@@ -288,7 +293,7 @@ test("Presenting's buttons go to a corner with no tool under them", async ({ pag
 });
 
 test('Cover: hides what is under it until tapped, then covers it again; its words in settings', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Cover');
   const w = widget(page, 'cover');
   await w.hover();
@@ -305,7 +310,7 @@ test('Cover: hides what is under it until tapped, then covers it again; its word
 });
 
 test('Flip tiles: turn one over, all of them, back, and your own tiles', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Flip tiles');
   const w = widget(page, 'flip-tiles');
   await expect(w.locator('.tile')).toHaveCount(9);
@@ -353,7 +358,7 @@ test('Read aloud: the words lit as they are read, pause and go on, from a word y
     Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
     window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
   });
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Read aloud');
   const w = widget(page, 'read-aloud');
   const lit = w.locator('.word.lit');
@@ -375,7 +380,7 @@ test('Read aloud: the words lit as they are read, pause and go on, from a word y
 });
 
 test('Word cloud on the board: typed words, the most-sent biggest, one taken out and back', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Word cloud');
   const w = widget(page, 'word-cloud');
   await expect(w).toContainText('No words yet');
@@ -402,7 +407,7 @@ test.describe('on a Classroom Stack server', () => {
   test('Word cloud from students\' devices: a code, up to three words each, counted together', async ({ page, browser }) => {
     const made = await page.request.post('/api/v1/auth/signup', { headers: { origin: SERVER }, data: { email: `cloud-${Date.now()}@school.example`, password: 'correct horse battery' } });
     expect(made.status()).toBe(201);
-    await newStack(page);
+    await openSavedWidgetStack(page);
     await addTool(page, 'Word cloud');
     const w = widget(page, 'word-cloud');
     await w.getByRole('button', { name: /Students send words/ }).click();
@@ -436,7 +441,7 @@ test.describe('on a Classroom Stack server', () => {
   test('Buzzers on students\' devices: a name each, then who buzzed first; the next question starts again', async ({ page, browser }) => {
     const made = await page.request.post('/api/v1/auth/signup', { headers: { origin: SERVER }, data: { email: `buzz-${Date.now()}@school.example`, password: 'correct horse battery' } });
     expect(made.status()).toBe(201);
-    await newStack(page);
+    await openSavedWidgetStack(page);
     await addTool(page, 'Buzzers');
     const w = widget(page, 'buzzers');
     await w.getByRole('radio', { name: "On students' devices" }).click();
@@ -476,7 +481,7 @@ async function addStudents(page, w, names = ['Ava', 'Ben', 'Chloé', 'Dev']) {
 }
 
 test('Hall pass: one out at a time, how long, back, and today\'s passes', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Hall pass');
   const w = widget(page, 'hall-pass');
   await addStudents(page, w);
@@ -493,7 +498,7 @@ test('Hall pass: one out at a time, how long, back, and today\'s passes', async 
 });
 
 test('Dismissal: ways home set up, ticked off as they go, a group called', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Dismissal');
   const w = widget(page, 'dismissal');
   await addStudents(page, w);
@@ -514,7 +519,7 @@ test('Dismissal: ways home set up, ticked off as they go, a group called', async
 });
 
 test('Learning goals, Rubric and Four corners', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Learning goals');
   const lg = widget(page, 'learning-goals');
   await expect(lg).toContainText('We are learning to');
@@ -547,7 +552,7 @@ test('Learning goals, Rubric and Four corners', async ({ page }) => {
 });
 
 test('Sticky notes and a Venn diagram: add, move, sort', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Sticky notes');
   const sn = widget(page, 'sticky-notes');
   await expect(sn.getByRole('group', { name: /^Note \d$/ })).toHaveCount(3);
@@ -584,7 +589,7 @@ test('Sticky notes and a Venn diagram: add, move, sort', async ({ page }) => {
 });
 
 test('Crossword: typed along a word, checked, shown, and printed with the answers', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Crossword');
   const w = widget(page, 'crossword');
   await w.getByRole('button', { name: /A black and white whale/ }).click();
@@ -614,7 +619,7 @@ test('Crossword: typed along a word, checked, shown, and printed with the answer
 });
 
 test('Code lock: a wrong code shakes it, the right one opens it; letters and a message of our own', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Code lock');
   const w = widget(page, 'code-lock');
   for (const k of ['1', '2', '3', '4']) await w.getByRole('button', { name: k, exact: true }).click();
@@ -639,7 +644,7 @@ test('Code lock: a wrong code shakes it, the right one opens it; letters and a m
 });
 
 test('Hot potato: the music plays until it stops, and the rounds are counted', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Hot potato');
   const w = widget(page, 'hot-potato');
   await w.getByLabel('Shortest time').selectOption('5');
@@ -654,7 +659,7 @@ test('Hot potato: the music plays until it stops, and the rounds are counted', a
 });
 
 test('Reaction timer: too soon, then a time on the board with a name', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Reaction timer');
   const w = widget(page, 'reaction-timer');
   await w.getByRole('button', { name: 'Start' }).click();
@@ -672,7 +677,7 @@ test('Reaction timer: too soon, then a time on the board with a name', async ({ 
 });
 
 test('Birthday cake: candles blown out one by one, then happy birthday; lit again', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Birthday cake');
   const w = widget(page, 'birthday-cake');
   await w.getByLabel('Name').pressSequentially('Ben'); // key by key: each keystroke saves
@@ -694,7 +699,7 @@ test('Birthday cake: candles blown out one by one, then happy birthday; lit agai
 });
 
 test('Get to know you: one prompt at a time, a grid to print, a timer for two truths and a lie', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Get to know you');
   const w = widget(page, 'get-to-know');
   await expect(w).toContainText('Stand up if you have a pet.');
@@ -716,7 +721,7 @@ test('Get to know you: one prompt at a time, a grid to print, a timer for two tr
 });
 
 test('Weather: the sky and the temperature, what to wear, and the week', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Weather');
   const w = widget(page, 'weather');
   await expect(w).toContainText('8 °C');
@@ -735,7 +740,7 @@ test('Weather: the sky and the temperature, what to wear, and the week', async (
 });
 
 test('Map of Europe: tap to name, the smallest as dots, names, seas and capitals, colour, and the quiz', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Map of Europe');
   const w = widget(page, 'europe-map');
   await w.getByRole('button', { name: 'France' }).press('Enter');
@@ -760,7 +765,7 @@ test('Map of Europe: tap to name, the smallest as dots, names, seas and capitals
 });
 
 test('Linking cubes: tap to add, a train counted, split by dragging, moved by key, put away off the mat', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Linking cubes');
   const w = widget(page, 'linking-cubes');
   for (const c of ['Red', 'Red', 'Blue', 'Yellow']) await w.getByRole('button', { name: `Add a cube: ${c}` }).click();
@@ -791,7 +796,7 @@ test('Linking cubes: tap to add, a train counted, split by dragging, moved by ke
 });
 
 test('Label a picture: labels hidden until a pin is tapped, all shown, and a pin of our own', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Label a picture');
   const w = widget(page, 'label-picture');
   await expect(w.getByRole('button', { name: /^Pin \d$/ })).toHaveCount(4);
@@ -818,7 +823,7 @@ test('Label a picture: labels hidden until a pin is tapped, all shown, and a pin
 });
 
 test('Buzzers on this screen: the first team lights up (keys too), the rest wait, and the next question', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Buzzers');
   const w = widget(page, 'buzzers');
   await w.getByLabel('Buzzers: keys 1 to 4 buzz too').focus();
@@ -836,7 +841,7 @@ test('Buzzers on this screen: the first team lights up (keys too), the rest wait
 
 test('Activity clock: the steps on the clock face, started now, the one now and its time left; our own steps; ready again the next day', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-10-14T08:47:00') });
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Activity clock');
   const w = widget(page, 'activity-clock');
   await expect(w.getByRole('status')).toHaveText('Not started yet');

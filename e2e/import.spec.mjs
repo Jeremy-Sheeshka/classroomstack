@@ -18,7 +18,7 @@ function oldBackup() {
 }
 
 test('bring in data from the old Classroom Stack', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?workspace');
   await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByLabel('Old Classroom Stack backup file').setInputFiles({ name: 'old-backup.zip', mimeType: 'application/zip', buffer: oldBackup() });
   await expect(page.getByRole('status').filter({ hasText: 'Brought in' })).toContainText('stacks: 1');
@@ -28,14 +28,12 @@ test('bring in data from the old Classroom Stack', async ({ page }) => {
   await expect(widget(page, 'timer')).toContainText('Clean-up');
 });
 
-test('add a picture from the computer to an image widget', async ({ page }) => {
+test('add a picture from the computer to a screen with Add resource', async ({ page }) => {
   await newStack(page);
-  await page.getByRole('button', { name: 'All tools' }).click();
-  await page.getByRole('dialog', { name: 'All tools' }).getByRole('button', { name: 'Image', exact: true }).click();
   // a 1x1 PNG
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
-  await widget(page, 'image').getByRole('button', { name: 'Choose a picture' }).click();
-  await page.getByRole('dialog', { name: 'Choose a picture' }).getByLabel('From this computer').setInputFiles({ name: 'dot.png', mimeType: 'image/png', buffer: png });
+  await page.getByRole('button', { name: 'Add resource', exact: true }).click();
+  await page.getByRole('dialog').locator('input[type=file]').setInputFiles({ name: 'dot.png', mimeType: 'image/png', buffer: png });
   await expect(widget(page, 'image').locator('img')).toHaveAttribute('src', /^blob:/);
   await page.reload();
   await page.locator('.deck-card').first().click();

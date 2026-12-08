@@ -1,7 +1,7 @@
 // A20: failures stay small and are explained. Each test breaks something from the outside (the test
 // patches the browser), so nothing test-only ships in the app.
 import { test, expect } from '@playwright/test';
-import { addFromCatalog, newStack, widget } from './helpers.mjs';
+import { addFromCatalog, addSaved, newStack, openSavedWidgetStack, widget } from './helpers.mjs';
 
 const toasts = (page) => page.locator('.toast');
 
@@ -13,10 +13,11 @@ test('a widget that breaks while drawing shows a note, and the rest of the scree
       return real.apply(this, args);
     };
   });
-  await newStack(page);
-  await page.locator('.dock').getByTitle('Timer').click();
+  // Clock and Timer are saved tools from an earlier release now; a broken one still stays in its box.
+  await openSavedWidgetStack(page);
+  await addSaved(page, 'Timer');
   await page.evaluate(() => { window.__breakClock = true; });
-  await page.locator('.dock').getByTitle('Clock').click();
+  await addSaved(page, 'Clock');
   const note = widget(page, 'clock').getByRole('alert');
   await expect(note).toContainText('Clock hit a problem');
   await widget(page, 'timer').getByRole('button', { name: 'Start' }).click();
@@ -28,7 +29,7 @@ test('a widget that breaks while drawing shows a note, and the rest of the scree
   await expect(widget(page, 'clock')).toContainText(/\d:\d\d/);
 
   await page.evaluate(() => { window.__breakClock = true; });
-  await page.locator('.dock').getByTitle('Clock').click();
+  await addSaved(page, 'Clock');
   await widget(page, 'clock').getByRole('alert').first().getByRole('button', { name: 'Remove it' }).click();
   await expect(widget(page, 'clock')).toHaveCount(1);
 });
@@ -45,7 +46,7 @@ test('running out of space says so plainly and offers a backup', async ({ page }
   });
   await newStack(page);
   await page.evaluate(() => { window.__diskFull = true; });
-  await addFromCatalog(page, 'dice');
+  await addFromCatalog(page, 'random-number');
   const t = toasts(page).filter({ hasText: 'out of space' });
   await expect(t).toBeVisible();
   await expect(t.getByRole('button', { name: 'Back up now' })).toBeVisible();
@@ -56,7 +57,7 @@ test('running out of space says so plainly and offers a backup', async ({ page }
 });
 
 test('a stray bug shows one calm message, not a pile of them', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?workspace');
   await expect(page.getByRole('heading', { name: 'My stacks' })).toBeVisible();
   await page.evaluate(() => {
     setTimeout(() => { throw new Error('test: stray bug 1'); }, 0);
@@ -68,9 +69,8 @@ test('a stray bug shows one calm message, not a pile of them', async ({ page }) 
 });
 
 test('saved data of the wrong shape falls back to the widget defaults', async ({ page }) => {
-  await newStack(page);
-  await page.getByRole('button', { name: 'All tools' }).click();
-  await page.getByRole('dialog', { name: 'All tools' }).getByRole('button', { name: 'Classroom jobs', exact: true }).click();
+  await openSavedWidgetStack(page);
+  await addSaved(page, 'Classroom jobs');
   await expect(widget(page, 'classroom-jobs')).toBeVisible();
   await page.waitForTimeout(400); // let the first save land
   await page.evaluate(async () => {

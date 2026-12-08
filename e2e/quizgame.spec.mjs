@@ -2,7 +2,7 @@
 // nicknames), the answer shown when everyone has answered, the leaderboard, and the podium.
 import { test, expect } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
-import { newStack, widget } from './helpers.mjs';
+import { addSaved, openSavedWidgetStack, widget } from './helpers.mjs';
 import { siteWebp, SITE_STYLE } from '../e2e-shots/webp.mjs';
 
 const SERVER = 'http://127.0.0.1:4174';
@@ -20,9 +20,9 @@ const QUESTIONS = [
 test('a 5-question quiz game with 3 devices: join by code, answer, leaderboard, podium', async ({ page, browser }) => {
   const made = await page.request.post('/api/v1/auth/signup', { headers: { origin: SERVER }, data: { email: `quiz-${Date.now()}@school.example`, password: 'correct horse battery' } });
   expect(made.status()).toBe(201);
-  await newStack(page);
-  await page.getByRole('button', { name: 'All tools' }).click();
-  await page.getByRole('dialog', { name: 'All tools' }).getByRole('button', { name: 'Class quiz', exact: true }).click();
+  // the Class quiz is a saved tool from an earlier release now
+  await openSavedWidgetStack(page);
+  await addSaved(page, 'Class quiz');
   const w = widget(page, 'quiz-game');
   await w.getByRole('button', { name: 'Edit the questions' }).click();
   await w.getByLabel('Your questions, one per line').fill(QUESTIONS.map(([q, right, wrong]) => [q, right, ...wrong].join(' | ')).join('\n'));
@@ -80,9 +80,9 @@ test('a 5-question quiz game with 3 devices: join by code, answer, leaderboard, 
 test('a discussion accepts unnamed devices, waits for the teacher, and shows the distribution on both screens', async ({ page, browser, context }) => {
   const made = await page.request.post('/api/v1/auth/signup', { headers: { origin: SERVER }, data: { email: `discuss-${Date.now()}@school.example`, password: 'correct horse battery' } });
   expect(made.status()).toBe(201);
-  await newStack(page);
-  await page.getByRole('button', { name: 'All tools' }).click();
-  await page.getByRole('dialog', { name: 'All tools' }).getByRole('button', { name: 'Class quiz', exact: true }).click();
+  // the Class quiz is a saved tool from an earlier release now
+  await openSavedWidgetStack(page);
+  await addSaved(page, 'Class quiz');
   const desk = widget(page, 'quiz-game');
   await desk.getByRole('button', { name: 'Edit the questions' }).click();
   await desk.getByLabel('Your questions, one per line').fill('Which gap is wider? | 12 cm | 8 cm');
@@ -126,8 +126,8 @@ test('a discussion accepts unnamed devices, waits for the teacher, and shows the
     expect(await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await expect(desk.getByRole('list', { name: 'Top five' })).toHaveCount(0);
     await expect(phone.locator('.join-score, .join-podium')).toHaveCount(0);
-    if (process.env.ETEC534_EVIDENCE && test.info().project.name === 'laptop') {
-      await wall.screenshot({ path: 'docs/etec534/evidence/quiz-discussion.png' });
+    if (process.env.CAPTURE_EVIDENCE && test.info().project.name === 'laptop') {
+      await wall.screenshot({ path: '.shots/evidence/quiz-discussion.png' });
     }
     await desk.getByRole('button', { name: /Finish discussion/ }).click();
     await expect(phone.getByRole('heading', { name: 'Discussion terminée' })).toBeVisible();
@@ -149,6 +149,7 @@ test('a discussion accepts unnamed devices, waits for the teacher, and shows the
 });
 
 test('opened on its own from the site, the Class quiz works for a signed-in teacher', async ({ page }) => {
+  test.skip(true, 'Since the December 2026 tool review only the four reviewed tools open on their own; a Class quiz saved in a stack still runs (above).');
   const made = await page.request.post('/api/v1/auth/signup', { headers: { origin: SERVER }, data: { email: `quiz-solo-${Date.now()}@school.example`, password: 'correct horse battery' } });
   expect(made.status()).toBe(201);
   await page.goto('/?solo=quiz-game');

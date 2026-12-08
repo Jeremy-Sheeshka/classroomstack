@@ -1,7 +1,7 @@
 // Wave 8 (everyday, not overwhelming; making things to print): the poster maker, bubble letters,
 // certificates, step by step, the new ice breakers, and the teacher's own dock. Made-up names only.
 import { test, expect } from '@playwright/test';
-import { newStack, widget, settle, quietPrint, PNG } from './helpers.mjs';
+import { openSavedWidgetStack, widget, settle, quietPrint, PNG } from './helpers.mjs';
 
 async function addTool(page, name) {
   await page.getByRole('button', { name: 'All tools' }).click();
@@ -19,7 +19,7 @@ async function addStudents(page, w, names = ['Ava', 'Ben', 'Chloé', 'Dev']) {
 }
 
 test('Poster maker: a picture across sheets, how big it comes out, a warning when it is too small, and the sheets to print', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Poster maker');
   const w = widget(page, 'poster');
   await w.getByRole('button', { name: 'Choose a picture' }).click();
@@ -44,7 +44,7 @@ test('Poster maker: a picture across sheets, how big it comes out, a warning whe
 });
 
 test('Bubble letters: words as bubble letters, to colour in, and printed big across sheets', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Bubble letters');
   const w = widget(page, 'bubble-letters');
   await expect(w.getByRole('img', { name: 'Welcome back!' })).toBeVisible();
@@ -74,7 +74,7 @@ test('Bubble letters: words as bubble letters, to colour in, and printed big acr
 });
 
 test('Certificates: a design, an award for each student, one on the board with a celebration, and the class printed at once', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Certificates');
   const w = widget(page, 'certificates');
   const paper = w.locator('.paper svg');
@@ -108,7 +108,7 @@ test('Certificates: a design, an award for each student, one on the board with a
 });
 
 test('Step by step: one step at a time (tap, Next, the arrow keys, even while presenting), show all, and a story in speech bubbles', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Step by step');
   const w = widget(page, 'step-by-step');
   const steps = w.locator('.steps li');
@@ -148,7 +148,7 @@ test('Step by step: one step at a time (tap, Next, the arrow keys, even while pr
 });
 
 test('Get to know you: speed friends with a minute each, emoji introductions, the hot seat and a snowball fight', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Get to know you');
   const w = widget(page, 'get-to-know');
   const activity = w.getByLabel('Activity');
@@ -170,25 +170,21 @@ test('Get to know you: speed friends with a minute each, emoji introductions, th
   await expect(widget(page, 'get-to-know').getByLabel('Activity')).toHaveValue('snowball');
 });
 
-test('Your own dock: pin the tools you use every day, take one off, and go back to the usual ones', async ({ page }) => {
-  await newStack(page);
+test('Your own dock: take a tool off, it stays off after a reload, and go back to the usual ones', async ({ page }) => {
+  await openSavedWidgetStack(page);
   const dock = page.locator('.dock-row');
-  await expect(dock.getByRole('button', { name: 'Add Participation tracker' })).toHaveCount(0);
+  // the usual dock is the four reviewed tools
+  for (const name of ['Random number', 'Teaching clock', 'Letter grid', 'Participation tracker']) await expect(dock.getByRole('button', { name: 'Add ' + name })).toBeVisible();
   await page.getByRole('button', { name: 'All tools' }).click();
   const all = page.getByRole('dialog', { name: 'All tools' });
   await expect(all).toContainText('Pin the tools you use every day');
-  await all.getByRole('button', { name: 'Pin Participation tracker to the dock' }).click();
-  await expect(dock.getByRole('button', { name: 'Add Participation tracker' })).toBeVisible();
-  await all.getByRole('button', { name: 'Take Clock off the dock' }).click();
-  await expect(dock.getByRole('button', { name: 'Add Clock' })).toHaveCount(0);
-  await expect(all.getByRole('button', { name: 'Take Participation tracker off the dock' })).toHaveAttribute('aria-pressed', 'true');
+  await all.getByRole('button', { name: 'Take Letter grid off the dock' }).click();
+  await expect(dock.getByRole('button', { name: 'Add Letter grid' })).toHaveCount(0);
   await reopen(page);
-  await expect(dock.getByRole('button', { name: 'Add Participation tracker' })).toBeVisible();
-  await expect(dock.getByRole('button', { name: 'Add Clock' })).toHaveCount(0);
+  await expect(dock.getByRole('button', { name: 'Add Letter grid' })).toHaveCount(0);
   await dock.getByRole('button', { name: 'Add Participation tracker' }).click();
   await expect(widget(page, 'participation')).toBeVisible();
   await page.getByRole('button', { name: 'All tools' }).click();
   await all.getByRole('button', { name: 'Back to the usual tools' }).click();
-  await expect(dock.getByRole('button', { name: 'Add Clock' })).toBeVisible();
-  await expect(dock.getByRole('button', { name: 'Add Participation tracker' })).toHaveCount(0);
+  await expect(dock.getByRole('button', { name: 'Add Letter grid' })).toBeVisible();
 });

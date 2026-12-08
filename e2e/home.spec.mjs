@@ -1,25 +1,17 @@
-// A17 tips and A12 the back-up reminder on the home page, and the preferences in Settings.
+// The launcher and the optional saved workspace.
 import { test, expect } from '@playwright/test';
 import { newStack, settle, widget } from './helpers.mjs';
 
-const tip = (page) => page.getByRole('complementary', { name: 'Tip' });
 const nudge = (page) => page.getByRole('region', { name: 'Back up your stacks' });
 
-test('a tip shows on the home page; Hide tips keeps it hidden, and Settings brings it back', async ({ page }) => {
+test('opening a tool leaves the saved workspace empty', async ({ page }) => {
   await page.goto('/');
-  await expect(tip(page)).toBeVisible();
-  const first = await tip(page).locator('.tip-text').textContent();
-  await tip(page).getByRole('button', { name: 'Next tip' }).click();
-  await expect(tip(page).locator('.tip-text')).not.toHaveText(first);
-  await tip(page).getByRole('button', { name: 'Hide tips' }).click();
-  await expect(tip(page)).toHaveCount(0);
-  await page.reload();
+  await page.getByRole('link', { name: 'Teaching clock', exact: true }).click();
+  await expect(widget(page, 'teaching-clock')).toBeVisible();
+  await page.getByRole('link', { name: /All classroom tools/ }).click();
+  await page.getByRole('link', { name: 'Saved stacks' }).click();
   await expect(page.getByRole('heading', { name: 'My stacks' })).toBeVisible();
-  await expect(tip(page)).toHaveCount(0);
-  await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByLabel('Tips on the home page').check();
-  await page.getByRole('button', { name: 'My stacks' }).click();
-  await expect(tip(page)).toBeVisible();
+  await expect(page.locator('.deck-card, .first-card, .today-panel')).toHaveCount(0);
 });
 
 test('asks for a backup once there is work a few days old; Back up now downloads one', async ({ page }) => {
@@ -46,7 +38,7 @@ test('Not now snoozes the reminder for a week', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-10-01T16:00:00Z'));
   await newStack(page);
   await page.clock.setFixedTime(new Date('2026-10-05T16:00:00Z'));
-  await page.goto('/');
+  await page.goto('/?workspace');
   await nudge(page).getByRole('button', { name: 'Not now' }).click();
   await expect(nudge(page)).toHaveCount(0);
   await page.clock.setFixedTime(new Date('2026-10-10T16:00:00Z'));
@@ -60,7 +52,7 @@ test('Not now snoozes the reminder for a week', async ({ page }) => {
 
 test('preferences: a 24-hour clock and sounds off are remembered', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 9, 14, 15, 30)); // 3:30 in the afternoon, local time
-  await page.goto('/');
+  await page.goto('/?workspace');
   await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByLabel('Clock').selectOption('24h');
   await page.getByLabel('Sounds').uncheck();
@@ -69,18 +61,15 @@ test('preferences: a 24-hour clock and sounds off are remembered', async ({ page
   await page.getByRole('button', { name: 'Settings' }).click();
   await expect(page.getByLabel('Clock')).toHaveValue('24h');
   await expect(page.getByLabel('Sounds')).not.toBeChecked();
-  await newStack(page);
-  await page.locator('.dock').getByTitle('Clock').click();
-  await expect(widget(page, 'clock')).toContainText('15:30');
-  await expect(widget(page, 'clock')).not.toContainText('PM');
+
 });
 
 test('the side panel lists classes and their stacks, and makes new ones', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: /Morning meeting/ }).click();
+  await page.goto('/?add=teaching-clock');
+  await expect(widget(page, 'teaching-clock')).toBeVisible();
   await page.getByRole('button', { name: 'Back to all stacks' }).click();
   const panel = page.locator('.subnav');
-  await expect(panel.getByRole('button', { name: /Morning meeting/ })).toBeVisible();
+  await expect(panel.getByRole('button', { name: /Teaching clock/ })).toBeVisible();
   await panel.getByRole('button', { name: 'New class' }).click();
   await panel.getByPlaceholder('Class name...').fill('Div 9');
   await panel.getByPlaceholder('Class name...').press('Enter');
@@ -92,8 +81,8 @@ test('the side panel lists classes and their stacks, and makes new ones', async 
 // and the test server, two addresses serving the same app.
 test('a backup made at one address restores at another', async ({ page, browser }) => {
   page.on('dialog', (d) => d.accept());
-  await page.goto('/');
-  await page.getByRole('button', { name: /Morning meeting/ }).click();
+  await page.goto('/?add=teaching-clock');
+  await expect(widget(page, 'teaching-clock')).toBeVisible();
   await expect(page.locator('.widget').first()).toBeVisible();
   await settle(page);
   await page.getByRole('button', { name: 'Settings' }).first().click();
@@ -105,7 +94,7 @@ test('a backup made at one address restores at another', async ({ page, browser 
   const other = await (await browser.newContext({ baseURL: 'http://127.0.0.1:4174' })).newPage();
   try {
     other.on('dialog', (d) => d.accept());
-    await other.goto('/');
+    await other.goto('/?workspace');
     await expect(other.locator('.deck-card')).toHaveCount(0); // nothing here yet: its own browser storage
     await other.getByRole('button', { name: 'Settings' }).first().click();
     const chooser = other.waitForEvent('filechooser');
@@ -113,7 +102,7 @@ test('a backup made at one address restores at another', async ({ page, browser 
     await (await chooser).setFiles(file);
     await expect(other.getByText(/Restored \d+ items from the backup/)).toBeVisible();
     await other.getByRole('button', { name: 'My stacks' }).first().click();
-    await expect(other.locator('.deck-card').filter({ hasText: 'Morning meeting' })).toBeVisible();
+    await expect(other.locator('.deck-card').filter({ hasText: 'Teaching clock' })).toBeVisible();
   } finally {
     await other.context().close();
   }

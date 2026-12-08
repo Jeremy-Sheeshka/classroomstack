@@ -1,5 +1,6 @@
 // One test per view; each saves the view at every width. Demo data uses made-up names only.
 import { test, expect } from '@playwright/test';
+import { restoreWorkspaceBackup } from '../e2e/helpers.mjs';
 import { mkdirSync } from 'node:fs';
 
 const OUT = '.shots';
@@ -16,13 +17,13 @@ async function shoot(page, name, setup, { fullPage = false } = {}) {
   }
 }
 async function seed(page) {
-  await page.goto('/');
-  await quiet(page);
-  await page.getByRole('button', { name: /Morning meeting/ }).click();
-  await expect(page.locator('.widget').first()).toBeVisible();
-  await page.getByRole('button', { name: 'Back to all stacks' }).click();
-  await page.getByRole('button', { name: 'New class' }).first().click();
-  await page.goto('/');
+  await restoreWorkspaceBackup(page, async repo => {
+    const cls = await repo.classes.create({ title: 'Division 4' });
+    const { stack, screen } = await repo.stacks.create({ title: 'Telling time', classId: cls.id });
+    await repo.widgets.add({ stackId: stack.id, screenId: screen.id, type: 'teaching-clock', w: 660, h: 400 });
+    await repo.templates.save(stack.id, { name: 'Telling time' });
+  });
+  await page.goto('/?workspace');
   await quiet(page);
 }
 
@@ -77,53 +78,11 @@ test('settings', async ({ page }) => {
   await shoot(page, 'settings', null, { fullPage: true });
 });
 
-// Routines (W6-02): a Wednesday morning, with three routines made from the starting ideas.
-async function routinesSeed(page, { clock = true } = {}) {
-  if (clock) await page.clock.install({ time: new Date(2026, 9, 28, 8, 30) });
-  page.on('dialog', (d) => d.accept());
-  await seed(page);
-  await page.getByRole('button', { name: 'My class' }).first().click();
-  const make = page.getByRole('button', { name: 'Make a class' });
-  await expect(make.or(page.getByRole('tab', { name: 'Routines' }))).toBeVisible(); // whichever shows first: no race
-  if (await make.isVisible()) await make.click();
-  await page.getByRole('tab', { name: 'Routines' }).click();
-  for (const [i, idea] of ['Morning arrival', 'Tidy-up before a break', 'Home time'].entries()) {
-    if (i === 0) await page.getByRole('button', { name: idea }).first().click(); // the cards shown with no routines yet
-    else { await page.getByRole('button', { name: /Start from an idea/ }).click(); await page.getByRole('menuitem', { name: new RegExp('^' + idea) }).click(); }
-    await page.getByRole('button', { name: 'Save routine' }).click();
-    await expect(page.locator('.card').filter({ hasText: idea })).toBeVisible();
-  }
-}
-
-test('routines', async ({ page }) => {
-  await routinesSeed(page);
-  await shoot(page, 'routines', null, { fullPage: true });
-});
-
-test('routine-editor', async ({ page }) => {
-  await routinesSeed(page);
-  await page.locator('.card').filter({ hasText: 'Tidy-up before a break' }).getByRole('button', { name: 'Edit' }).click();
-  await shoot(page, 'routine-editor');
-});
-
-// The real clock here (Try it now works at any time): a routine's message, its music, and a quick timer.
-test('routine-overlays', async ({ page }) => {
-  await routinesSeed(page, { clock: false });
-  await page.locator('.card').filter({ hasText: 'Morning arrival' }).getByRole('button', { name: /Try it now/ }).click();
-  await page.getByRole('button', { name: 'My stacks' }).first().click();
-  await page.locator('.deck-card').first().click();
-  await page.getByRole('button', { name: 'Present', exact: true }).click();
-  await page.keyboard.press('5');
-  await expect(page.getByRole('timer')).toBeVisible();
-  await shoot(page, 'routine-overlays');
-});
-
-/** Every tool alone on a screen at its default size, cropped to the widget, in English or French. */
 async function catalog(page, { dir, french = false }) {
   const L = french ? { newStack: 'Nouvelle pile', allTools: 'Tous les outils', del: 'Supprimer' } : { newStack: 'New stack', allTools: 'All tools', del: 'Delete' };
   mkdirSync(`${OUT}/${dir}`, { recursive: true });
   await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.goto('/');
+  await page.goto('/?workspace');
   await quiet(page);
   if (french) {
     await page.getByRole('button', { name: 'Settings' }).first().click();

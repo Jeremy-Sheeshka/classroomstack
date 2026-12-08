@@ -23,7 +23,7 @@ test('whoever runs the server adds, turns off, hands over and deletes a teacher'
   const lee = `lee-${Date.now()}@school.example`;
   page.on('dialog', (d) => (d.type() === 'prompt' ? d.accept(lee) : d.accept()));
   await signInAs(page.request, ADMIN);
-  await page.goto('/');
+  await page.goto('/?workspace');
   await settings(page);
   const card = page.locator('section').filter({ has: page.getByRole('heading', { name: 'This server' }) });
   await expect(card).toBeVisible();
@@ -41,7 +41,7 @@ test('whoever runs the server adds, turns off, hands over and deletes a teacher'
   const theirs = await browser.newContext({ baseURL: SERVER });
   const their = await theirs.newPage();
   await signInAs(their.request, lee, temp);
-  await their.goto('/');
+  await their.goto('/?workspace');
   // a password someone else made: they choose their own first
   const change = their.getByRole('dialog', { name: 'Change your password' });
   await change.getByLabel('Current password').fill(temp);

@@ -23,7 +23,7 @@ function oldDataFolder() {
 
 test('the old data folder comes over, and its wallpapers, stickers and saved widgets are ready to use', async ({ page }) => {
   page.on('dialog', (d) => d.accept());
-  await page.goto('/');
+  await page.goto('/?workspace');
   await page.getByRole('button', { name: 'Settings' }).first().click();
   await page.getByLabel('Old Classroom Stack data folder').setInputFiles(oldDataFolder());
   const report = page.locator('.legacy-report');
@@ -41,21 +41,11 @@ test('the old data folder comes over, and its wallpapers, stickers and saved wid
   await page.getByRole('dialog', { name: 'All tools' }).getByRole('button', { name: 'Tidy-up timer', exact: true }).click();
   await expect(widget(page, 'timer')).toContainText('Tidy up');
 
-  // the wallpaper, built in and as a picture in Backgrounds
-  await page.getByRole('button', { name: 'All tools' }).click();
-  await page.getByRole('dialog', { name: 'All tools' }).getByRole('button', { name: 'Background', exact: true }).click();
-  await widget(page, 'background').getByRole('radio', { name: 'Sunset glow' }).click();
-  await expect(widget(page, 'background').getByRole('radio', { name: 'Sunset glow' })).toHaveAttribute('aria-checked', 'true');
-  await widget(page, 'background').getByRole('button', { name: 'Choose a picture' }).click();
-  await expect(page.getByRole('dialog', { name: 'Choose a picture' }).getByRole('button', { name: 'Choose: sunset-glow.svg' })).toBeVisible();
-  await page.keyboard.press('Escape');
-
-  // the sticker: a picture of the teacher's own
-  await page.getByRole('button', { name: 'All tools' }).click();
-  await page.getByRole('dialog', { name: 'All tools' }).getByRole('button', { name: 'Sticker', exact: true }).click();
-  await widget(page, 'sticker').getByRole('button', { name: 'Change sticker' }).click();
-  await widget(page, 'sticker').getByRole('button', { name: 'Use a picture of your own' }).click();
-  await page.getByRole('dialog', { name: 'Choose a picture' }).getByRole('button', { name: 'Choose: gold-star.png' }).click();
-  await expect(widget(page, 'sticker').locator('img.pic')).toBeVisible();
+  // the wallpaper and the sticker came over as the teacher's own pictures, ready for Add resource
+  await page.getByRole('button', { name: 'Add resource', exact: true }).click();
+  const picker = page.getByRole('dialog');
+  await expect(picker.getByRole('button', { name: 'Choose: sunset-glow.svg' })).toBeVisible();
+  await picker.getByRole('button', { name: 'Choose: gold-star.png' }).click();
+  await expect(widget(page, 'image').locator('img')).toBeVisible();
   await settle(page);
 });

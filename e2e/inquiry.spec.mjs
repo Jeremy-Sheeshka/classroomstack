@@ -1,9 +1,10 @@
 // The shared explanation is a normal, reusable stack. This exercise needs only one browser.
 import { test, expect } from '@playwright/test';
-import { settle, widget } from './helpers.mjs';
+import { openPaperBridge, settle, widget } from './helpers.mjs';
 
 test('a class can start a paper bridge inquiry in French, revise its account and reopen it', async ({ page }) => {
-  await page.goto('/');
+  test.skip(true, 'The French starter lessons left the app with the December 2026 tool review; a restored lesson keeps the language it was made in.');
+  await page.goto('/?workspace');
   await page.getByRole('button', { name: 'Settings', exact: true }).first().click();
   await page.getByLabel('Language').selectOption('fr-CA');
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr-CA');
@@ -34,9 +35,9 @@ test('a class can start a paper bridge inquiry in French, revise its account and
   const prompt = page.getByRole('textbox', { name: 'Comparer les essais des ponts' });
   await expect(prompt).toHaveValue(/Un autre groupe a-t-il obtenu un résultat différent/);
   expect(await prompt.evaluate((el) => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
-  if (process.env.ETEC534_EVIDENCE && test.info().project.name === 'laptop') {
+  if (process.env.CAPTURE_EVIDENCE && test.info().project.name === 'laptop') {
     await expect(page.locator('.stack-view')).toHaveClass(/idle/);
-    await page.locator('.stack-canvas > .board').screenshot({ path: 'docs/etec534/evidence/bridge-revisit-fr.png' });
+    await page.locator('.stack-canvas > .board').screenshot({ path: '.shots/evidence/bridge-revisit-fr.png' });
   }
   await explanation.fill('');
   await explanation.press('Tab');
@@ -47,8 +48,7 @@ test('a class can start a paper bridge inquiry in French, revise its account and
 });
 
 test('Continue presents the saved screen while opening the stack card starts the lesson again', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: /Paper bridge inquiry/ }).first().click();
+  await openPaperBridge(page);
   const tabs = page.getByRole('navigation', { name: 'Screens', exact: true });
   const revisit = tabs.getByRole('button', { name: 'Revisit our idea', exact: true });
   await revisit.press('Space');
@@ -67,15 +67,14 @@ test('Continue presents the saved screen while opening the stack card starts the
 });
 
 test('a removed teaching screen falls back to the first remaining screen', async ({ page, context }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: /Paper bridge inquiry/ }).first().click();
+  await openPaperBridge(page);
   await page.getByRole('button', { name: 'Revisit our idea', exact: true }).click();
   await page.getByRole('button', { name: 'Back to all stacks' }).click();
   const resume = page.getByRole('region', { name: 'Continue where you left off' });
   await expect(resume).toContainText('Revisit our idea');
 
   const editor = await context.newPage();
-  await editor.goto('/');
+  await editor.goto('/?workspace');
   await editor.getByRole('region', { name: 'Continue where you left off' }).getByRole('button', { name: 'Open' }).click();
   await editor.getByRole('button', { name: 'Screen options for Revisit our idea' }).click();
   await editor.getByRole('button', { name: 'Delete screen', exact: true }).click();

@@ -3,13 +3,14 @@
 // so the picture shows a reading and a few seconds of its graph.
 import { test } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
+import { tools } from '../apps/site/src/site.js';
 import { siteWebp, SITE_STYLE } from './webp.mjs';
 
 const ONLY = process.env.TOOLS ? new Set(process.env.TOOLS.split(',')) : null;
 test.use({ permissions: ['microphone'] });
 
 test('noise meter site-tools', async ({ page }) => {
-  test.skip(!!ONLY && !ONLY.has('noise-meter'));
+  test.skip(!tools.some(tool => tool.type === 'noise-meter') || (!!ONLY && !ONLY.has('noise-meter')), 'Only generate pictures for tools in the public directory.');
   await page.setViewportSize({ width: 1200, height: 750 });
   await page.goto('/?solo=noise-meter');
   const w = page.locator('.solo-widget[data-widget-type="noise-meter"]');

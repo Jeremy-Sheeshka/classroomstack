@@ -13,7 +13,7 @@ for (const lang of ['en-CA', 'fr-CA']) {
     const fr = lang === 'fr-CA';
     const L = fr ? { newStack: 'Nouvelle pile', allTools: 'Tous les outils', del: 'Supprimer' } : { newStack: 'New stack', allTools: 'All tools', del: 'Delete' };
     await page.setViewportSize({ width: 1920, height: 1080 });
-    await page.goto('/');
+    await page.goto('/?workspace');
     await page.addStyleTag({ content: '.toast-host, .toasts { display: none !important; }' }); // toasts would cover the tool list
     if (fr) {
       await page.getByRole('button', { name: 'Settings' }).first().click();

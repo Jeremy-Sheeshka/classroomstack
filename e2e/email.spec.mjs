@@ -26,7 +26,7 @@ async function mailTo(request, to, subject) {
 test('a forgotten password is reset from the emailed link', async ({ page, request }) => {
   page.on('dialog', (d) => d.accept());
   const me = `reset-${Date.now()}@school.example`;
-  await page.goto('/');
+  await page.goto('/?workspace');
   await settings(page);
   await page.getByRole('button', { name: 'Make an account' }).click();
   let dialog = page.getByRole('dialog', { name: 'Make an account' });
@@ -55,7 +55,8 @@ test('a forgotten password is reset from the emailed link', async ({ page, reque
   await expect(dialog).toBeHidden();
   await settings(page);
   await expect(page.getByText('Your account: ' + me)).toBeVisible();
-  expect(new URL(page.url()).search).toBe(''); // the used link is gone from the address
+  // the used link is gone from the address (the workspace stays open)
+  expect([...new URL(page.url()).searchParams.keys()]).toEqual(['workspace']);
 
   // the link works once, and the new password is the one that signs in
   const again = await request.post(`${SERVER}/api/v1/auth/signin`, { headers: { origin: SERVER }, data: { email: me, password: PW } });
@@ -67,7 +68,7 @@ test('a forgotten password is reset from the emailed link', async ({ page, reque
 test('sign in with an emailed link, after saying yes, and from the site\'s Sign in button', async ({ page, request, browser }) => {
   page.on('dialog', (d) => d.accept());
   const me = `link-${Date.now()}@school.example`;
-  await page.goto('/');
+  await page.goto('/?workspace');
   await settings(page);
   await page.getByRole('button', { name: 'Make an account' }).click();
   const make = page.getByRole('dialog', { name: 'Make an account' });
@@ -98,7 +99,7 @@ test('sign in with an emailed link, after saying yes, and from the site\'s Sign 
     await dialog.getByRole('button', { name: 'Sign in' }).click();
     await settings(tab);
     await expect(tab.getByText('Your account: ' + me)).toBeVisible();
-    expect(new URL(tab.url()).search).toBe('');
+    expect([...new URL(tab.url()).searchParams.keys()]).toEqual(['workspace']);
   } finally {
     await other.close();
   }
@@ -107,7 +108,7 @@ test('sign in with an emailed link, after saying yes, and from the site\'s Sign 
 test('sign in with Google makes an account and comes back signed in; cancelling says so', async ({ page }) => {
   page.on('dialog', (d) => d.accept());
   const me = `google-${Date.now()}@school.example`;
-  await page.goto('/');
+  await page.goto('/?workspace');
   await settings(page);
   await page.getByRole('button', { name: 'Sign in' }).click();
   let dialog = page.getByRole('dialog', { name: 'Sign in' });

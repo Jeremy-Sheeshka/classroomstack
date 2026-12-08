@@ -1,6 +1,6 @@
 // Wave 3 tools: each one is added, used, and still right after a reload.
 import { test, expect } from '@playwright/test';
-import { newStack, widget, settle, drag } from './helpers.mjs';
+import { openSavedWidgetStack, widget, settle, drag } from './helpers.mjs';
 
 async function addTool(page, name) {
   await page.getByRole('button', { name: 'All tools' }).click();
@@ -17,7 +17,7 @@ const cellsOf = async (w) => (await w.locator('.cell').evaluateAll((els) => els.
 });
 
 test('Sudoku: repeats show in red, hints fill squares, and a 4 × 4 can be finished', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Sudoku');
   const w = widget(page, 'sudoku');
   await expect(w.locator('.cell')).toHaveCount(36);
@@ -38,7 +38,7 @@ test('Sudoku: repeats show in red, hints fill squares, and a 4 × 4 can be finis
 });
 
 test('Checkers: pick a piece, move it, undo', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Checkers');
   const w = widget(page, 'checkers');
   await expect(w.locator('.status')).toHaveText("Red's turn");
@@ -56,7 +56,7 @@ test('Checkers: pick a piece, move it, undo', async ({ page }) => {
 });
 
 test('Dots and boxes: closing a box scores it and that team goes again', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Dots and boxes');
   const w = widget(page, 'dots-boxes');
   await w.getByLabel('Size').selectOption('small');
@@ -68,7 +68,7 @@ test('Dots and boxes: closing a box scores it and that team goes again', async (
 });
 
 test('Coordinate grid: plot by typing or tapping, then find hidden ships', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Coordinate grid');
   const w = widget(page, 'coordinate-grid');
   await w.getByLabel('Type a point').fill('3, 4');
@@ -87,7 +87,7 @@ test('Coordinate grid: plot by typing or tapping, then find hidden ships', async
 });
 
 test('Spelling scramble: tap the letters back into order', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Spelling scramble');
   const w = widget(page, 'spelling-scramble');
   for (const ch of 'colour') await w.locator('.bank .tile', { hasText: new RegExp(`^${ch}$`) }).first().click();
@@ -100,7 +100,7 @@ test('Spelling scramble: tap the letters back into order', async ({ page }) => {
 });
 
 test('Word of the day: count the uses, hide the meaning, move on', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Word of the day');
   const w = widget(page, 'word-of-the-day');
   const first = await w.locator('.word').textContent();
@@ -116,7 +116,7 @@ test('Word of the day: count the uses, hide the meaning, move on', async ({ page
 });
 
 test('Graph maker: tally, then bar graph, pictograph and line plot', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Graph maker');
   const w = widget(page, 'graph-maker');
   await w.getByRole('button', { name: 'One more for Rainy' }).click();
@@ -133,7 +133,7 @@ test('Graph maker: tally, then bar graph, pictograph and line plot', async ({ pa
 });
 
 test('Fraction circles: shade pieces, see the simplest form, compare', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Fraction circles');
   const w = widget(page, 'fraction-circles');
   await expect(w.locator('.sign')).toHaveText('='); // 1/4 and 2/8 to start
@@ -150,7 +150,7 @@ test('Fraction circles: shade pieces, see the simplest form, compare', async ({ 
 });
 
 test('Playing cards: deal for a sum, then a round of card war', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Playing cards');
   const w = widget(page, 'playing-cards');
   await w.getByRole('button', { name: 'Deal', exact: true }).click();
@@ -168,7 +168,7 @@ test('Playing cards: deal for a sum, then a round of card war', async ({ page })
 });
 
 test('Note reading: name the note, keep score, switch clefs', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Note reading');
   const w = widget(page, 'note-reading');
   await w.getByLabel('Play the note').uncheck();
@@ -188,7 +188,7 @@ test('Note reading: name the note, keep score, switch clefs', async ({ page }) =
 });
 
 test('Tangrams: drag a piece; hints finish a puzzle, which stays ticked', async ({ page }, testInfo) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Tangrams');
   const w = widget(page, 'tangram');
   await expect(w.locator('.status')).toContainText('Fill the dark shape');
@@ -210,7 +210,7 @@ test('Tangrams: drag a piece; hints finish a puzzle, which stays ticked', async 
 });
 
 test('Protractor: arms by keyboard and by dragging; it has no card behind it', async ({ page }, testInfo) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Protractor');
   const w = widget(page, 'protractor');
   await expect(w).toHaveClass(/clear/);
@@ -229,7 +229,7 @@ test('Protractor: arms by keyboard and by dragging; it has no card behind it', a
 });
 
 test('Ruler: measure with the marker, change the length, and turn it in Settings', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Ruler');
   const w = widget(page, 'ruler');
   await expect(w.locator('.read')).toHaveText('Measured: 7.4 cm (74 mm)');
@@ -249,7 +249,7 @@ test('Ruler: measure with the marker, change the length, and turn it in Settings
 });
 
 test('French words: cards, the English, another set, and the quiz', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'French words');
   const w = widget(page, 'french-words');
   await expect(w.locator('.fr')).toHaveText('rouge');
@@ -270,7 +270,7 @@ test('French words: cards, the English, another set, and the quiz', async ({ pag
 });
 
 test('Algebra tiles: build an expression, remove zero pairs, balance an equation', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Algebra tiles');
   const w = widget(page, 'algebra-tiles');
   const add = async (name) => { await w.getByRole('button', { name }).focus(); await page.keyboard.press('Enter'); };
@@ -290,7 +290,7 @@ test('Algebra tiles: build an expression, remove zero pairs, balance an equation
 });
 
 test('Spectrogram: listens to the microphone and stops', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Spectrogram');
   const w = widget(page, 'spectrogram');
   await w.getByRole('button', { name: /Start listening/ }).click();
@@ -300,7 +300,7 @@ test('Spectrogram: listens to the microphone and stops', async ({ page }) => {
 });
 
 test('Melody maker: starts with a tune; tap to change it, play and stop', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Melody maker');
   const w = widget(page, 'melody-maker');
   await expect(w.locator('.cell.on')).toHaveCount(14); // Hot Cross Buns: E D C, E D C, C C C C, D D D D
@@ -313,7 +313,7 @@ test('Melody maker: starts with a tune; tap to change it, play and stop', async 
 });
 
 test('Chords: a key plays its chord; major and minor', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Chords');
   const w = widget(page, 'chords');
   await w.getByRole('button', { name: 'A chord on G' }).first().click();
@@ -326,7 +326,7 @@ test('Chords: a key plays its chord; major and minor', async ({ page }) => {
 });
 
 test('Sound waves: the air rocks back and forth; a note changes the wave; the wave line', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Sound waves');
   const w = widget(page, 'sound-waves');
   await expect(w.getByRole('img', { name: 'Air moving in a sound wave for C' })).toBeVisible();

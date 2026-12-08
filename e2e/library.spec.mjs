@@ -1,7 +1,7 @@
 // The Library: link a Teaching folder (the test stands in an in-browser folder for the native
 // picker), browse and filter it, show a PDF on a screen, add files, and choose files from widgets.
 import { test, expect } from '@playwright/test';
-import { newStack, widget, settle, PNG, teachingFolder } from './helpers.mjs';
+import { addSaved, newStack, openSavedWidgetStack, widget, settle, PNG, teachingFolder } from './helpers.mjs';
 
 test('a file from an empty second screen returns there, including through Recent files', async ({ page }) => {
   await newStack(page);
@@ -76,17 +76,16 @@ test('widgets choose files from the Library or straight from the computer', asyn
   await page.getByRole('button', { name: 'Library', exact: true }).click();
   await page.getByRole('button', { name: 'Link a folder' }).click();
   await expect(page.locator('.lib').getByRole('button', { name: /Teaching 5/ })).toBeVisible();
-  await newStack(page);
-  await page.getByRole('button', { name: 'All tools' }).click();
-  await page.getByRole('dialog', { name: 'All tools' }).getByRole('button', { name: 'Image', exact: true }).click();
+  // Image and Music are saved tools from earlier releases now; they still choose the teacher's files.
+  await openSavedWidgetStack(page);
+  await addSaved(page, 'Image');
   await widget(page, 'image').getByRole('button', { name: 'Choose a picture' }).click();
   const picker = page.getByRole('dialog', { name: 'Choose a picture' });
   await expect(picker.locator('.card[data-file]')).toHaveCount(1); // only pictures are offered
   await picker.getByRole('button', { name: 'Choose: Lighthouse.png' }).click();
   await expect(widget(page, 'image').locator('img[src^="blob:"]')).toBeVisible();
   // the music widget, from this computer
-  await page.getByRole('button', { name: 'All tools' }).click();
-  await page.getByRole('dialog', { name: 'All tools' }).getByRole('button', { name: 'Music', exact: true }).click();
+  await addSaved(page, 'Music');
   await widget(page, 'music').getByRole('button', { name: 'Choose music or a sound' }).click();
   await page.getByRole('dialog', { name: 'Choose music or a sound' }).getByLabel('From this computer').setInputFiles({ name: 'Clean-up song.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from([0, 0, 0, 0]) });
   await expect(widget(page, 'music')).toContainText('Clean-up song');
@@ -98,7 +97,7 @@ test('widgets choose files from the Library or straight from the computer', asyn
 });
 
 test('files added into Classroom Stack, a slideshow of a folder, and favourites', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?workspace');
   await page.getByRole('button', { name: 'Library', exact: true }).click();
   await page.getByLabel('Add files').setInputFiles([
     { name: 'One.png', mimeType: 'image/png', buffer: Buffer.from(PNG) },
@@ -109,9 +108,9 @@ test('files added into Classroom Stack, a slideshow of a folder, and favourites'
   await lib.getByRole('button', { name: 'Favourite: Two.png' }).click();
   await lib.getByRole('button', { name: /Favourites/ }).click();
   await expect(lib.locator('.card[data-file]')).toHaveCount(1);
-  await newStack(page);
-  await page.getByRole('button', { name: 'All tools' }).click();
-  await page.getByRole('dialog', { name: 'All tools' }).getByRole('button', { name: 'Slideshow', exact: true }).click();
+  // A slideshow saved in an earlier release still shows a folder of the Library's pictures.
+  await openSavedWidgetStack(page);
+  await addSaved(page, 'Slideshow');
   await widget(page, 'gallery').getByRole('button', { name: 'Choose a picture' }).click();
   await page.getByRole('dialog', { name: 'Choose a picture' }).getByRole('button', { name: 'Choose: One.png' }).click();
   await expect(widget(page, 'gallery')).toContainText('1 of 2');
@@ -152,7 +151,7 @@ test('automatic backups go into the chosen folder once a day, newest 7 kept', as
     return names.sort();
   });
   await page.clock.setFixedTime(new Date(2026, 9, 1, 9, 0));
-  await page.goto('/');
+  await page.goto('/?workspace');
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('button', { name: 'Choose a folder' }).click();
   await expect(page.getByText('Backing up to "Backups" once a day.')).toBeVisible();
@@ -166,9 +165,9 @@ test('automatic backups go into the chosen folder once a day, newest 7 kept', as
 });
 
 test('a picture from the computer becomes the screen background', async ({ page }) => {
-  await newStack(page);
-  await page.getByRole('button', { name: 'All tools' }).click();
-  await page.getByRole('dialog', { name: 'All tools' }).getByRole('button', { name: 'Background', exact: true }).click();
+  // Background is a saved tool from an earlier release now; its pictures still load from this computer.
+  await openSavedWidgetStack(page);
+  await addSaved(page, 'Background');
   await widget(page, 'background').getByRole('button', { name: 'Choose a picture' }).click();
   await page.getByRole('dialog', { name: 'Choose a picture' }).getByLabel('From this computer').setInputFiles({ name: 'Mountains.png', mimeType: 'image/png', buffer: Buffer.from(PNG) });
   await expect(page.locator('.board').first()).toHaveAttribute('style', /background-image: url\("blob:/);

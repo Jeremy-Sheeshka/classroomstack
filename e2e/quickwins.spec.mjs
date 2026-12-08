@@ -1,7 +1,7 @@
 // Small things that save a teacher time (W4-04): paste a picture onto a screen, pin a stack, pictures
 // in the timetable, the attention chime key, and a way to send feedback.
 import { test, expect } from '@playwright/test';
-import { newStack, widget, settle, PNG } from './helpers.mjs';
+import { newStack, widget, settle, PNG, addSaved, openSavedWidgetStack } from './helpers.mjs';
 
 test('paste a picture onto the screen: it shows, and it is kept in the Library', async ({ page }) => {
   await newStack(page);
@@ -23,8 +23,9 @@ test('paste a picture onto the screen: it shows, and it is kept in the Library',
 test('a pinned stack comes first on the home screen, with a pin', async ({ page }) => {
   const name = async (title) => {
     await page.getByRole('button', { name: 'Stack options' }).click();
-    page.once('dialog', (d) => d.accept(title));
-    await page.getByRole('button', { name: 'Rename' }).click();
+    await page.getByRole('button', { name: 'Rename stack', exact: true }).click();
+    await page.getByRole('textbox', { name: 'Name this stack' }).fill(title);
+    await page.keyboard.press('Enter');
     await expect(page.locator('.stack-name')).toHaveText(title);
     await settle(page);
     await page.getByRole('button', { name: 'Back to all stacks' }).click();
@@ -47,9 +48,9 @@ test('a pinned stack comes first on the home screen, with a pin', async ({ page 
 });
 
 test('a timetable block gets a picture for a visual schedule', async ({ page }) => {
-  await newStack(page);
-  await page.getByRole('button', { name: 'All tools' }).click();
-  await page.getByRole('dialog', { name: 'All tools' }).getByRole('button', { name: 'Timetable', exact: true }).click();
+  // Timetable is a saved tool from an earlier release now; its pictures still work.
+  await openSavedWidgetStack(page);
+  await addSaved(page, 'Timetable');
   const w = widget(page, 'timetable');
   await w.getByRole('button', { name: 'Edit' }).click();
   await w.getByRole('button', { name: 'Picture for Math' }).click();
@@ -59,7 +60,7 @@ test('a timetable block gets a picture for a visual schedule', async ({ page }) 
 });
 
 test('the chime key is listed, and feedback is one click away in More', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?workspace');
   await page.keyboard.press('?');
   await expect(page.getByText('Ring the attention chime')).toBeVisible();
   await page.keyboard.press('Escape');

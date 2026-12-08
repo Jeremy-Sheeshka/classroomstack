@@ -1,6 +1,6 @@
 // A16 Quick find (Ctrl/Cmd+K): one box to add a tool, jump to anything you've made, or do a common task.
 import { test, expect } from '@playwright/test';
-import { newStack, widget } from './helpers.mjs';
+import { newStack, restoreWorkspaceBackup, widget } from './helpers.mjs';
 
 const finder = (page) => page.getByRole('dialog', { name: 'Quick find' });
 
@@ -8,17 +8,17 @@ test('Ctrl+K adds a tool to the screen you are on', async ({ page }) => {
   await newStack(page);
   await page.keyboard.press('Control+k');
   await expect(finder(page)).toBeVisible();
-  await page.keyboard.type('stopw');
+  await page.keyboard.type('letter grid');
   await page.keyboard.press('Enter');
-  await expect(widget(page, 'stopwatch')).toBeVisible();
+  await expect(widget(page, 'letter-grid')).toBeVisible();
   await expect(finder(page)).toHaveCount(0);
 });
 
 test('finds words on a screen in another stack and jumps straight to it', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: /Morning meeting/ }).click();
-  await expect(widget(page, 'timer').first()).toBeVisible();
-  await page.getByRole('button', { name: 'Back to all stacks' }).click();
+  await restoreWorkspaceBackup(page, async repo => {
+    const { stack, screen } = await repo.stacks.create({ title: 'Saved lesson', firstScreenTitle: 'Question of the day' });
+    await repo.widgets.add({ stackId: stack.id, screenId: screen.id, type: 'text', w: 300, h: 200, data: { text: 'What would you see in outer space?' } });
+  });
 
   await page.keyboard.press('Control+k');
   await page.getByRole('combobox', { name: 'Find' }).fill('outer space');
@@ -30,7 +30,7 @@ test('finds words on a screen in another stack and jumps straight to it', async 
 });
 
 test('arrow keys move through results, Esc closes, and actions run', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?workspace');
   await page.keyboard.press('Control+k');
   const input = page.getByRole('combobox', { name: 'Find' });
   await input.fill('settings');
@@ -48,13 +48,12 @@ test('arrow keys move through results, Esc closes, and actions run', async ({ pa
 });
 
 test('nothing typed yet: recent stacks and handy actions are ready', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: /Morning meeting/ }).click();
-  await expect(widget(page, 'timer').first()).toBeVisible();
+  await page.goto('/?add=teaching-clock');
+  await expect(widget(page, 'teaching-clock')).toBeVisible();
   await page.keyboard.press('Control+k');
   await expect(finder(page).getByRole('group', { name: 'Add a tool' })).toBeVisible();
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Back to all stacks' }).click();
   await page.keyboard.press('Control+k');
-  await expect(finder(page).getByRole('group', { name: 'Recent stacks' }).getByRole('option').first()).toContainText('Morning meeting');
+  await expect(finder(page).getByRole('group', { name: 'Recent stacks' }).getByRole('option').first()).toContainText('Teaching clock');
 });

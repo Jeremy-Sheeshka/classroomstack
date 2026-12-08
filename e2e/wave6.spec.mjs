@@ -2,7 +2,7 @@
 // right after a reload. Made-up names only.
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { newStack, widget, settle } from './helpers.mjs';
+import { openSavedWidgetStack, widget, settle, openPaperBridge } from './helpers.mjs';
 
 async function addTool(page, name) {
   await page.getByRole('button', { name: 'All tools' }).click();
@@ -14,6 +14,8 @@ async function reopen(page) {
   await page.locator('.deck-card').first().click();
 }
 async function addStudents(page, w, names = ['Ava', 'Ben', 'Chloé', 'Dev']) {
+  // the tracker starts with numbered seats; a class list is one tap away
+  if (await w.getByRole('button', { name: 'Class list', exact: true }).isVisible()) await w.getByRole('button', { name: 'Class list', exact: true }).click();
   await w.getByRole('button', { name: 'Add students' }).click();
   await page.getByLabel('Student names, one per line').fill(names.join('\n'));
   await page.getByRole('button', { name: 'Save students' }).click();
@@ -21,7 +23,7 @@ async function addStudents(page, w, names = ['Ava', 'Ben', 'Chloé', 'Dev']) {
 
 test('Do now: the weekday task, the answer, the next day, and a list that moves on', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 9, 26, 8, 30)); // a Monday
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Do now');
   const w = widget(page, 'do-now');
   await expect(w).toContainText('What is 6 × 7?');
@@ -48,7 +50,7 @@ test('Do now: the weekday task, the answer, the next day, and a list that moves 
 });
 
 test('Agenda: check off steps, time a step, go to the next', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Agenda');
   const w = widget(page, 'agenda');
   await expect(w).toContainText("Today's agenda");
@@ -70,7 +72,7 @@ test('Agenda: check off steps, time a step, go to the next', async ({ page }) =>
 });
 
 test('Participation tracker: tap names, who is next, counts hidden until shown, a new lesson', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Participation tracker');
   const w = widget(page, 'participation');
   await addStudents(page, w);
@@ -101,7 +103,7 @@ test('Participation tracker: tap names, who is next, counts hidden until shown, 
 
 test('participation stays on the desk during projection and a downloaded blank explains the missing record', async ({ page, context }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 3, 10));
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Participation tracker');
   const desk = widget(page, 'participation');
   const [projector] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Presenter view' }).click()]);
@@ -121,8 +123,8 @@ test('participation stays on the desk during projection and a downloaded blank e
   const outstanding = await desk.locator('.pt-invite-text').innerText();
   await expect(wall).toHaveText(prompt);
   await expect(wall.locator('button, [aria-label], .pt-tick')).toHaveCount(0);
-  const capture = process.env.ETEC534_EVIDENCE && test.info().project.name === 'laptop';
-  if (capture) await wall.screenshot({ path: 'docs/etec534/evidence/tracker-projector.png' });
+  const capture = process.env.CAPTURE_EVIDENCE && test.info().project.name === 'laptop';
+  if (capture) await wall.screenshot({ path: '.shots/evidence/tracker-projector.png' });
   await page.getByRole('button', { name: 'Close the projector window' }).click();
   await page.getByRole('button', { name: 'Present', exact: true }).click();
   await expect(desk).toHaveText(prompt);
@@ -142,14 +144,15 @@ test('participation stays on the desk during projection and a downloaded blank e
   ]);
   await expect(desk).toContainText('A blank cell means no contribution was recorded.');
   if (capture) {
-    await desk.screenshot({ path: 'docs/etec534/evidence/tracker-desk.png' });
-    await file.saveAs('docs/etec534/evidence/teacher-recorded-example.csv');
+    await desk.screenshot({ path: '.shots/evidence/tracker-desk.png' });
+    await file.saveAs('.shots/evidence/teacher-recorded-example.csv');
   }
 });
 
 test('the standalone tracker projects its French prompt and downloads an explained French tally', async ({ page }) => {
   await page.goto('/?solo=participation&lang=fr-CA');
   const desk = page.locator('.solo-widget[data-widget-type="participation"]');
+  await desk.getByRole('button', { name: 'Liste de classe', exact: true }).click();
   await desk.getByRole('button', { name: 'Ajouter des élèves' }).click();
   await page.getByLabel('Noms des élèves, un par ligne').fill('Sacha\nLou');
   await page.getByRole('button', { name: 'Enregistrer les élèves' }).click();
@@ -167,7 +170,7 @@ test('the standalone tracker projects its French prompt and downloads an explain
 });
 
 test('Soundboard: twelve sounds, keys 1 to 9', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Soundboard');
   const w = widget(page, 'soundboard');
   await expect(w.locator('.sb-pad')).toHaveCount(12);
@@ -179,7 +182,7 @@ test('Soundboard: twelve sounds, keys 1 to 9', async ({ page }) => {
 });
 
 test('Music: built-in music plays and keeps playing on another screen, with a stop in the corner', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Music');
   const w = widget(page, 'music');
   await w.getByRole('button', { name: 'Calm', exact: true }).click();
@@ -200,7 +203,7 @@ test('Music: built-in music plays and keeps playing on another screen, with a st
 });
 
 test('Groups: random groups, move a name by hand, name a group, save and switch sets', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Groups');
   const w = widget(page, 'group-maker');
   await addStudents(page, w, ['Ava', 'Ben', 'Chloé', 'Dev', 'Eli', 'Fay']);
@@ -229,7 +232,7 @@ test('Groups: random groups, move a name by hand, name a group, save and switch 
 });
 
 test('Noise meter: decibels with a calibration, a graph and quiet stars', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Noise meter');
   const w = widget(page, 'noise-meter');
   await w.getByRole('button', { name: 'Start listening' }).click();
@@ -242,7 +245,7 @@ test('Noise meter: decibels with a calibration, a graph and quiet stars', async 
 });
 
 test('Text: scrolls across like a news ticker', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Text');
   const w = widget(page, 'text');
   await w.getByLabel('Text').fill('Picture day is Friday\nBring your library book');
@@ -256,7 +259,7 @@ test('Text: scrolls across like a news ticker', async ({ page }) => {
 });
 
 test('Embed: a Google Slides edit link shows its embed view', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Embed');
   const w = widget(page, 'embed');
   await w.getByLabel('Show a web page, slides or a doc').fill('https://docs.google.com/presentation/d/1AbCdEf/edit#slide=id.p');
@@ -266,7 +269,7 @@ test('Embed: a Google Slides edit link shows its embed view', async ({ page }) =
 
 test('Journal: topics, today\'s prompt that stays all day, used prompts, your own prompts', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 9, 28, 9, 0));
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Journal');
   const w = widget(page, 'journal');
   await w.getByLabel('Topic').selectOption({ label: 'Opinions' });
@@ -288,7 +291,7 @@ test('Journal: topics, today\'s prompt that stays all day, used prompts, your ow
 });
 
 test('Rhythm builder: add notes, take one out, random bars, play', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Rhythm builder');
   const w = widget(page, 'rhythm-builder');
   await w.getByRole('button', { name: 'Clear' }).click();
@@ -311,7 +314,7 @@ test('Rhythm builder: add notes, take one out, random bars, play', async ({ page
 });
 
 test('Map of Canada: tap to name, colour, and the find-it quiz', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Map of Canada');
   const w = widget(page, 'canada-map');
   await w.getByRole('button', { name: 'British Columbia' }).click();
@@ -329,7 +332,7 @@ test('Map of Canada: tap to name, colour, and the find-it quiz', async ({ page }
 });
 
 test('World map: continents and oceans, and the quiz', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'World map');
   const w = widget(page, 'world-map');
   await w.getByRole('button', { name: 'Africa' }).click();
@@ -343,7 +346,7 @@ test('World map: continents and oceans, and the quiz', async ({ page }) => {
 });
 
 test('Compass rose: tap a direction, and the quiz', async ({ page }) => {
-  await newStack(page);
+  await openSavedWidgetStack(page);
   await addTool(page, 'Compass rose');
   const w = widget(page, 'compass');
   await w.getByRole('button', { name: 'southwest' }).click();
@@ -356,8 +359,7 @@ test('Compass rose: tap a direction, and the quiz', async ({ page }) => {
 });
 
 test('Screen shade while presenting: cover the board, then reveal it bit by bit', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: /Paper bridge inquiry/ }).first().click();
+  await openPaperBridge(page);
   await page.getByRole('button', { name: 'Present', exact: true }).click();
   await page.getByRole('button', { name: 'Shade' }).click();
   const grip = page.getByRole('slider', { name: /Screen shade/ });
@@ -372,6 +374,7 @@ test('Screen shade while presenting: cover the board, then reveal it bit by bit'
 });
 
 test('Optional classroom setup: ticks off what is done, takes you there, and can be put away', async ({ page }) => {
+  test.skip(true, 'The setup list and My class left the app with the December 2026 tool review.');
   page.on('dialog', (d) => d.accept());
   await page.goto('/');
   await page.getByRole('button', { name: /Morning meeting/ }).click();
@@ -397,6 +400,7 @@ test('Optional classroom setup: ticks off what is done, takes you there, and can
 });
 
 test('Birthdays: set in a profile, a Happy birthday note on the day', async ({ page }) => {
+  test.skip(true, 'Class profiles (My class) and the birthday note left the app with the December 2026 tool review.');
   page.on('dialog', (d) => d.accept());
   await page.clock.setFixedTime(new Date(2026, 9, 28, 8, 30));
   await page.goto('/');
