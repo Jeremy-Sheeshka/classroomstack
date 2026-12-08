@@ -54,10 +54,12 @@ script builds, checks and deploys both, and it never deploys to production witho
    ```
 3. In the Cloudflare dashboard, give each project its custom domain: classroomstack.com (and www) for
    `classroomstack-site`, app.classroomstack.com for `classroomstack-app`.
-4. Leave Bot Fight Mode off (classroomstack.com → Security → Settings → Bot traffic). It adds Cloudflare's
-   bot check to every page. The app's Content-Security-Policy blocks it, which logs an error on each page
-   load, and on the site it runs and leaves a `cf_clearance` cookie. The production deploy stops if it
-   finds it.
+4. Leave Cloudflare's bot check off (classroomstack.com → Security → Settings → Bot traffic: Bot fight
+   mode, and JavaScript detections where it's listed). It adds an inline script to every page. The app's
+   Content-Security-Policy blocks it, which logs an error on each page load, and on the site it runs and
+   leaves a `cf_clearance` cookie. The `_headers` files mark the pages `no-transform`, which Cloudflare's
+   documentation says keeps the script out even when it's on; the production deploy stops if it finds
+   it anyway.
 5. For the Deploy action on GitHub: an API token with the Cloudflare Pages: Edit permission, saved with
    your account ID as the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 

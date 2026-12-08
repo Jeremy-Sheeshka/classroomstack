@@ -24,7 +24,8 @@ const APP = { name: 'app', dir: 'apps/web/dist', project: 'classroomstack-app', 
 const WRANGLER = ['--yes', 'wrangler@4'];
 const run = (cmd, a, opts = {}) => spawnSync(cmd, a, { encoding: 'utf8', ...opts });
 const stop = (msg) => { console.error(`deploy (${mode}): ${msg}`); process.exit(1); };
-/** Cloudflare's Bot Fight Mode adds its bot check, an inline script, to each page it serves. */
+/** Cloudflare's bot check (JavaScript detections, which Bot Fight Mode turns on): an inline script it adds
+ *  to each page it serves, unless the page is marked no-transform, as the _headers files mark them. */
 const BOT_CHECK = /<script>(?:(?!<\/script>)[\s\S])*__CF\$cv\$params(?:(?!<\/script>)[\s\S])*<\/script>/g;
 const withoutBotCheck = (html) => html.replace(BOT_CHECK, '');
 
@@ -101,7 +102,11 @@ async function smoke(siteUrl, appUrl, { https }) {
     try { return await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(20_000) }); } catch (e) { problems.push(`${url}: ${e.cause?.code || e.message}`); return null; }
   };
   const SECURITY = ['content-security-policy', 'x-content-type-options', 'referrer-policy', 'permissions-policy', ...(https ? ['strict-transport-security'] : [])];
-  const headersOn = (res, what) => { for (const h of SECURITY) if (!res.headers.get(h)) problems.push(`${what}: no ${h} header`); };
+  const headersOn = (res, what) => {
+    for (const h of SECURITY) if (!res.headers.get(h)) problems.push(`${what}: no ${h} header`);
+    // pages are marked no-transform, so Cloudflare adds nothing to them (its _headers file)
+    if (!/no-transform/.test(res.headers.get('cache-control') || '')) problems.push(`${what}: its page isn't marked no-transform (${res.headers.get('cache-control')})`);
+  };
   const keptAYear = async (url, what) => {
     const res = await get(url);
     if (res && (res.status !== 200 || !/immutable/.test(res.headers.get('cache-control') || ''))) problems.push(`${what} isn't kept for a year (${res.status}, ${res.headers.get('cache-control')})`);
@@ -134,7 +139,7 @@ async function smoke(siteUrl, appUrl, { https }) {
     if (app.headers.get('content-security-policy') !== csp) problems.push('app: its Content-Security-Policy isn\'t the one in apps/web/public/_headers');
     if (/<meta name="classroomstack-server"/.test(appHtml)) problems.push('app: it has a server mark, but the free app has no server');
   }
-  if ([homeHtml, appHtml].some((html) => html !== withoutBotCheck(html))) problems.push('Cloudflare\'s Bot Fight Mode is adding its bot check to every page, and the app\'s Content-Security-Policy blocks it (an error on each page load): turn it off in the Cloudflare dashboard, classroomstack.com → Security → Settings → Bot traffic');
+  if ([homeHtml, appHtml].some((html) => html !== withoutBotCheck(html))) problems.push('Cloudflare is adding its bot check (JavaScript detections) to the pages, and the app\'s Content-Security-Policy blocks it (an error on each page load): turn it off in the Cloudflare dashboard, classroomstack.com → Security → Settings → Bot traffic (Bot fight mode, and JavaScript detections where it\'s listed)');
   for (const p of ['join/', 'sw.js', 'manifest.webmanifest']) { const res = await get(appUrl + p); if (res && res.status !== 200) problems.push(`app ${p}: ${res.status}`); }
   const appAsset = (appHtml.match(/\/assets\/[^"'\s]+\.js/) || [])[0];
   if (appAsset) await keptAYear(new URL(appAsset.slice(1), appUrl).href, `app ${appAsset}`); else problems.push('app: no /assets/ script on its page');
