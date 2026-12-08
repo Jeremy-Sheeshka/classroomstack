@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 // D17: every view and every tool has been looked at since the interface last changed, and nothing
 // found is still open. node scripts/check-visual-review.mjs
-// - .shots/ has every view at every width (npm run shots), and every launch tool in English and French
-//   (npm run shots -- catalog catalog-fr);
+// - .shots/ has every view at every width (npm run shots), and every tool teachers are offered in English
+//   and French (npm run shots -- catalog catalog-fr: the All tools picker, which offers only those);
 // - every one of those was taken after the last commit that touched the app's interface;
 // - progress.md's Visual review log has an entry dated on or after the oldest of those shots (someone
 //   looked at them, and wrote down what they found);
 // - the Known issues list has no open UX issue.
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { TOOLS } from '../packages/catalog/src/index.js';
+import { CLASSROOM_TOOLS } from '../packages/catalog/src/index.js';
 
 const problems = [];
 const SHOTS = '.shots';
@@ -19,7 +19,8 @@ const viewsSrc = readFileSync('e2e-shots/views.shots.mjs', 'utf8');
 const widths = JSON.parse(viewsSrc.match(/const WIDTHS = (\[\[.*?\]\]);/)[1]);
 const views = [...viewsSrc.matchAll(/^test\('([a-z-]+)'/gm)].map((m) => m[1]).filter((v) => !v.startsWith('catalog'));
 const required = views.flatMap((v) => widths.map(([w, h]) => `${SHOTS}/${v}-${w}x${h}.png`));
-const tools = TOOLS.filter((t) => t.status === 'stable' && t.launch !== false && t.category !== 'activity');
+// The offered tools (since the December 2026 review); the others only open from older boards and backups.
+const tools = CLASSROOM_TOOLS.filter((t) => t.status === 'stable');
 for (const dir of ['catalog', 'catalog-fr']) for (const t of tools) required.push(`${SHOTS}/${dir}/${t.type}.png`);
 
 // When the interface last changed (committed).
