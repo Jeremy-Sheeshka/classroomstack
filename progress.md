@@ -29,7 +29,9 @@ The owner's direction for this round (8 December): usability first. Offer only t
   - Script and slides updated, and slide 6 is now "How it's built".
   - `HANDOFF.md` and `presentation-transcript.md` added for the owner.
 
-**Status:** committed on `main` in four commits (app, tests, site, docs). Before the push, the `docs/etec534/` course folder was taken out of the nine commits from 2–3 December that had never been pushed, so it never reached the public repository; the owner has a copy with their coursework, and the local branch `backup/before-history-cleanup-2026-12-08` keeps the original commits. The full laptop suite passed before the last round of fixes (375 passed, 8 skipped; the 2 failures are fixed in these commits).
+**Status:** pushed and deployed. CI passed for `a69120b` (the checks and the full browser suite), and the owner deployed it on 8 December: Cloudflare Pages lists both production deployments from `a69120b` (site `77373e2f`, app `ec63f659`). Before the push, the `docs/etec534/` course folder was taken out of the nine commits from 2–3 December that had never been pushed, so it never reached the public repository; the owner has a copy with their coursework, and the local branch `backup/before-history-cleanup-2026-12-08` keeps the original commits.
+
+**Live check after the deploy:** every page in the sitemap (19), the security headers, year-long caching of build files, the join page and offline files, and the app's tools page, stacks workspace and a tool on its own all pass. One problem is left, and it's a Cloudflare setting, not the code: Bot Fight Mode is on for classroomstack.com (O18). It adds Cloudflare's bot check to every page. The app's Content-Security-Policy blocks it, which logs an error on each page load, and on the site it runs and leaves a `cf_clearance` cookie. It also kept the deploy's wait for the new build from ever passing, because that compared the live page with the build. The deploy script now leaves the bot check out of that comparison, and its smoke test names the setting.
 
 ## Current work · 7 December 2026
 
@@ -215,6 +217,7 @@ Rewritten 7 December 2026 for the four reviewed tools (the earlier set timed too
 | O15 | Have a French-speaking colleague review the French interface: send them `french-review.csv` (`npm run french-review -- export`), and when it comes back, `npm run french-review -- import <file>` (or ask Claude: "apply the French review"). To see it all in place: `npm run shots -- catalog-fr` | French at launch | FIRST PASS DONE (2026-10-31, by Claude at the owner's request): 245 fixes, each with its reason, in `docs/french-review-2026-10-31.csv`. The owner looks through it; a French-speaking colleague's review is still welcome |
 | O16 | Set up hello@classroomstack.com (the site's contact address; or change `CONTACT` in `apps/site/src/site.js`), and rewrite `/about/` in your own words (it's a short factual draft) | site launch | TODO |
 | O17 | Hosting backups: a storage bucket in Canada and an rclone remote for it on the server; `scripts/backup-offsite.sh` (nightly) and `scripts/restore-drill.sh` (monthly) do the rest and keep the privacy policy's 30 days (runbook: Backups; `scripts/check-site.mjs` lists every promise the site makes that depends on you) | launch | TODO |
+| O18 | Turn off Bot Fight Mode: Cloudflare dashboard → classroomstack.com → Security → Settings → Bot traffic → Bot fight mode. Its bot check is added to every page; the app's Content-Security-Policy blocks it (an error on each page load), and on the site it leaves a `cf_clearance` cookie. Nothing needs deploying afterwards | no errors in the browser; the deploy's live check | TODO (found 2026-12-08, after the deploy) |
 
 
 ### The launch path, in order
