@@ -2,7 +2,7 @@
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
 import WidgetIcon from './WidgetIcon.vue';
 import { WIDGETS, WIDGET_BY_TYPE } from '../widgets.js';
-import { TOOL_CATEGORIES, isClassroomTool } from '@classroomstack/catalog';
+import { CLASSROOM_GROUPS, isClassroomTool } from '@classroomstack/catalog';
 import { repo } from '../data/repo.js';
 import { act } from '../data/status.js';
 import { useLive } from '../data/live.js';
@@ -90,7 +90,8 @@ const query = ref('');
 const groups = computed(() => {
   const q = query.value.trim().toLowerCase();
   const all = [...WIDGETS].filter((w) => w.category !== 'activity' && (!q || (w.name + ' ' + w.description + ' ' + tx(w.name) + ' ' + tx(w.description)).toLowerCase().includes(q)));
-  return TOOL_CATEGORIES.map((c) => ({ ...c, tools: all.filter((w) => w.category === c.id) })).filter((g) => g.tools.length);
+  // the same three groups, in the same order, as the Classroom tools page
+  return CLASSROOM_GROUPS.map((g) => ({ id: g.id, tools: g.types.map((type) => all.find((w) => w.type === type)).filter(Boolean) })).filter((g) => g.tools.length);
 });
 function isPresent(type) { return props.present.includes(type); }
 
@@ -151,7 +152,7 @@ async function removeSaved(sw) {
           <button v-if="ownDock" class="hint-link" @click="setDock(null)">{{ t('dock.usual') }}</button>
         </p>
         <section v-for="g in groups" :key="g.id" class="tools-group">
-          <h4>{{ tx(g.label) }}</h4>
+          <h4>{{ t('toolbox.group.' + g.id) }}</h4>
           <div class="tools-grid">
             <div v-for="wd in g.tools" :key="wd.type" class="pin-item">
               <button class="tool-item" :class="{ present: isPresent(wd.type) }" :title="tx(wd.description)" :data-tool-type="wd.type" @click="pick(wd)">
