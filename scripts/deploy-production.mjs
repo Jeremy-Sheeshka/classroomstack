@@ -110,6 +110,9 @@ async function smoke(siteUrl, appUrl, { https }) {
   const keptAYear = async (url, what) => {
     const res = await get(url);
     if (res && (res.status !== 200 || !/immutable/.test(res.headers.get('cache-control') || ''))) problems.push(`${what} isn't kept for a year (${res.status}, ${res.headers.get('cache-control')})`);
+    // and it is the file itself: a page served in its place would be kept for a year too
+    const type = res ? res.headers.get('content-type') || '' : '';
+    if (res && res.status === 200 && !(url.endsWith('.js') ? /javascript/ : /css/).test(type)) problems.push(`${what} answers as ${type}, not the file: purge Cloudflare's cache for it`);
   };
 
   // the site: every page in its sitemap, a missing page, the headers, and what's open
@@ -209,5 +212,21 @@ for (const t of [SITE, APP]) {
     if (live !== built) await new Promise((r) => setTimeout(r, 2000));
   }
   if (live !== built) stop(`${t.live} isn't serving the new ${t.name} yet: check the Pages project's custom domain`);
+}
+// The app's new main script answers as JavaScript before anything asks for it at its real address.
+// These checks carry a query of their own, so one that reaches the old deployment while the new one
+// spreads can't leave a wrong answer cached under the address browsers use.
+{
+  const main = (readFileSync(join(APP.dir, 'index.html'), 'utf8').match(/\/assets\/[^"'\s]+\.js/) || [])[0];
+  let ok = !main;
+  for (let i = 0; i < 30 && !ok; i++) {
+    try {
+      const res = await fetch(new URL(`${main.slice(1)}?deploy-check=${Date.now()}`, APP.live), { signal: AbortSignal.timeout(10_000) });
+      ok = res.ok && /javascript/.test(res.headers.get('content-type') || '');
+    } catch { /* not yet */ }
+    if (!ok) await new Promise((r) => setTimeout(r, 2000));
+  }
+  if (!ok) stop(`${APP.live} isn't serving its new script (${main}) yet`);
+  await new Promise((r) => setTimeout(r, 15_000)); // a little longer, for the rest of the network
 }
 report('classroomstack.com and app.classroomstack.com', await smoke(SITE.live, APP.live, { https: true }));
