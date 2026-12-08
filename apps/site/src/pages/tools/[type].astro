@@ -3,20 +3,17 @@
 // its own (?solo=, nothing saved is touched) or on a new stack (?add=). Built from the catalog, like the
 // list of every tool.
 import Page from '../../layouts/Page.astro';
-import { APP, tools, serverTools, serverWhere, categories, toolIcon, toolPicture, openTool } from '../../site.js';
+import { APP, tools, categories, toolIcon, toolPicture, openTool } from '../../site.js';
 
 export function getStaticPaths() {
-  return [...tools, ...serverTools].map((tool) => ({ params: { type: tool.type }, props: { tool } }));
+  return tools.map((tool) => ({ params: { type: tool.type }, props: { tool } }));
 }
 const { tool } = Astro.props;
 const category = categories.find((c) => c.id === tool.category);
 const others = category.tools.filter((t) => t.type !== tool.type);
 const picture = toolPicture(tool);
-// "Free in your browser" is true of every tool but the ones that need a server (site.js); and the search
-// snippet stays within 170 characters
-const free = tool.needs !== 'server';
 const suffix = ' Free in your browser, with no account.';
-const description = free && tool.description.length + suffix.length <= 170 ? tool.description + suffix : tool.description;
+const description = tool.description.length + suffix.length <= 170 ? tool.description + suffix : tool.description;
 ---
 <Page title={tool.name} active="tools" heading={tool.name} lede={tool.description}
   description={description}>
@@ -28,9 +25,7 @@ const description = free && tool.description.length + suffix.length <= 170 ? too
       <a class="btn btn-primary" href={openTool(tool)}>Open it</a>
       <a class="btn btn-secondary" href={`${APP}?add=${tool.type}`}>Add it to a stack</a>
     </p>
-    {free
-      ? <p class="tool-note">Free, with no account. It opens full screen, ready for the projector.</p>
-      : <p class="tool-note">Students play on their own devices, so it needs a Classroom Stack server: <Fragment set:html={serverWhere} />.</p>}
+    <p class="tool-note">Opens in your browser. No account required.</p>
     {others.length > 0 && (
       <section class="tool-more">
         <h2>More in {category.label}</h2>

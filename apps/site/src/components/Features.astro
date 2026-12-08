@@ -1,31 +1,41 @@
 ---
-const widgets = [
-  ['clock.svg', 'Clock', 'Keep the time beside the activity on the board.'],
-  ['timer.svg', 'Timer', 'Start a work period. Pause it when the class needs more time.'],
-  ['random-name.svg', 'Name picker', 'Draw a name when you want to invite someone to speak.'],
-];
+// The reviewed tools, in the same three groups as the app's home page, each shown by a picture of the tool itself.
+import { CLASSROOM_GROUPS } from '@classroomstack/catalog';
+import { toolPicture, openTool } from '../site.js';
 ---
 <section class="meet-stack" id="features" data-od-id="meet-the-stack">
   <div class="container">
     <div class="section-label reveal">
-      <h2>Tools on your first screen</h2>
-      <p class="lede">These three sit beside Add resource. Open All tools to find or pin another one for your class.</p>
+      <h2>Choose a tool</h2>
     </div>
-    <div class="widget-grid">
-      {widgets.map(([src, name, desc]) => (
-        <article class="widget-card reveal" data-od-id={'widget-' + src.replace('.svg','')}>
-          <span class="widget-icon-tile wc-icon"><img src={'/widgets-new/' + src} alt="" loading="lazy" width="46" height="46" /></span>
-          <h3>{name}</h3>
-          <p>{desc}</p>
-        </article>
-      ))}
-    </div>
-    <p class="see-all reveal"><a href="/tools/" class="btn btn-secondary">Browse all tools</a></p>
+    {CLASSROOM_GROUPS.map((group) => (
+      <div class="tool-group reveal">
+        <h3>{group.label}</h3>
+        <ul class="tool-pictures">
+          {group.tools.map((tool) => (
+            <li>
+              <a href={openTool(tool)}>
+                <img src={toolPicture(tool)} width="960" height="600" alt="" loading="lazy" decoding="async" />
+                <span class="tool-name">{tool.name}</span>
+              </a>
+              <p>{tool.description}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
   </div>
 </section>
 
 <style>
-  .widget-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
-  .see-all { text-align: center; margin-top: 28px; }
+  .tool-group + .tool-group { margin-top: 36px; }
+  .tool-group h3 { font: 600 19px/1.2 var(--font-head); color: var(--ink); margin: 0 0 14px; }
+  .tool-pictures { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 26px 22px; }
+  .tool-pictures a { display: grid; gap: 8px; color: var(--ink); text-decoration: none; border-radius: 10px; }
+  .tool-pictures img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; border-radius: 9px; border: 1px solid var(--border-strong); background: #f1f5f0; transition: border-color .15s; }
+  .tool-pictures a:hover img { border-color: var(--ink); }
+  .tool-pictures a:focus-visible { outline: 3px solid var(--signal); outline-offset: 4px; }
+  .tool-name { font: 600 17px/1.25 var(--font-head); }
+  .tool-pictures a:hover .tool-name { text-decoration: underline; text-underline-offset: 3px; }
+  .tool-pictures p { margin: 4px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
 </style>
-

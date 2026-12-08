@@ -1,29 +1,24 @@
 ---
 // Owner action O16: rewrite this page in your own words. It says only what's true today.
 import Page from '../../layouts/Page.astro';
-import { APP, CONTACT, CONTACT_LABEL, SOURCE, tools } from '../../site.js';
+import { APP, CONTACT, CONTACT_LABEL, SOURCE } from '../../site.js';
 ---
 <Page title="About" heading="About Classroom Stack"
   description="Classroom Stack is made by a classroom teacher in Prince Rupert, BC, for the screen at the front of the room."
   lede="Made by a teacher, for the screen at the front of the room.">
   <article class="prose">
     <p>
-      Classroom Stack is made by a grade 4/5 teacher in Prince Rupert, British Columbia. It started as the
-      screen in one classroom: a timer for bell work, the day's timetable, a name picker and a noise meter,
-      all on the board at once, without juggling tabs.
-    </p>
-    <p>
-      It grew into {tools.length} tools, built for a busy school day. A few things guide it:
+      Classroom Stack is made by a grade 4/5 teacher in Prince Rupert, British Columbia.
+      Start with any of the classroom tools, or save your own handout and tools together as a lesson you can teach again.
     </p>
     <ul>
       <li><strong>Free and open source.</strong> Teachers can use, adapt and host the whole project. <a href={SOURCE}>Read the source code</a>.</li>
       <li><strong>Students come first.</strong> Students never need accounts, and their information stays on your computer unless you choose otherwise.</li>
       <li><strong>It works on school computers.</strong> District laptops, Chromebooks, Macs, iPads and interactive whiteboards, with nothing to install.</li>
-      <li><strong>Canadian.</strong> Canadian spelling and money, English and French.</li>
+      <li><strong>Canadian.</strong> English and French, with Canadian spelling.</li>
       <li><strong>Yours to run.</strong> A school can run Classroom Stack on its own server.</li>
     </ul>
-    <p class="note">November 2026: a short draft for the first open release.</p>
     <p>Ideas, problems or kind words: <a href={CONTACT}>{CONTACT_LABEL}</a>.</p>
-    <p><a class="btn btn-primary" href={APP}>Open the board</a></p>
+    <p><a class="btn btn-primary" href={APP}>Open classroom tools</a></p>
   </article>
 </Page>

@@ -10,7 +10,7 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { TOOLS } from '../packages/catalog/src/index.js';
+import { CLASSROOM_TOOLS as tools } from '../packages/catalog/src/index.js';
 import { HOSTED_ACCOUNTS } from '../apps/site/src/site.js';
 
 const DIST = 'apps/site/dist';
@@ -34,16 +34,15 @@ function exists(path) {
   return existsSync(p) && (statSync(p).isFile() || existsSync(join(p, 'index.html')));
 }
 
-// What the product is: the stable tools on the site, and the availability of a school server. Counts are of the tools that are free in
-// a browser (apps/site/src/site.js); the ones that need a server (the Class quiz) are listed apart.
-const tools = TOOLS.filter((t) => t.status === 'stable' && t.launch !== false && t.category !== 'activity' && t.needs !== 'server');
-const stableNames = new Set(TOOLS.filter((t) => t.status === 'stable').map((t) => t.name.toLowerCase()));
-
-// Tools the copy names by hand (in sentences, not from the catalog). Each must be a stable tool.
-const NAMED = ['Timer', 'Poll', 'Noise meter', 'Name picker', 'Scoreboard', 'Fraction strips', 'Fraction circles', 'Base-ten blocks',
-  'Hundreds chart', 'Canadian money', 'Geoboard', 'Algebra tiles', 'Exit ticket', 'Timetable', 'Clock', 'Groups', 'Traffic light',
-  'Dice', 'Stopwatch', 'Spectrogram', 'Sound waves', 'Chords', 'Melody maker', 'Seating chart', 'Station rotation', 'Work symbols', 'Class quiz'];
-for (const n of NAMED) if (!stableNames.has(n.toLowerCase())) fail('copy', `names "${n}", which isn't a stable tool`);
+// Check the public directory and every direct-launch link against the reviewed catalogue.
+const directory = readFileSync(join(DIST, 'tools/index.html'), 'utf8');
+for (const tool of tools) {
+  if (!exists(`/tools/${tool.type}/`)) fail('tools', `missing ${tool.name}`);
+  if (!directory.includes(`?solo=${tool.type}"`)) fail('tools', `missing direct launch for ${tool.name}`);
+}
+for (const match of directory.matchAll(/\?solo=([a-z0-9-]+)"/g)) {
+  if (!tools.some(tool => tool.type === match[1])) fail('tools', `unlisted tool ${match[1]}`);
+}
 
 // Things the product doesn't do or offer. If any comes back, the copy is wrong.
 const FALSE = [
@@ -105,7 +104,8 @@ for (const f of walk(DIST).filter((f) => /\.(woff2?|ttf|otf|eot)$/i.test(f))) {
 }
 for (const l of ['inter-tight-OFL.txt', 'geist-OFL.txt']) if (!existsSync(join(DIST, 'licenses', l))) fail('fonts', `licenses/${l} is missing`);
 
-if (!exists('/shots/two-gardens.webp')) fail('home', 'missing the classroom example');
+if (!exists('/clock-lesson.webp')) fail('home', 'missing the elapsed-time lesson picture');
+if (!exists('/tools/random-number.webp')) fail('home', 'missing the bingo caller picture');
 console.log('check-site: ' + pages.length + ' pages and ' + tools.length + ' browser tools checked');
 if (problems.length) {
   console.log(problems.map((p) => '  ✗ ' + p).join('\n'));

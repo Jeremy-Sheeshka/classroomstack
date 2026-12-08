@@ -1,0 +1,48 @@
+---
+// How a lesson comes together, and what sets Classroom Stack apart (.agents/product-marketing.md).
+const steps = [
+  ['Reach for a tool', 'Open a bingo caller, dice, a teaching clock, fraction strips or a timer from the home page. Each one works as soon as it opens.'],
+  ['Put your own file beside it', 'Choose Add resource to place a handout, PDF or picture from your computer on the same screen, or link your teaching folder in the Library.'],
+  ['Teach it, then open it again', 'Present it full screen. The screens save in your browser as a stack you can put in order, and the lesson is there the next day.'],
+];
+const differences = [
+  ['Ready when you are', 'There is nothing to set up before a tool helps. Open the clock and move its hands, or call the first bingo number.'],
+  ['Your files, your lessons', 'Your handouts and pictures sit beside the tools, in lessons you keep and use again.'],
+  ['Records stay at your desk', 'When the participation tracker is on the projector, the class sees an invitation to share. Who you have heard from, and who finished today’s work, stay on your screen.'],
+  ['Free, and yours to run', 'Use it in the browser, or run it on your own computer with one command. The code is open source (AGPL-3.0), so a school can host it and change it.'],
+];
+---
+<section class="why" id="how-it-works">
+  <div class="container">
+    <div class="section-label reveal">
+      <h2>How a lesson comes together</h2>
+    </div>
+    <ol class="steps">
+      {steps.map(([title, text], i) => (
+        <li class="reveal"><span class="n" aria-hidden="true">{i + 1}</span><h3>{title}</h3><p>{text}</p></li>
+      ))}
+    </ol>
+    <div class="section-label reveal">
+      <h2>What’s different</h2>
+    </div>
+    <dl class="differences">
+      {differences.map(([title, text]) => (
+        <div class="reveal"><dt>{title}</dt><dd>{text}</dd></div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .why { padding: 24px 0 40px; }
+  .steps { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin: 0 0 64px; padding: 0; }
+  .steps li { border-top: 2px solid var(--ink); padding-top: 16px; }
+  .steps .n { display: block; font: 600 15px/1 var(--font-head); color: var(--muted); margin-bottom: 10px; }
+  .steps h3 { font-size: 21px; margin-bottom: 8px; }
+  .steps p, .differences dd { color: var(--muted); font-size: 16px; line-height: 1.55; margin: 0; }
+  .differences { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 40px; margin: 0; }
+  .differences dt { font: 600 18px/1.3 var(--font-head); color: var(--ink); margin-bottom: 6px; }
+  @media (max-width: 800px) {
+    .steps, .differences { grid-template-columns: 1fr; }
+  }
+</style>

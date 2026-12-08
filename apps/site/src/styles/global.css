@@ -772,3 +772,7 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
   .nav-actions { display: none; }
   .nav-inner.open .nav-links .nav-links-board { display: block; }
 }
+
+/* The parts of the page the browser draws itself, in the same blue and ink as everything else. */
+::selection { background: rgba(43, 92, 230, 0.2); color: inherit; }
+html { caret-color: var(--signal); scrollbar-color: rgba(17, 17, 17, 0.28) transparent; }

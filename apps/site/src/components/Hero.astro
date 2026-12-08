@@ -1,19 +1,19 @@
 ---
-import { APP, SOURCE } from '../site.js';
+import { APP } from '../site.js';
 ---
 <section class="board-intro container">
   <div class="board-copy">
-    <h1>A classroom board you can make your own.</h1>
-    <p>Put your own PDF or picture beside a classroom timer. Arrange your screens in lesson order and reopen the stack for your next class.</p>
+    <h1>Teach from one screen. Open it again tomorrow.</h1>
+    <p>Move the hands on a teaching clock beside a question from your own files. Keep the two together in a saved lesson called a stack.</p>
     <div class="board-actions">
-      <a class="btn btn-primary" href={APP}>Open the board</a>
-      <a class="btn btn-secondary" href={SOURCE}>View source code</a>
+      <a class="btn btn-primary" href={APP + '?workspace'}>Open my stacks</a>
+      <a class="btn btn-secondary" href={APP + '?solo=teaching-clock'}>Try the teaching clock</a>
     </div>
-    <p class="board-details">Free and open source · English and French · Works offline after first use</p>
+    <p class="board-details">Free to self-host · Saves in this browser · English and French</p>
   </div>
   <figure>
-    <img src="/shots/two-gardens.webp" width="1366" height="768" alt="A teacher’s two-screen maths lesson, with a garden diagram beside a five-minute timer." fetchpriority="high" />
-    <figcaption>Two gardens <span>A teaching file and a timer on one screen</span></figcaption>
+    <img src="/clock-lesson.webp" width="1280" height="720" alt="The Teaching clock showing 3:10 beside a teacher’s question about a bus leaving twenty minutes after 2:50." fetchpriority="high" />
+    <figcaption>Elapsed time <span>When will the bus leave?</span></figcaption>
   </figure>
 </section>
 <style>
