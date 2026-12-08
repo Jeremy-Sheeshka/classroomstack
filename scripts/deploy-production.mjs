@@ -24,6 +24,9 @@ const APP = { name: 'app', dir: 'apps/web/dist', project: 'classroomstack-app', 
 const WRANGLER = ['--yes', 'wrangler@4'];
 const run = (cmd, a, opts = {}) => spawnSync(cmd, a, { encoding: 'utf8', ...opts });
 const stop = (msg) => { console.error(`deploy (${mode}): ${msg}`); process.exit(1); };
+/** Cloudflare's Bot Fight Mode adds its bot check, an inline script, to each page it serves. */
+const BOT_CHECK = /<script>(?:(?!<\/script>)[\s\S])*__CF\$cv\$params(?:(?!<\/script>)[\s\S])*<\/script>/g;
+const withoutBotCheck = (html) => html.replace(BOT_CHECK, '');
 
 if (mode === 'production' && !args.includes('--confirm=classroomstack.com')) {
   stop('production needs the owner\'s go-ahead: --production --confirm=classroomstack.com');
@@ -131,6 +134,7 @@ async function smoke(siteUrl, appUrl, { https }) {
     if (app.headers.get('content-security-policy') !== csp) problems.push('app: its Content-Security-Policy isn\'t the one in apps/web/public/_headers');
     if (/<meta name="classroomstack-server"/.test(appHtml)) problems.push('app: it has a server mark, but the free app has no server');
   }
+  if ([homeHtml, appHtml].some((html) => html !== withoutBotCheck(html))) problems.push('Cloudflare\'s Bot Fight Mode is adding its bot check to every page, and the app\'s Content-Security-Policy blocks it (an error on each page load): turn it off in the Cloudflare dashboard, classroomstack.com → Security → Settings → Bot traffic');
   for (const p of ['join/', 'sw.js', 'manifest.webmanifest']) { const res = await get(appUrl + p); if (res && res.status !== 200) problems.push(`app ${p}: ${res.status}`); }
   const appAsset = (appHtml.match(/\/assets\/[^"'\s]+\.js/) || [])[0];
   if (appAsset) await keptAYear(new URL(appAsset.slice(1), appUrl).href, `app ${appAsset}`); else problems.push('app: no /assets/ script on its page');
@@ -190,12 +194,13 @@ if (mode === 'staging') {
 }
 deploy(SITE, 'main');
 deploy(APP, 'main');
-// the real addresses serve what was just built (give Pages a minute), then the smoke tests there
+// the real addresses serve what was just built (give Pages a minute), then the smoke tests there.
+// Cloudflare's bot check is left out of the comparison: the smoke tests report it.
 for (const t of [SITE, APP]) {
   const built = readFileSync(join(t.dir, 'index.html'), 'utf8');
   let live = '';
   for (let i = 0; i < 30 && live !== built; i++) {
-    try { live = await (await fetch(t.live, { signal: AbortSignal.timeout(10_000) })).text(); } catch { /* not yet */ }
+    try { live = withoutBotCheck(await (await fetch(t.live, { signal: AbortSignal.timeout(10_000) })).text()); } catch { /* not yet */ }
     if (live !== built) await new Promise((r) => setTimeout(r, 2000));
   }
   if (live !== built) stop(`${t.live} isn't serving the new ${t.name} yet: check the Pages project's custom domain`);
