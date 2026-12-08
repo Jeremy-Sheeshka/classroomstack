@@ -2,23 +2,71 @@
 
 This is the single source of truth for building Classroom Stack to launch. It's written so a brand-new session can pick up from here: read **Resume here**, then follow **The loop**.
 
-## Current work · 3 December 2026
+## Current work · 8 December 2026
 
-The proposal and instructor feedback now set the hand-in scope. A teacher can build, present and reopen one two-screen lesson with a personal file and timer. The [five-minute rehearsal](docs/etec534/presentation.md) and [current decisions](docs/etec534/recommendations.md) use this workflow. A real-board teacher trial is the first post-course question.
+The owner's direction for this round (8 December): usability first. Offer only tools a teacher reaches for partway through a lesson, with nothing to type in first (agendas and routines belong on the whiteboard). Add Grow a tree, an anonymous class finishing tracker. Keep it open source and modular, so others can build tools on it. Keep course submissions out of the app and the site. Push, deploy, and leave no runtime errors. The ETEC 534 course records that sat in `docs/etec534/` (reading reviews, presentation notes, evidence screenshots) now live with the owner's coursework, outside the repository; the sample handout the tests use moved to `docs/examples/two-gardens.pdf`.
 
-Earlier in the day, four course-informed changes reached the app. The participation roster stays on the teacher’s desk during projection. New bridge lessons invite different results. Downloaded tallies explain missing marks. Class quiz offers teacher-paced discussion and explicit timed competition. The next product proposal is an offline, spoken route through the same quiz questions. [Editable five-minute talk](docs/etec534/presentation.md) · [Decision record and next options](docs/etec534/recommendations.md#after-the-four-changes)
+- **Ten tools in three groups** (`CLASSROOM_GROUPS`, packages/catalog): Games (random-number, dice, letter-grid), Math (teaching-clock, number-line, fraction-strips, base-ten), Your class (timer, participation, grow-tree). The home page shows each one as a picture of itself (`apps/web/public/tools/*.webp`, from `npm run shots -- site-tools`, which also makes the site's).
+- **Grow a tree** (`GrowTreeWidget.vue`, `kit/tree.js` with `tree.test.js`):
+  - The tree is procedural, from a seeded random number generator, and every finisher adds something visible to it. It blossoms at 100%.
+  - It has Tree, Field and Graph views. The class-facing view hides the teacher's controls.
+  - A double tap counts once (1.2 s rest), and no names are stored.
+  - The field draws a third of each tree's leaves, so a year of trees stays light.
+- **The dock** shows names under the icons when they fit, and only icons when they don't (`crowded`, measured, which also covers longer French names).
+- **Fixed:** `readableDay` read a plain day (YYYY-MM-DD) as UTC midnight, so Canada saw the day before (`kit/day.test.js`).
+- **Site:**
+  - The tools section shows the pictures in the app's three groups, instead of an icon grid.
+  - A Grow a tree section (`GrowTree.astro`, with `public/grow-a-tree.webp` cropped from the demo).
+  - The tools page description now covers ten tools.
+- **Docs:**
+  - `docs/build-a-tool.md` walks through adding a tool.
+  - `docs/design-principles.md` covers the ETEC 534 readings behind what's offered: Watters, Latour, McLuhan's tetrad, de Castell et al., and media ecology.
+  - README for the ten tools, and release notes.
+- **impeccable detect:** no findings in apps/web after replacing the dock collapse button's one-sided border with a divider. On the site it flags the pinned fonts (owner's choice, 31 October) and the logo's click animation (advisory). Both are kept.
+- **Tests:** the end-to-end suite now covers the ten tools: a grouped home page, Grow a tree, dock labels, phone width, and the tracker's Class list step. The a11y audit covers all ten on one screen, with a 90 s limit. Skipped, with their reasons: the setup list and My class (wave6), and the birthday note (wave6).
+- **The ETEC 534 video kit** (`~/Desktop/ubc/etec-534/final-project`):
+  - The demo was recorded again, showing the new home page and Grow a tree. `cut-clips.py` now reads its cut points from `events.json`.
+  - Script and slides updated, and slide 6 is now "How it's built".
+  - `HANDOFF.md` and `presentation-transcript.md` added for the owner.
+
+**Status:** committed on `main` in four commits (app, tests, site, docs). Before the push, the `docs/etec534/` course folder was taken out of the nine commits from 2–3 December that had never been pushed, so it never reached the public repository; the owner has a copy with their coursework, and the local branch `backup/before-history-cleanup-2026-12-08` keeps the original commits. The full laptop suite passed before the last round of fixes (375 passed, 8 skipped; the 2 failures are fixed in these commits).
+
+## Current work · 7 December 2026
+
+The ETEC 534 video is ready to record (studio at `~/Desktop/ubc/etec-534/final-project/video`, port 8534; its three demo clips were recorded from this working tree by `video/demo-tools/record-demo.cjs`). Changes made for it, each tested in a browser:
+
+- **Add it to a stack** brings a tool as the teacher left it: the clock's time and hidden answer, the letters on the grid, the numbers already called (`data/carry.js`, one hand-off through the tab's session storage). The participation tracker starts fresh, so its records stay with their class list.
+- **A stack's name is edited where it sits** (click it, or Stack options → Rename stack), instead of a browser prompt.
+- **Default screen names follow their position** when a screen moves ("Screen 1", "Écran 2"…), like slide numbers; names a teacher chose stay (`packages/core` screens.move).
+- **Fixed: a seat count typed into the participation tracker could be lost** when a save landed mid-typing (the Seats box now uses `v-keep-typing`, like Random number's range).
+- **The site's home page** adds "How a lesson comes together" (three steps) and "What's different" (`apps/site/src/components/Why.astro`), with a new picture of the lesson; positioning notes are in `.agents/product-marketing.md` for the owner to review.
+- **Tests brought up to date** with the four-tool review: the busy-teacher scenarios S1–S8 were rewritten (table below), and the library, legacy-import, quick-wins and board tests reach the tools the review hid through Saved tools, as existing teachers would.
+
+**Tests retired with the review (skipped with their reason, not deleted):** the French starter inquiry (`inquiry.spec`), a starter template in French (`french.spec`), a template with lists in its data (`state.spec`, covered by `templates-all.spec`) and the Class quiz opened on its own (`quizgame.spec`). **To do:** `server.spec`'s "student information stays on the computer until the teacher syncs that class" was skipped because My class left the navigation; that privacy promise needs a new test through the participation tracker's class lists. The starters left the app on 5 December and only the four tools open on their own. If starter lessons come back, unskip them. The classroom-network test (`network.spec`) now checks that another device opens the app at the network address, in place of the live poll.
+
+**Waiting on the owner:** commit these changes; push to the public GitHub repo (it and classroomstack.com still have the 1 December release, which says "135 free tools" and "the classroom screen your day runs on"); deploy the site and app.
+
+## 5 December 2026
+
+The home screen opens four standalone tools from the owner's classroom tool review (a spreadsheet kept outside git). Bingo defaults to a 1–100 round and shows every call. The teaching clock has linked hands, the letter grid opens ready for paper play, and participation supports numbered seats or a saved class list. Existing stacks and their original widgets are accessible through **Saved stacks**. The public tool directory uses the same four-tool catalogue.
+
+## 3 December 2026
+
+The proposal and instructor feedback now set the hand-in scope. A teacher can build, present and reopen one two-screen lesson with a personal file and timer. The five-minute rehearsal and current decisions use this workflow. A real-board teacher trial is the first post-course question.
+
+Earlier in the day, four course-informed changes reached the app. The participation roster stays on the teacher’s desk during projection. New bridge lessons invite different results. Downloaded tallies explain missing marks. Class quiz offers teacher-paced discussion and explicit timed competition. The next product proposal is an offline, spoken route through the same quiz questions. Editable five-minute talk · Decision record and next options
 
 ## 2 December 2026
 
-The subsequent course reading review follows one participation mark from the teacher’s device to the projected board and the CSV. Four design proposals are ready for the author’s consideration. [Reading review](docs/etec534/lens-review.md#a-tally-at-the-desk-on-the-wall-and-in-a-spreadsheet) · [Proposals](docs/etec534/recommendations.md#four-proposals-from-the-readings)
+The subsequent course reading review follows one participation mark from the teacher’s device to the projected board and the CSV. Four design proposals are ready for the author’s consideration. Reading review · Proposals
 
-Teachers can now retrace a lesson and its Library search with browser Back and Forward. The course log records the two-lesson rehearsal and the decision to keep presentation under teacher control. [Navigation decision](docs/etec534/alignment-log.md#iteration-15--2026-12-02--retrace-a-teaching-session)
+Teachers can now retrace a lesson and its Library search with browser Back and Forward. The course log records the two-lesson rehearsal and the decision to keep presentation under teacher control. Navigation decision
 
-The working product is free and open source. The current classroom decisions, software checks and remaining evidence are in [the ETEC 534 log](docs/etec534/alignment-log.md). The [project evidence pack](docs/etec534/evidence-pack.md) links the screenshots, readings, rubric notes and presentation outline. The pre-course code is preserved at commit `315ce0fdd070` and in the independent sibling directory `classroomstack-before-edtechdev`.
+The working product is free and open source. The current classroom decisions, software checks and remaining evidence are in the ETEC 534 log. The project evidence pack links the screenshots, readings, rubric notes and presentation outline. The pre-course code is preserved at commit `315ce0fdd070` and in the independent sibling directory `classroomstack-before-edtechdev`.
 
 ## Historical project journal through 1 December 2026
 
-The entries below record earlier design and launch decisions for provenance. Use the ETEC 534 log and the current self-host guide for today’s work.
+The entries below record earlier design and launch decisions for provenance. Use the entries above and the current self-host guide for today’s work.
 
 ### Earlier resume instructions
 1. `cd ~/Desktop/projects/classroomstack && git pull && npm install`.
@@ -134,16 +182,18 @@ Last run: 2026-12-01 18:26 UTC — **14/20 pass** (rows D14, D17, D18 re-checked
 ### Busy-teacher scenarios (D08)
 Interaction budgets count clicks, taps and key presses, measured by Playwright.
 
+Rewritten 7 December 2026 for the four reviewed tools (the earlier set timed tools the classroom tool review left out: the timer, name picker, live poll and station rotation).
+
 | ID | Scenario | Budget |
 |---|---|---|
-| S1 | First visit → a working morning screen (timer + name picker + text) | ≤ 6 |
-| S2 | Next day → open the last stack and present | ≤ 2 |
-| S3 | Start a 5-minute timer on the current screen | ≤ 3 |
-| S4 | Pick a random student (no repeats) once a class list exists | ≤ 2 |
-| S5 | Run a live poll and see a vote from a second device (Pro / self-host) | ≤ 5 |
+| S1 | First visit → the bingo caller's first number | ≤ 2 |
+| S2 | Next day, from the home page → open the last stack and present | ≤ 2 |
+| S3 | Telling time → a random time on the teaching clock, answer hidden | ≤ 2 |
+| S4 | Number talk → record a contribution | ≤ 2 |
+| S5 | Daily tasks → check off one pupil's finished spelling | ≤ 5 |
 | S6 | Find a PDF in the Teaching folder and show it on screen | ≤ 4 |
-| S7 | Present a whole unit with the keyboard (→/←, Esc), no mouse | keyboard only |
-| S8 | Start a station rotation with groups from the class list | ≤ 5 |
+| S7 | Present a stack with the keyboard (→/←, Esc), no mouse | keyboard only |
+| S8 | Word game → the letters up and a three-minute round started | ≤ 2 |
 
 ## Owner actions (only Jeremy can do these)
 | ID | Action | Needed for | Status |

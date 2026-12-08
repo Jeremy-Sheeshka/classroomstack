@@ -1,23 +1,25 @@
 # Classroom Stack
 
-Classroom Stack is a classroom display you can prepare once and teach from again. Put a PDF or picture beside a timer, arrange your screens in lesson order, and reopen the stack for your next class.
+Classroom tools you can reach for partway through a lesson, beside your own files, in lessons you can open again. It's free and open source (AGPL-3.0-only), and runs in a browser or on your own computer.
 
-**Try it.** Choose **New stack**, then **Add resource**. Pick a file from your computer or Library. Tap **Timer** and drag it beside the file. Use **Add screen** for the next part of the lesson. Its **⋯** menu lets you rename it or move it earlier or later. Choose **Present** to teach. Back in **My stacks**, **Continue where you left off** opens your saved screen. You can rehearse with the [two-gardens handout](docs/etec534/evidence/two-gardens.pdf).
+- **Ten tools that work the moment they open,** with nothing to type in first. Games: Random number (a 1–100 bingo caller), Dice and Letter grid. Math: Teaching clock, Number line, Fraction strips and Base-ten blocks. Your class: Timer, Participation tracker and Grow a tree.
+- **Your own files beside them.** In **Open my stacks → New stack**, choose **Add resource** to place a handout or picture, then put a tool beside it. Add or reorder screens, present them, and reopen the stack the next day. Stacks save automatically in your browser.
+- **Records stay at your desk.** The participation tracker keeps contributions and dated daily tasks off the projected screen. **Grow a tree** lets the class grow a tree together as each pupil finishes, without keeping any names.
 
-Classroom Stack is free and open source under AGPL-3.0-only. The lesson above works on one display without an account. A local workspace saves in the same browser at the same address. Use **Settings → Backups** to take a copy elsewhere. You can also self-host the app on a classroom computer or school server. Optional tools and templates are available when a lesson calls for them.
+A tool opened from the home page keeps its own separate storage; **Add it to a stack** brings it into a lesson as you left it. Why it's built this way: [design principles](docs/design-principles.md). To add a tool of your own: [Build a tool](docs/build-a-tool.md).
 
 **New here?** [Run it yourself](docs/run-it-yourself.md) goes step by step: on your own computer, with
 students' devices, on your own hardware (no domain name needed), and making your own changes.
 
-> Status: **v1.0.0 is out** (December 2026) — the first open release. [progress.md](progress.md) has
-> the plan, the launch criteria and where things stand.
+> Status: **v1.0.0** came out on 1 December 2026; the reviewed toolset and Grow a tree followed on 7–8 December.
+> [progress.md](progress.md) has the plan, the launch criteria and where things stand.
 
 ## On your laptop, for your class
 
 ```sh
 npm install
 npm run classroom                    # builds if needed, then http://localhost:4173 (add --open to open it)
-npm run classroom -- --network       # the same, for the room: phones and tablets join polls by code
+npm run classroom -- --network       # also serve the workspace on the classroom network
 npm run classroom -- --install-launcher   # both in the app launcher (Linux)
 npm run classroom -- --stop
 ```
@@ -27,7 +29,7 @@ use the browser's Install button (Chrome, Edge) while it's open. See [docs/self-
 Classroom network.
 
 Your work here stays at http://localhost:4173 in this browser. To move it to app.classroomstack.com, or to
-another computer: Settings → Download a backup here, then open the new address → Settings → Restore a backup.
+another computer, open **Saved stacks → Settings → Download a backup** here. On the new computer, open **Saved stacks → Settings → Restore a backup**.
 
 ## Quick start (development)
 
@@ -63,6 +65,8 @@ Read [docs/architecture.md](docs/architecture.md) for how the pieces fit, and
 ## Docs
 
 - [Run it yourself](docs/run-it-yourself.md): step by step, from trying it on your computer to your own server.
+- [Build a tool](docs/build-a-tool.md): add a classroom tool of your own.
+- [Design principles](docs/design-principles.md): what a tool has to do to earn its place, and the readings behind that.
 - [Self-hosting](docs/self-host.md): run it on your own server.
 - [Running the hosted service](docs/admin-runbook.md): deploy, back up, restore, and what to do when something goes wrong.
 - [Privacy and PIA helper](docs/privacy-pia.md): what's stored where, for school districts.

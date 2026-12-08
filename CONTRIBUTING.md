@@ -37,6 +37,8 @@ what you're committing.
 
 ## Adding a tool
 
+[Build a tool](docs/build-a-tool.md) walks through a whole example, and [the design principles](docs/design-principles.md) say what a tool has to do to be offered on the home page. In short:
+
 1. Add it to `packages/catalog/src/tools.js` (name, icon, size, category, description, `status`).
 2. Write `apps/web/src/components/widgets/<Name>Widget.vue`:
    - its root fills the widget (100% × 100%) and takes `props.widget`;
@@ -46,6 +48,7 @@ what you're committing.
 3. Register it in `apps/web/src/widgets.js`, and add its English and French text.
 4. Check it: `npm test`, `npm run shots -- overflow-en-CA overflow-fr-CA` (nothing spills out of the
    widget in either language), and the catalog's smoke test in `npm run e2e`.
+5. To offer it on the home page, add its type to a group in `CLASSROOM_GROUPS` (`packages/catalog/src/index.js`).
 
 ## Tests and checks
 

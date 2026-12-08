@@ -15,7 +15,7 @@ You never need an account to use Classroom Stack, and students never sign in.
 
 - A computer with Windows 10 or 11, macOS 13 or newer, or Linux, and about 1 GB of free space.
 - **Node.js 24 or newer.** It runs Classroom Stack on your computer.
-- **The code.** Until the code is public, only people with access to the repository can download it.
+- **The code.** Download the [public repository](https://github.com/Jeremy-Sheeshka/classroomstack).
 - Chrome or Edge for the classroom screen (Firefox and Safari work too, but can't install it as an app).
 
 ## 1. On your own computer
@@ -109,7 +109,7 @@ Read [CONTRIBUTING.md](../CONTRIBUTING.md) before a bigger change: only original
 ## 5. Teach and reopen one lesson
 
 1. In **My stacks**, choose **New stack**. Use **Stack options → Rename stack** to give the lesson a name.
-2. Choose **Add resource → From this computer** and pick a PDF or picture. The same file is now available in the Library. You can try the [two-gardens handout](etec534/evidence/two-gardens.pdf).
+2. Choose **Add resource → From this computer** and pick a PDF or picture. The same file is now available in the Library. You can try the [two-gardens handout](examples/two-gardens.pdf).
 3. Tap **Timer**. Drag it by its top edge. Choose **Add screen** for the next part of your lesson. The active screen’s **⋯** menu lets you rename it or move it within the stack.
 4. Choose **Present**. Start or pause the timer and use the arrows to move between screens. Press **Esc** to finish.
 5. Return to **My stacks**, close the tab and revisit the same address in the same browser. Under **Continue where you left off**, choose **Open** to edit or **Present** to teach.

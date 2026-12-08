@@ -3,7 +3,7 @@
   "private": true,
   "license": "AGPL-3.0-only",
   "version": "1.0.0",
-  "description": "A free, open-source classroom board for teaching with reusable screens and resources.",
+  "description": "Free, open-source classroom tools to open partway through a lesson, beside your own files, in lessons you can open again.",
   "type": "module",
   "engines": {
     "node": ">=24"

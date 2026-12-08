@@ -1,5 +1,26 @@
 # What's new
 
+## Ten classroom tools, and Grow a tree · December 8, 2026
+
+- The home page offers ten tools in three groups, each shown by a picture of itself. **Games:** Random number, Dice and Letter grid. **Math:** Teaching clock, Number line, Fraction strips and Base-ten blocks. **Your class:** Timer, Participation tracker and Grow a tree.
+- **New: Grow a tree.** The class grows a tree together. Each student taps I've finished when their work is done, and the tree grows a little with each one. It counts how many have finished and keeps no names. When the whole class has finished, it blossoms, and every tree stays in a field (or a graph) to look back on.
+- The dock shows each tool's name when there's room, and only icons when there isn't.
+- Fixed: a date saved as a plain day could show as the day before in Canada.
+- For anyone building on Classroom Stack: [Build a tool](build-a-tool.md) walks through adding one, and [Design principles](design-principles.md) explains what a tool has to do to earn its place.
+
+## Lessons you can open again · December 7, 2026
+
+- **Add it to a stack** keeps a tool as you left it: the time on the teaching clock, the letters on the grid, the numbers already called.
+- Rename a stack by clicking its name.
+- Screens called by their number keep numbers that match their order when you move them. Names you chose stay.
+- Fixed: a new number of seats typed into the participation tracker could be lost while it was saving.
+
+## Classroom tools · December 5, 2026
+
+- Open Random number, Teaching clock, Letter grid or Participation tracker directly from the home screen.
+- Check a bingo card against all the numbers drawn. Shuffle a playable letter grid. Use numbered seats or a saved class list to tally contributions during a discussion.
+- Find existing lessons under **Saved stacks**. Earlier widgets still open in saved work.
+
 ## Classroom inquiry edition · December 2, 2026
 
 - Open the Paper bridge inquiry from My stacks or Templates and revisit a class explanation in English or French.
