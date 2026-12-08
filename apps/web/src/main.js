@@ -41,6 +41,17 @@ window.addEventListener('error', (e) => {
   console.error('[classroomstack] uncaught', e.error);
   reportUnexpected(e.error);
 });
+// After a new version goes live, a page opened before it can ask for a part of the app that the new
+// version replaced. Load the page once more so it picks up the new version (once per tab).
+window.addEventListener('vite:preloadError', (event) => {
+  const key = 'classroomstack.reloadedForNewVersion';
+  try {
+    if (sessionStorage.getItem(key)) return; // already tried in this tab: let the error show
+    sessionStorage.setItem(key, '1');
+  } catch { return; } // no session storage: don't risk reloading over and over
+  event.preventDefault();
+  location.reload();
+});
 setupOffline();
 // Older saved live activities and the optional workspace can use a school server.
 if (solo && !isClassroomTool(solo)) checkAccount();

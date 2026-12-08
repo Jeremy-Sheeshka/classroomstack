@@ -7,6 +7,7 @@
 - The dock shows each tool's name when there's room, and only icons when there isn't.
 - **All tools** groups the ten tools the same way as the home page: Games, Math and Your class.
 - Fixed: a date saved as a plain day could show as the day before in Canada.
+- Fixed: a page left open from before an update could fail to open part of the app. It now reloads itself once to pick up the new version.
 - For anyone building on Classroom Stack: [Build a tool](build-a-tool.md) walks through adding one, and [Design principles](design-principles.md) explains what a tool has to do to earn its place.
 
 ## Lessons you can open again · December 7, 2026
