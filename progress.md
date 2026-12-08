@@ -35,6 +35,16 @@ The owner's direction for this round (8 December): usability first. Offer only t
 
 **After Bot Fight Mode was turned off (owner, 8 December):** the bot check was still on both addresses 25 minutes later, so another setting adds it too (JavaScript detections). Cloudflare's documentation says it never adds the script to a response marked `Cache-Control: no-transform`, so the `_headers` files now mark the pages that way (the site's `/`, `/:page/` and `/tools/:tool/`; the app's `/` and `/join/`), with Pages' usual caching for pages kept: `public, max-age=0, must-revalidate, no-transform`. Build files keep their year-long caching. The smoke test checks for it. Checked on the staging previews (both PASS, and the headers on every kind of page as intended); it reaches classroomstack.com with the next production deploy (O19).
 
+**Quality pass (8 December, later):**
+- **Browser tests here:**
+  - The laptop suite passed: 377 passed and 8 skipped.
+  - The touch suite: 375 passed and 10 skipped. Nine tests failed while a staging build replaced the app's files under them, and those nine passed when run again on their own.
+- **Live:** every page in the site's sitemap, the ten tools on their own, the tools page, the stacks workspace and the join page open in a browser with no errors other than Cloudflare's bot check (O19).
+- **All tools** now groups the ten tools the way the tools page does (Games, Math, Your class), not by the older catalogue categories.
+- **Removed** the old site screenshots, which drew from Morning meeting and routines (neither is offered any more) for pictures no page used: `e2e-shots/site.shots.mjs`, `apps/site/public/shots/`, and the unused Intro and Moments components. `npm run shots` passes again.
+- **`check-visual-review`** asks for the ten offered tools in both languages, as `check-catalog` does.
+- **The ETEC 534 demo clips** were cut again without the browser's blank loading pages or the jumps the screenshots left in the recording. Their lengths are unchanged.
+
 ## Current work · 7 December 2026
 
 The ETEC 534 video is ready to record (studio at `~/Desktop/ubc/etec-534/final-project/video`, port 8534; its three demo clips were recorded from this working tree by `video/demo-tools/record-demo.cjs`). Changes made for it, each tested in a browser:
@@ -807,6 +817,14 @@ Format: `P0/P1/P2 — description — where — item that fixes it`.
 
 ## Visual review log
 Format: `date — view/activity — viewport — issues found → fixed?`
+- **2026-12-08 — every view at 1024, 1366 and 1920, and the ten offered tools in English and French (after the ten-tool home page, Grow a tree and the dock's names):**
+  - **The run:** `npm run shots` 12/12 passed, and `overflow-en-CA.txt` and `overflow-fr-CA.txt` are both empty.
+  - **What I looked at:** the three view sheets and both catalogue sheets.
+  - **The views:** the tools page, My stacks, a stack with its dock, presenting, Find, All tools, Templates and Settings all fit at every width. The dock shows names under the icons at 1366 and 1920, and icons only at 1024.
+  - **The tools:** every tool fits its box in both languages. French wraps where it's longer, and the clock reads « 3 h 15 ».
+  - **Found and fixed:** All tools grouped the ten tools by the older catalogue categories (Time, People, Engagement, Math, Words and reading), not the tools page's Games, Math and Your class. It now uses the same three groups, and all ten fit without scrolling.
+  - **Kept:** at its default size, the number line's control row is small. It grows with the tool.
+  - No open UX issues.
 - **2026-12-01 — every view at 1024, 1366 and 1920 + both catalogs (W10-08, after the French pass and the weekend-attendance fix):** `npm run shots` 18/18 passed in 8.6 min; `overflow-en-CA.txt` and `overflow-fr-CA.txt` both empty. Reviewed the 1366 sheet (all 11 views: first run, home, stack, presenting, quick-find, all tools, templates, settings, routines, routine editor, routine overlays) and a sample of `catalog-fr/` (18 tools): layout clean at all three widths, presenting controls sit in the first free corner with nothing under them, routine message/timer/music overlays don't cover page controls, French labels read correctly (no English leftovers, no clipping, proper accents and spacing in e.g. « Au programme aujourd'hui », « Comment te sens-tu aujourd'hui? », « Routine du matin »). No open UX issues → D17 stays PASS.
 - **2026-10-14 — stack view with clock, timer, name picker and text — 1366×768:**
   - The board scales correctly; free-spot placement works.
