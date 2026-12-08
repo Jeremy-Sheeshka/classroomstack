@@ -2,6 +2,9 @@ import type { ScreenDoc, Background } from '../schemas.ts';
 import { NotFoundError, ValidationError } from '../errors.ts';
 import { byOrder, nextOrder, type Ctx } from './context.ts';
 
+/** The names screens get when they're made: "Screen 3" (and "Écran 3" in French). */
+const DEFAULT_TITLE = /^(Screen|Écran) (\d+)$/;
+
 export function screensRepo(ctx: Ctx) {
   const { store } = ctx;
 
@@ -44,7 +47,11 @@ export function screensRepo(ctx: Ctx) {
       if (index < 0 || !ordered[next]) return;
       [ordered[index], ordered[next]] = [ordered[next]!, ordered[index]!];
       for (const [order, screen] of ordered.entries()) {
-        if (screen.order !== order) await tx.patch('screens', screen.id, { order }, { now: ctx.now() });
+        // A screen still called by its default number ("Screen 2", "Écran 2") takes its new place's number,
+        // so the names keep following the order the way slide numbers do. Names a teacher chose stay.
+        const numbered = DEFAULT_TITLE.exec(screen.title);
+        const title = numbered && Number(numbered[2]) !== order + 1 ? `${numbered[1]} ${order + 1}` : undefined;
+        if (screen.order !== order || title) await tx.patch('screens', screen.id, { order, ...(title ? { title } : {}) }, { now: ctx.now() });
       }
     });
   }

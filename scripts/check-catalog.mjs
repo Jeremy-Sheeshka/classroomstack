@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { TOOLS } from '@classroomstack/catalog';
+import { TOOLS, CLASSROOM_TOOLS } from '@classroomstack/catalog';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const src = readFileSync(ROOT + 'apps/web/src/widgets.js', 'utf8');
@@ -26,6 +26,6 @@ if (!skipE2e) {
   const last = (r.stdout + r.stderr).trim().split('\n').filter(Boolean).slice(-1)[0];
   console.log('  catalog smoke test: ' + (e2eOk ? 'passed' : 'FAILED') + (last ? ' (' + last.trim() + ')' : ''));
 }
-const stable = TOOLS.filter((t) => t.status === 'stable').length;
-console.log(`catalog: ${stable}/${TOOLS.filter((t) => t.launch).length} launch tools stable, ${problems.length} problem(s)`);
+const stable = CLASSROOM_TOOLS.filter((t) => t.status === 'stable').length;
+console.log(`catalog: ${stable}/${CLASSROOM_TOOLS.length} reviewed tools stable, ${problems.length} problem(s)`);
 process.exitCode = problems.length || !e2eOk ? 1 : 0;

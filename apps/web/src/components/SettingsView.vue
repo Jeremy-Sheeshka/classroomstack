@@ -175,10 +175,6 @@ onMounted(refreshStorage);
             <option value="off">{{ t('settings.motionFull') }}</option>
           </select>
         </label>
-        <label class="settings-row pref">
-          <span><span class="settings-title">{{ t('settings.tips') }}</span><span class="settings-desc">{{ t('settings.tipsHelp') }}</span></span>
-          <input type="checkbox" :checked="prefs.tips" @change="setPref('tips', $event.target.checked)" />
-        </label>
       </section>
 
       <AccountCard />

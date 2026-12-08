@@ -1,82 +1,87 @@
 <script setup>
-// Random number: a number between two you choose, big on the board, after a short roll. "No repeats"
-// keeps going until every number has come up once; the last few stay below.
-import { ref, computed, onUnmounted } from 'vue';
+import { computed } from 'vue';
 import { useWidgetState } from '../../kit/widgetState.js';
 import { t, currentLocale } from '../../kit/i18n.js';
 
 const props = defineProps({ widget: Object });
-const s = useWidgetState(props, { min: 1, max: 100, noRepeats: false, used: [], last: null });
-
+// Previously the default allowed repeats and only explicit changes were saved.
+// Respect an old round already in progress, and start new bingo rounds without repeats.
+const s = useWidgetState(props, { min: 1, max: 100, noRepeats: true, used: [], last: null }, {
+  version: 2,
+  migrate: { 2: data => ({ ...data, noRepeats: data.noRepeats ?? !(data.used?.length || data.last != null) }) },
+});
 const lo = computed(() => Math.min(s.min, s.max));
 const hi = computed(() => Math.max(s.min, s.max));
 const size = computed(() => hi.value - lo.value + 1);
-const left = computed(() => (s.noRepeats ? size.value - s.used.length : size.value));
-const num = (n) => n.toLocaleString(currentLocale()).replace('-', '−');
-const rolling = ref(null);
-let timer = null;
-onUnmounted(() => clearInterval(timer));
+const called = computed(() => new Set(s.used.filter(n => Number.isInteger(n) && n >= lo.value && n <= hi.value)));
+const left = computed(() => size.value - called.value.size);
+const board = computed(() => s.noRepeats && size.value <= 100 ? Array.from({ length: size.value }, (_, i) => lo.value + i) : []);
+const num = n => n.toLocaleString(currentLocale()).replace('-', '−');
 
-function draw() {
-  const pool = [];
-  if (s.noRepeats) {
-    const used = new Set(s.used);
-    // a big range is drawn by trying; a small one from what's left
-    if (size.value > 5000) { let n; do { n = lo.value + Math.floor(Math.random() * size.value); } while (used.has(n)); return n; }
-    for (let n = lo.value; n <= hi.value; n++) if (!used.has(n)) pool.push(n);
-    return pool[Math.floor(Math.random() * pool.length)];
-  }
-  return lo.value + Math.floor(Math.random() * size.value);
-}
 function pick() {
-  if (s.noRepeats && left.value <= 0) return;
-  const n = draw();
-  let k = 0;
-  clearInterval(timer);
-  timer = setInterval(() => {
-    rolling.value = lo.value + Math.floor(Math.random() * size.value);
-    if (++k >= 8) {
-      clearInterval(timer);
-      rolling.value = null;
-      s.last = n;
-      s.used = [n, ...s.used].slice(0, s.noRepeats ? 10000 : 12);
+  if (s.noRepeats && !left.value) return;
+  let next = lo.value + Math.floor(Math.random() * (s.noRepeats ? left.value : size.value));
+  if (s.noRepeats) {
+    // Pick by rank in the remaining numbers, even for a very large range.
+    for (const n of [...called.value].sort((a, b) => a - b)) {
+      if (n > next) break;
+      next++;
     }
-  }, 60);
+  }
+  s.last = next;
+  s.used = s.noRepeats ? [next, ...s.used] : [next, ...s.used.slice(0, 11)];
 }
 function reset() { s.used = []; s.last = null; }
-function setBound(which, v) {
-  const n = Math.round(Number(v));
-  if (!Number.isFinite(n) || Math.abs(n) > 1e9) return;
+function setBound(which, input) {
+  const n = Math.round(input.valueAsNumber);
+  if (!Number.isFinite(n) || Math.abs(n) > 1e9) { input.value = s[which]; return; }
+  input.value = n;
+  if (s[which] === n) return;
   s[which] = n;
-  s.used = [];
+  reset();
 }
 </script>
 
 <template>
   <div class="rn">
     <div class="bar">
-      <label class="w-muted lab">{{ t('widgets.randomNumber.from') }} <input :value="s.min" v-keep-typing type="number" class="w-input n" :aria-label="t('widgets.randomNumber.from')" @change="setBound('min', $event.target.value)" /></label>
-      <label class="w-muted lab">{{ t('widgets.randomNumber.to') }} <input :value="s.max" v-keep-typing type="number" class="w-input n" :aria-label="t('widgets.randomNumber.to')" @change="setBound('max', $event.target.value)" /></label>
-      <label class="w-muted lab"><input v-model="s.noRepeats" type="checkbox" @change="s.used = []" /> {{ t('widgets.randomNumber.noRepeats') }}</label>
+      <label>{{ t('widgets.randomNumber.from') }} <input :value="s.min" v-keep-typing type="number" class="w-input" :aria-label="t('widgets.randomNumber.from')" @change="setBound('min', $event.target)" /></label>
+      <label>{{ t('widgets.randomNumber.to') }} <input :value="s.max" v-keep-typing type="number" class="w-input" :aria-label="t('widgets.randomNumber.to')" @change="setBound('max', $event.target)" /></label>
+      <label><input v-model="s.noRepeats" type="checkbox" @change="reset" /> {{ t('widgets.randomNumber.noRepeats') }}</label>
     </div>
-    <div class="big" :class="{ rolling: rolling !== null }" aria-live="polite" data-test="number" :data-picks="s.used.length">{{ rolling !== null ? num(rolling) : s.last !== null ? num(s.last) : '?' }}</div>
-    <div class="w-row">
-      <button class="w-btn primary" :disabled="s.noRepeats && left <= 0" @click="pick">🎲 {{ t('widgets.randomNumber.pick') }}</button>
-      <button class="w-btn" :disabled="!s.used.length" @click="reset">{{ t('widgets.randomNumber.reset') }}</button>
+    <div class="game">
+      <div class="caller">
+        <div class="ball" aria-live="polite" data-test="number" :data-picks="s.used.length">{{ s.last === null ? '—' : num(s.last) }}</div>
+        <button class="w-btn primary" :disabled="s.noRepeats && !left" @click="pick">{{ t('widgets.randomNumber.pick') }}</button>
+        <p v-if="s.noRepeats" class="w-muted">{{ left ? t('widgets.randomNumber.left', { n: left }) : t('widgets.randomNumber.allDone') }}</p>
+        <button class="w-btn" :disabled="!s.used.length" @click="reset">{{ t('widgets.randomNumber.reset') }}</button>
+      </div>
+      <section v-if="s.noRepeats || s.used.length > 1" class="record" :aria-label="t('widgets.randomNumber.called')">
+        <h3>{{ t('widgets.randomNumber.called') }}</h3>
+        <ol v-if="board.length" class="number-board">
+          <li v-for="n in board" :key="n" :class="{ called: called.has(n), latest: n === s.last }" :aria-label="called.has(n) ? t('widgets.randomNumber.marked', { n }) : num(n)">{{ num(n) }}</li>
+        </ol>
+        <ol v-else class="past"><li v-for="(n, i) in s.used" :key="i">{{ num(n) }}</li></ol>
+      </section>
     </div>
-    <p v-if="s.noRepeats" class="w-muted">{{ left > 0 ? t('widgets.randomNumber.left', { n: left }) : t('widgets.randomNumber.allDone') }}</p>
-    <ol v-if="s.used.length > 1" class="past" :aria-label="t('widgets.randomNumber.past')">
-      <li v-for="(n, i) in s.used.slice(1, 9)" :key="i">{{ num(n) }}</li>
-    </ol>
   </div>
 </template>
 
 <style scoped>
-.rn { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqmin; padding: 3cqmin; }
-.bar { flex: none; display: flex; flex-wrap: wrap; gap: 2cqmin; align-items: center; justify-content: center; }
-.lab { display: inline-flex; align-items: center; gap: .4em; }
-.n { width: 6em; }
-.big { font: 800 clamp(28px, 30cqmin, 240px)/1 var(--font-head); color: var(--signal-ink); font-variant-numeric: tabular-nums; }
-.big.rolling { color: var(--muted); }
-.past { list-style: none; display: flex; flex-wrap: wrap; gap: 1.5cqmin; justify-content: center; font: 700 clamp(11px, 4.6cqmin, 28px) var(--font); color: var(--muted); font-variant-numeric: tabular-nums; }
+.rn { display: flex; flex-direction: column; height: 100%; width: 100%; padding: 2.5cqmin; gap: 2cqmin; background: #fffcf5; }
+.bar, .bar label { display: flex; align-items: center; flex-wrap: wrap; gap: 1.6cqmin; }
+.bar { justify-content: center; font-size: clamp(10px,3cqmin,17px); }
+.bar .w-input { width: 5em; min-width: 0; font-size: inherit; }
+.game { flex: 1; min-height: 0; display: flex; align-items: stretch; gap: 2cqmin; }
+.caller { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqmin; text-align: center; }
+.ball { min-width: 2.4em; padding: .3em; border-radius: 100px; background: #f7e3bd; color: #573913; font: 800 clamp(21px,12cqmin,100px)/1 var(--font-head); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; max-width: 100%; }
+.caller .w-btn { font-size: clamp(10px,3.3cqmin,22px); }
+.record { flex: 1.65; min-width: 0; overflow: auto; align-self: center; max-height: 100%; }
+h3 { font: 700 clamp(12px,3.5cqmin,22px) var(--font-head); margin-bottom: 1cqmin; }
+.number-board, .past { list-style: none; display: grid; grid-template-columns: repeat(10,minmax(0,1fr)); gap: .42cqmin; }
+.number-board li, .past li { display: grid; place-content: center; border-radius: 4px; background: #f0ede5; color: #53544b; font: 600 clamp(9px,2.9cqmin,22px)/1.4 var(--font); }
+.number-board .called { color: #fff; background: #39594c; font-weight: 800; text-decoration: underline; }
+.number-board .latest { background: #8c4b14; }
+.past { grid-template-columns: repeat(auto-fit,minmax(40px,1fr)); }
+@container (max-aspect-ratio: 4/5) { .game { flex-direction: column; } .caller { flex: none; } .record { width: 100%; align-self: stretch; } }
 </style>

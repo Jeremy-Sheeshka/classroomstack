@@ -10,7 +10,6 @@ const mainItems = [
   { id: 'stacks', label: 'nav.stacks', icon: 'Home' },
   { id: 'templates', label: 'nav.templates', icon: 'Layout' },
   { id: 'materials', label: 'nav.library', icon: 'Document' },
-  { id: 'class', label: 'nav.myClass', icon: 'Group Maker' }
 ];
 const bottomItems = [
   { id: 'settings', label: 'nav.settings', icon: 'Gear' }
@@ -36,6 +35,7 @@ function pick(id) {
 <template>
   <nav class="rail">
     <div class="rail-group">
+      <a class="rail-item" href="/"><WidgetIcon name="3x3 Dot Grid" :size="19" /><span>{{ t('toolbox.title') }}</span></a>
       <button v-for="it in mainItems" :key="it.id" class="rail-item" :class="{ active: active === it.id }" :aria-current="active === it.id ? 'page' : undefined" :title="t(it.label)" @click="emit('nav', it.id)">
         <WidgetIcon :name="it.icon" :size="19" />
         <span>{{ t(it.label) }}</span>

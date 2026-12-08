@@ -113,15 +113,31 @@ describe('screens', () => {
     const third = await repo.screens.create(stack.id);
     await repo.widgets.add({ stackId: stack.id, screenId: second.id, type: 'timer', w: 340, h: 260 });
     const titles = async () => (await repo.screens.list(stack.id)).map((s) => s.title);
+    const ids = async () => (await repo.screens.list(stack.id)).map((s) => s.id);
     await repo.screens.move(stack.id, second.id, -1);
-    await repo.screens.move(stack.id, second.id, -1);
-    expect(await titles()).toEqual(['Écran 2', 'Écran 1', 'Screen 3']);
+    await repo.screens.move(stack.id, second.id, -1); // already first: nothing changes
+    // default names follow the order, like slide numbers
+    expect(await ids()).toEqual([second.id, screen.id, third.id]);
+    expect(await titles()).toEqual(['Écran 1', 'Écran 2', 'Screen 3']);
     await repo.screens.trash(third.id);
     await repo.screens.move(stack.id, third.id, -1);
     await repo.screens.move(stack.id, screen.id, 1);
     await repo.screens.move(stack.id, second.id, 1);
+    expect(await ids()).toEqual([screen.id, second.id]);
     expect(await titles()).toEqual(['Écran 1', 'Écran 2']);
     expect((await repo.widgets.list(stack.id))[0]?.screenId).toBe(second.id);
+  });
+
+  it('a name the teacher chose stays with its screen when screens move', async () => {
+    const repo = createRepo(createMemoryStore());
+    const { stack, screen } = await repo.stacks.create({ title: 'Bus stop' });
+    const talk = await repo.screens.create(stack.id, { title: 'Partner talk' });
+    const third = await repo.screens.create(stack.id);
+    await repo.screens.move(stack.id, talk.id, -1);
+    await repo.screens.move(stack.id, third.id, -1);
+    const after = await repo.screens.list(stack.id);
+    expect(after.map((s) => s.id)).toEqual([talk.id, third.id, screen.id]);
+    expect(after.map((s) => s.title)).toEqual(['Partner talk', 'Screen 2', 'Screen 3']);
   });
 
   it('a stack keeps at least one screen; a deleted screen can come back', async () => {

@@ -1,4 +1,16 @@
+import { TOOL_BY_TYPE } from './tools.js';
 export { TOOLS, TOOL_BY_TYPE } from './tools.js';
+
+// The current product offering. Keep the full type registry above to read existing boards and backups.
+// The reviewed toolset: tools a teacher can open and use partway through a lesson, with nothing to type in first
+// (the owner's review, December 2026), in the groups the home page shows.
+export const CLASSROOM_GROUPS = [
+  { id: 'games', label: 'Games', types: ['random-number', 'dice', 'letter-grid'] },
+  { id: 'math', label: 'Math', types: ['teaching-clock', 'number-line', 'fraction-strips', 'base-ten'] },
+  { id: 'class', label: 'Your class', types: ['timer', 'participation', 'grow-tree'] },
+].map(group => ({ ...group, tools: group.types.map(type => TOOL_BY_TYPE[type]) }));
+export const CLASSROOM_TOOLS = CLASSROOM_GROUPS.flatMap(group => group.tools);
+export const isClassroomTool = type => CLASSROOM_TOOLS.some(tool => tool.type === type);
 export { FEATURES } from './features.js';
 export { COMPETITOR_FEATURES } from './parity.js';
 
@@ -19,7 +31,7 @@ export const TOOL_CATEGORIES = [
   { id: 'activity', label: 'Activities' },
 ];
 
-/** Tools a teacher can add (planned items stay hidden). */
+/** Reviewed tools from a list of registered types. */
 export function visibleTools(tools) {
-  return tools.filter((t) => t.status !== 'planned');
+  return tools.filter((t) => isClassroomTool(t.type));
 }

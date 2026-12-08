@@ -135,6 +135,16 @@ describe('widgets', () => {
     expect(overlap).toBe(false);
   });
 
+  it.each([[680, 880], [880, 680]])('keeps the clock and PDF side by side when the first widget is %ipx wide', async (firstWidth, secondWidth) => {
+    const { stack, screen } = await setup();
+    const add = (w: number) => repo.widgets.add({ stackId: stack.id, screenId: screen.id, type: w === 680 ? 'teaching-clock' : 'pdf', w, h: w === 680 ? 460 : 620 });
+    const first = await add(firstWidth);
+    const second = await add(secondWidth);
+    expect(second.x).toBeGreaterThanOrEqual(first.x + first.w);
+    expect(second.y).toBe(first.y);
+    expect(second.x + second.w).toBeLessThanOrEqual(1600);
+  });
+
   it('places widgets with whole-pixel positions', async () => {
     const { stack, screen } = await setup();
     const w = await repo.widgets.add({ stackId: stack.id, screenId: screen.id, type: 'timer', w: 200, h: 140 });

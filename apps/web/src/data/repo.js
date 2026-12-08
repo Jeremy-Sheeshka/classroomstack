@@ -30,3 +30,12 @@ export const store = Object.assign(Object.create(base), {
 });
 export const history = createHistory(store, { limit: 100 });
 export const repo = createRepo(history.store);
+
+// Standalone tools keep their rounds separately. A teacher can explicitly reuse a
+// workspace roster without copying names, profiles or a stack into the tool's database.
+let rosterRepo;
+export function savedClassLists() {
+  if (!solo) return repo.classLists.list();
+  rosterRepo ||= createRepo(createDexieStore({ name: 'classroomstack' }));
+  return rosterRepo.classLists.list();
+}

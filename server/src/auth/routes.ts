@@ -160,7 +160,7 @@ export function authRoutes({ db, config, mailer, log, fetchImpl = fetch }: { db:
   const OAUTH_COOKIE = 'cs_oauth';
   const OAUTH_PATH = '/api/v1/auth/google';
   const callbackUrl = (c: Context) => ownOrigin(c, config) + OAUTH_PATH + '/callback';
-  const backToApp = (c: Context, problem?: string) => c.redirect(problem ? `/?google=${problem}` : '/', 302);
+  const backToApp = (c: Context, problem?: string) => c.redirect(problem ? `/?google=${problem}` : '/?workspace', 302);
   r.get('/google', async (c) => {
     if (!google) return apiError(c, 404, 'not_found', 'Google sign-in isn\'t set up on this server.');
     if (busyAddress(c)) return tooMany(c);

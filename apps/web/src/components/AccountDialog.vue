@@ -48,11 +48,11 @@ async function submit() {
     else if (mode.value === 'link') { await requestSignInLink(email.value); sent.value = true; return; }
     else if (mode.value === 'useLink') {
       await signInWithLink(accountUi.token);
-      history.replaceState(history.state, '', location.pathname); // the link works once
+      history.replaceState(history.state, '', location.pathname + '?workspace'); // the link works once
     }
     else if (mode.value === 'reset') {
       await resetPassword(accountUi.token, password.value);
-      history.replaceState(history.state, '', location.pathname); // the link's token is used up
+      history.replaceState(history.state, '', location.pathname + '?workspace'); // the link's token is used up
     }
     else if (mode.value === 'change') await changePassword(current.value, password.value);
     else if (mode.value === 'delete') { await deleteAccount(password.value, confirmWord.value.trim().toUpperCase()); toast(t('account.deleted'), { kind: 'success' }); }

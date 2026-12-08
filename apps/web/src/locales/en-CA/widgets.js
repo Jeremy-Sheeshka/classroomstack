@@ -1,6 +1,10 @@
 // English (Canada): the text inside the widgets. It loads with the widgets themselves (see
 // loadWidgetText() in kit/i18n.js), so the first screen stays small. Same rules as en-CA.js.
 export default {
+  letterGrid: {
+    board: 'Letter grid', play: 'Find words by joining neighbouring letters. Use each tile once per word.',
+    shuffle: 'Shuffle letters', start: 'Start 3-minute timer', pause: 'Pause timer', resume: 'Resume timer',
+  },
   quizGame: {
     title: 'Class quiz',
     count: { one: '{n} question', other: '{n} questions' },
@@ -97,6 +101,7 @@ export default {
     more: 'Part {n}: one more',
   },
   randomNumber: {
+    called: 'Called numbers', marked: '{n} called',
     from: 'From',
     to: 'to',
     noRepeats: 'No repeats',
@@ -844,7 +849,19 @@ export default {
     noClass: 'Put this stack in a class to show its planner here.',
     nothingPlanned: 'Nothing is planned for today in this class.',
   },
+  growTree: {
+    treeN: 'Tree {n}', titleLabel: 'What the class is growing', titlePlaceholder: 'What are we growing? (Spelling, week 12)',
+    views: 'Show', view: { tree: 'Tree', field: 'Field', graph: 'Graph' }, classSize: 'Class size',
+    finished: 'I’ve finished', undo: 'Undo', newTree: 'New tree',
+    count: '{n} of {total} finished', short: '{n} of {total}', allDone: 'The whole class finished!',
+    treeLabel: '{name}: {n} of {total} finished',
+  },
   participation: {
+    dailyTasks: 'Daily tasks', taskDate: 'Date', task: 'Task', taskName: 'Task name', addTask: 'Add task',
+    taskSum: 'Work checked for {n} of {total}', taskRoster: 'Name or seat', taskExport: 'Download task CSV',
+    taskLegend: 'A tick means I saw the completed work. A blank means I haven’t marked it.',
+    numberedSeats: 'Numbered seats', namesMode: 'Class list', seatCount: 'Seats', seat: 'Seat {n}',
+    chooseSaved: 'Choose a saved class list above, or add names here.', savedList: 'Saved class list', localList: 'This class list',
     title: 'Teacher-recorded contributions',
     prompt: 'You can share an idea, show your work, listen or pass.',
     legend: 'A blank cell means no contribution was recorded.',

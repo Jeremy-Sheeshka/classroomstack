@@ -2,6 +2,23 @@
 // (colour, centre, favourite, behaviour, grey). Plurals are { one, other }; values go in {braces}.
 // French (fr-CA.js) follows the same keys; anything missing there shows in English.
 export default {
+  toolbox: {
+    title: 'Classroom tools', saved: 'Saved stacks', back: 'All classroom tools',
+    lessonTitle: 'Prepare a lesson', openLessons: 'Open my stacks',
+    lessonText: 'Put your handout beside a classroom tool. Your screens save together in this browser, ready for next time.',
+    intro: 'Open one in a tap, partway through a lesson. To keep your own handout beside a tool, make a lesson in your stacks.',
+    group: { games: 'Games', math: 'Math', class: 'Your class' },
+    'random-number': 'Draw bingo numbers from 1–100 and check every call.',
+    dice: 'Roll one die or several, for a game or to make numbers.',
+    'teaching-clock': 'Move the hands and reveal the time.',
+    'number-line': 'Show jumps along a line of whole numbers, fractions or decimals.',
+    'fraction-strips': 'Compare fractions with strips from halves to twelfths.',
+    'base-ten': 'Build numbers with ones, tens, hundreds and thousands.',
+    timer: 'Count down work time, with a sound at the end.',
+    'letter-grid': 'Shuffle the letters. Find words on paper.',
+    participation: 'Record contributions or check who finished today’s work.',
+    'grow-tree': 'The class grows a tree as each pupil finishes. No names are kept.',
+  },
   nav: {
     stacks: 'My stacks',
     templates: 'Templates',
@@ -703,7 +720,7 @@ export default {
     sharedBy: 'shared by {who}',
     previewShared: 'Preview',
     title: 'Templates',
-    subtitle: 'Ready-made stacks to start a lesson in seconds. Make any stack a template from its menu.',
+    subtitle: 'Your saved templates. Save a stack as a template from its menu.',
     search: 'Search templates',
     tabTemplates: 'Templates',
     tabLook: 'Customize look',

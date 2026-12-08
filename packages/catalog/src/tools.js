@@ -2,7 +2,7 @@
 // type      stored on the widget (short slug, never changes once shipped)
 // icon      glyph name from apps/web/src/icons.js
 // w, h      default size on the 1600x900 board, big enough to read from the back of a classroom
-// status    'stable' | 'beta' | 'planned'   (only stable + beta show in the app; only stable count for launch)
+// status    'stable' | 'beta' | 'planned'   (renderer readiness; the current toolbox is selected in index.js)
 // launch    true if it must be stable before launch
 // parity    competitor features this covers (see parity.js)
 // needs     'server' if it only works with a Classroom Stack server (students on their own devices)
@@ -11,6 +11,7 @@
 
 /** @type {Tool[]} */
 export const TOOLS = [
+  { type: 'letter-grid', name: 'Letter grid', icon: 'Letter', w: 520, h: 540, category: 'words', description: 'Shuffle sixteen letters and find words on paper. Start a three-minute round whenever you like.', status: 'stable', launch: true },
   // Time
   { type: 'clock', name: 'Clock', icon: 'Clock Face', w: 300, h: 200, category: 'time', description: 'The time, big enough to read from the back of the room.', status: 'stable', launch: true, dock: true, parity: ['cs:clock', 'gz:analog-clock', 'gz:digital-clock', 'tsc:clock'] },
   { type: 'timer', name: 'Timer', icon: 'Hourglass', w: 340, h: 260, category: 'time', description: 'Count down an activity or transition, with a sound at the end.', status: 'stable', launch: true, dock: true, parity: ['cs:timer', 'ts:timer', 'gz:timer', 'gz:study-timer', 'tsc:timer', 'tsc:countdown-bomb'] },
@@ -26,7 +27,8 @@ export const TOOLS = [
   // People
   { type: 'name-picker', name: 'Name picker', icon: 'Random Name', w: 340, h: 420, category: 'people', description: 'Pick a student at random, without repeats until everyone has had a turn.', status: 'stable', launch: true, dock: true, parity: ['cs:randomizer', 'ts:random', 'gz:name-picker', 'gz:spin-wheel', 'tsc:random-picker', 'tsc:trivia-wheel'] },
   { type: 'group-maker', name: 'Groups', icon: 'Group Maker', w: 560, h: 420, category: 'people', description: 'Random groups in one tap, or groups by hand: move names between groups, name them, and keep sets like reading groups.', status: 'stable', launch: true, parity: ['cs:group-maker', 'gz:buddy-picker', 'gz:group-maker', 'tsc:groups'] },
-  { type: 'participation', name: 'Participation tracker', icon: 'Group Maker', w: 560, h: 420, category: 'people', description: "Invite someone with fewer recorded turns. Record a contribution after it happens, or let the pupil pass.", status: 'stable', launch: true, parity: ['ll:participation'] },
+  { type: 'grow-tree', name: 'Grow a tree', icon: 'Tree', w: 620, h: 620, category: 'people', description: 'The class grows a tree together: each pupil taps when their work is done, and no names are kept. Finished trees stay in a field to look back on.', status: 'stable', launch: true },
+  { type: 'participation', name: 'Participation tracker', icon: 'Group Maker', w: 560, h: 420, category: 'people', description: "Tap a seat or name when a pupil shares. Use Daily tasks to check off finished work by date.", status: 'stable', launch: true, parity: ['ll:participation'] },
   { type: 'dismissal', name: 'Dismissal', icon: 'Home', w: 820, h: 520, category: 'people', description: "Home time sorted: buses, walkers and pick-ups, students ticked off as they go, and a group called when its ride is here.", status: 'stable', launch: true, parity: ['tsc:dismissal'] },
   { type: 'hall-pass', name: 'Hall pass', icon: 'Door', w: 620, h: 460, category: 'people', description: "Who's out of the room (the washroom, water, the office) and for how long; one, two or three at a time.", status: 'stable', launch: true, parity: ['tsc:hall-pass'] },
   { type: 'class-list', name: 'Class list', icon: 'Group Maker', w: 420, h: 420, category: 'people', description: 'Your class at a glance; tick off who has finished.', status: 'stable', launch: true },
@@ -62,7 +64,7 @@ export const TOOLS = [
   { type: 'buzzers', name: 'Buzzers', icon: 'bell', w: 760, h: 480, category: 'games', description: "Who buzzed first: teams on this screen, or each student on their own device.", status: 'stable', launch: true, parity: ['tsc:buzzers'] },
   { type: 'quiz-game', name: 'Class quiz', icon: 'Gamepad', w: 900, h: 560, category: 'engagement', description: "Discuss answers at your own pace or play a timed competition with nicknames and points. Devices join with a code on your classroom server.", status: 'stable', launch: true, needs: 'server', parity: ['gz:classroom-quiz', 'tsc:quiz'] },
   { type: 'dice', name: 'Dice', icon: 'Dice', w: 300, h: 280, category: 'engagement', description: 'Roll one or more dice on the big screen.', status: 'stable', launch: true, parity: ['cs:dice', 'gz:dice', 'tsc:dice'] },
-  { type: 'random-number', name: 'Random number', icon: 'Dice', w: 420, h: 380, category: 'engagement', description: 'A random number between two you choose, big on the board, without repeats if you like.', status: 'stable', launch: true, parity: ['gz:number-generator'] },
+  { type: 'random-number', name: 'Random number', icon: 'Number Ball', w: 420, h: 380, category: 'engagement', description: 'Call bingo numbers from 1 to 100 without repeats and see every number called. You can also choose your own range.', status: 'stable', launch: true, parity: ['gz:number-generator'] },
   { type: 'flip-tiles', name: 'Flip tiles', icon: 'Tiles', w: 720, h: 480, category: 'engagement', description: 'Numbered tiles that turn over to show a word, a picture or an answer, one at a time.', status: 'stable', launch: true, parity: ['gz:flip-tile'] },
   { type: 'scoreboard', name: 'Scoreboard', icon: 'Scoreboard', w: 460, h: 300, category: 'engagement', description: 'Keep score for teams.', status: 'stable', launch: true, parity: ['cs:scoreboard', 'll:point-tracker', 'gz:scoreboard'] },
   { type: 'problem-generator', name: 'Problem generator', icon: 'Math', w: 420, h: 300, category: 'engagement', description: "Fresh math facts at the level you choose, or a one-minute sprint of them.", status: 'stable', launch: true, parity: ['gz:problem-generator', 'gz:fact-fluency'] },

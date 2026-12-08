@@ -1,5 +1,5 @@
 import { createApp, defineAsyncComponent, watchEffect } from 'vue';
-import App from './App.vue';
+import ToolboxHome from './components/ToolboxHome.vue';
 import './styles/global.css';
 import { loadPalette, applyPalette } from './palette.js';
 import { setupOffline } from './pwa.js';
@@ -7,14 +7,18 @@ import { reportUnexpected, status } from './data/status.js';
 import { loadFonts } from './fonts.js';
 import './data/autoBackup.js'; // daily backups into the chosen folder, when one is set (never for a tool on its own: its database has no folder)
 import { account, checkAccount } from './data/account.js';
+import { isClassroomTool } from '@classroomstack/catalog';
 import { solo } from './data/repo.js';
 import { vKeepTyping } from './kit/keepTyping.js';
 import { reducedMotion } from './data/prefs.js';
 
 loadFonts();
 applyPalette(loadPalette());
-// ?solo=<tool>: just that tool, full screen, with its own storage (SoloApp.vue)
-const app = createApp(solo ? defineAsyncComponent(() => import('./SoloApp.vue')) : App);
+const params = new URLSearchParams(location.search);
+const workspace = ['workspace', 'add', 'projector', 'share', 'team', 'reset', 'signin', 'google'].some(key => params.has(key));
+const root = solo ? defineAsyncComponent(() => import('./SoloApp.vue'))
+  : workspace ? defineAsyncComponent(() => import('./App.vue')) : ToolboxHome;
+const app = createApp(root);
 // Anything a widget's own safety net (WidgetBoundary) or a save (act) didn't catch ends up here.
 app.config.errorHandler = (err, _instance, info) => {
   console.error('[classroomstack] unexpected error', err, info);
@@ -38,12 +42,9 @@ window.addEventListener('error', (e) => {
   reportUnexpected(e.error);
 });
 setupOffline();
-// On a Classroom Stack server, sign-in and sync. The free site has no server,
-// so this stays asleep there (and doesn't even load the sync code). A tool on its own keeps to itself
-// (no sync), but asks who's signed in, so its live parts work there too (voting on a poll from
-// students' devices, exit tickets, the Class quiz).
-if (solo) checkAccount();
-else checkAccount().then(() => {
+// Older saved live activities and the optional workspace can use a school server.
+if (solo && !isClassroomTool(solo)) checkAccount();
+else if (workspace && !solo) checkAccount().then(() => {
   let linked = null;
   try { linked = localStorage.getItem('classroomstack.linked'); } catch { /* private window */ }
   if (account.status !== 'none' || linked) import('./data/sync.js').then((m) => m.startSync().then(() => m.connect()));

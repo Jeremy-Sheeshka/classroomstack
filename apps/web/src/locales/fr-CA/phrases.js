@@ -1,6 +1,8 @@
 // Text that lives with its data, translated by its English (see tx() in kit/i18n.js): tool names and
 // descriptions, categories, widget-settings labels and choices, template names, palette and import labels.
 export default {
+ "Letter grid": "Grille de lettres",
+ "Shuffle sixteen letters and find words on paper. Start a three-minute round whenever you like.": "Mélangez seize lettres et trouvez des mots sur papier. Lancez une manche de trois minutes si vous le souhaitez.",
  "Paper bridge inquiry": "Enquête sur un pont de papier",
  "Build with one sheet, sketch a prediction and revisit an idea together.": "Construire avec une feuille, dessiner une prédiction et revoir une idée ensemble.",
  "Gather two books, a sheet of paper and a few light counters. Use the same gap for each test. Let the group decide what to try next.": "Rassemblez deux livres, une feuille de papier et quelques jetons légers. Gardez le même écart à chaque essai. Laissez le groupe choisir la suite.",
@@ -78,7 +80,7 @@ export default {
  "Number bonds": "Liens entre les nombres",
  "A whole and its parts, joined by lines. Hide one for the class to find, or make a new bond within 10, 20 or 100.": "Un tout et ses parties, reliés par des traits. Cachez-en un pour que la classe le trouve, ou faites un nouveau lien jusqu'à 10, 20 ou 100.",
  "Random number": "Nombre au hasard",
- "A random number between two you choose, big on the board, without repeats if you like.": "Un nombre au hasard entre deux nombres choisis, en grand au tableau, sans répétition si vous voulez.",
+ "Call bingo numbers from 1 to 100 without repeats and see every number called. You can also choose your own range.": "Tirez les nombres de 1 à 100 sans répétition au bingo et consultez tous les nombres tirés. Vous pouvez aussi choisir les limites du tirage.",
  "Class quiz": "Quiz de classe",
  "Discuss answers at your own pace or play a timed competition with nicknames and points. Devices join with a code on your classroom server.": "Discutez des réponses à votre rythme ou lancez un défi chronométré avec des surnoms et des points. Un code permet de participer sur le serveur de classe.",
  "Maps": "Cartes",
@@ -100,8 +102,10 @@ export default {
  "Calm music for work time, an upbeat song for tidying up: built-in music, your own songs as a playlist, or a streaming playlist. It keeps playing when you change screens.": "De la musique calme pour le travail, une chanson entraînante pour le rangement : de la musique intégrée, vos chansons en liste de lecture, ou une liste de lecture en ligne. Elle continue de jouer quand vous changez d'écran.",
  "Agenda": "Programme du jour",
  "Today's steps with their minutes: check them off, see what's on now, start each step's timer. Or show today's planner.": "Les étapes du jour et leurs minutes : cochez-les, voyez ce qui se passe maintenant, lancez la minuterie de chaque étape. Ou affichez la planification du jour.",
+ "Grow a tree": "Faire pousser un arbre",
+ "The class grows a tree together: each pupil taps when their work is done, and no names are kept. Finished trees stay in a field to look back on.": "La classe fait pousser un arbre ensemble : chaque élève touche le bouton quand son travail est fini, et aucun nom n’est gardé. Les arbres terminés restent dans un champ pour y revenir.",
  "Participation tracker": "Suivi de la participation",
- "Invite someone with fewer recorded turns. Record a contribution after it happens, or let the pupil pass.": "Invitez un élève qui a moins de tours consignés. Consignez sa contribution après coup, ou laissez l’élève passer.",
+ "Tap a seat or name when a pupil shares. Use Daily tasks to check off finished work by date.": "Touchez un siège ou un nom quand un élève prend la parole. Utilisez Travaux du jour pour cocher le travail terminé par date.",
  "Do now": "Mise en route",
  "The day's warm-up: one for each weekday, or the next from your list each school day, with a timer and an answer to reveal.": "La mise en route du jour : une pour chaque jour de la semaine, ou la suivante de votre liste chaque jour d'école, avec une minuterie et une réponse à dévoiler.",
  "Soundboard": "Table de sons",

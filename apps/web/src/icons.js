@@ -87,6 +87,8 @@ const GLYPHS = {
   'Puzzle': '<path d="M-11,-11 L-4,-11 C-4,-15 4,-15 4,-11 L11,-11 L11,-2 C14,-2 14,2 11,2 L11,11 L-11,11 Z" class="sketch"/>',
   'Shapes': '<path d="M-5,-15 L2,-6 L-12,-6 Z" class="sketch"/><rect x="4" y="-13" width="11" height="11" rx="2" class="sketch"/><circle cx="-9" cy="8" r="7" class="sketch"/><path d="M-14,-6 L-4,-6 M7,-8 L9,-8" class="sketch-thin"/>',
   'Slides': '<rect x="-16" y="-11" width="32" height="20" rx="2" class="sketch"/><path d="M-16,-4 L16,-4" class="sketch-thin"/><path d="M-1,-11 L-1,9 M-4,9 L2,9" class="sketch-thin"/><rect x="-9" y="-8" width="7" height="1.6" fill="currentColor"/><rect x="-9" y="-4" width="11" height="1.6" fill="currentColor"/>',
+  'Number Ball': '<circle cx="0" cy="0" r="13" fill="#FCEFC9" class="pastel"/><circle cx="0" cy="0" r="13" class="sketch"/><circle cx="0" cy="0" r="7.5" class="sketch-thin"/><path d="M-3.6,-2.4 L-2,-3.6 L-2,3.6 M0.6,-2.6 C2.2,-4.4 4.6,-3.2 3.6,-1 L0.8,3.6 L4.6,3.6" class="sketch-thin"/>',
+  'Tree': '<path d="M-12,2 C-18,-6 -10,-16 -2,-13 C2,-20 14,-16 12,-7 C19,-3 14,8 6,5 C2,9 -9,8 -12,2 Z" fill="#9CD8B6" class="pastel"/><path d="M-12,2 C-18,-6 -10,-16 -2,-13 C2,-20 14,-16 12,-7 C19,-3 14,8 6,5 C2,9 -9,8 -12,2 Z" class="sketch"/><path d="M0,20 L0,5 M0,10 L-6,4 M0,8 L5,2" class="sketch"/><path d="M-11,20 L11,20" class="sketch-thin"/>',
   'Tiles': '<rect x="-13" y="11" width="9" height="9" rx="1.5" class="sketch"/><rect x="-2" y="4" width="9" height="16" rx="1.5" class="sketch"/><rect x="-13" y="-3" width="9" height="9" rx="1.5" class="sketch"/><rect x="-2" y="-14" width="9" height="11" rx="1.5" class="sketch"/>',
 };
 // Each glyph sits somewhere different in its 60-unit canvas, so frame it by its measured bounds

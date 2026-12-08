@@ -59,14 +59,22 @@ function turn(ev) {
     let delta = target - (m.value % 60);
     if (delta > 30) delta -= 60; // crossed the 12 going backwards
     if (delta < -30) delta += 60; // crossed it going forwards: the hour moves on
-    if (delta) {
-      const next = m.value + delta;
-      if (next >= 720 || next < 0) s.pm = !s.pm; // past 12 o'clock: noon or midnight
-      s.minutes = (next + 720) % 720;
-    }
+    moveBy(delta);
   } else {
     s.minutes = (Math.round((a * 2) / snap) * snap) % 720;
   }
+}
+function moveBy(delta) {
+  const next = m.value + delta;
+  if (next >= 720 || next < 0) s.pm = !s.pm;
+  s.minutes = (next + 720) % 720;
+}
+function adjust(event, step) {
+  const direction = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
+  if (!direction || event.altKey || event.metaKey || event.ctrlKey) return;
+  event.preventDefault();
+  event.stopPropagation();
+  moveBy(direction * step);
 }
 function release() { dragging.value = null; }
 function now() { const d = new Date(); Object.assign(s, { minutes: (d.getHours() % 12) * 60 + d.getMinutes(), pm: d.getHours() >= 12, hidden: false }); }
@@ -79,17 +87,21 @@ function random() {
 <template>
   <div class="tclock">
     <div class="face-wrap">
-      <svg ref="svg" class="face" viewBox="0 0 400 400" role="img" :aria-label="t('widgets.teachingClock.clock', { time: spoken })"
+      <svg ref="svg" class="face" viewBox="0 0 400 400" role="group" :aria-label="t('widgets.teachingClock.clock', { time: spoken })"
         @pointermove="turn" @pointerup="release" @pointercancel="release">
         <circle cx="200" cy="200" r="190" :fill="s.h24 && night ? '#E6EBF7' : '#fff'" stroke="#131722" stroke-width="8" />
         <text v-if="s.h24" x="200" y="300" text-anchor="middle" class="sky" aria-hidden="true">{{ night ? '🌙' : '☀️' }}</text>
         <line v-for="i in ticks" :key="i" x1="200" :y1="i % 5 ? 24 : 18" x2="200" y2="36" :stroke="i % 5 ? '#9AA4B6' : '#131722'" :stroke-width="i % 5 ? 2 : 5" :transform="`rotate(${i * 6} 200 200)`" />
         <text v-for="n in numbers" :key="n.n" :x="n.x" :y="n.y" text-anchor="middle" class="num">{{ n.n }}</text>
-        <g class="hand" :class="{ active: dragging === 'hour' }" :transform="`rotate(${hourAngle} 200 200)`" @pointerdown="grab($event, 'hour')">
+        <g class="hand" tabindex="0" role="slider" :aria-label="t('widgets.teachingClock.hourHand')"
+          aria-valuemin="1" aria-valuemax="12" :aria-valuenow="hour12" @keydown="adjust($event, 60)"
+          :class="{ active: dragging === 'hour' }" :transform="`rotate(${hourAngle} 200 200)`" @pointerdown="grab($event, 'hour')">
           <line x1="200" y1="214" x2="200" y2="102" stroke="transparent" stroke-width="44" />
           <line x1="200" y1="214" x2="200" y2="102" stroke="#131722" stroke-width="14" stroke-linecap="round" />
         </g>
-        <g class="hand" :class="{ active: dragging === 'minute' }" :transform="`rotate(${minuteAngle} 200 200)`" @pointerdown="grab($event, 'minute')">
+        <g class="hand" tabindex="0" role="slider" :aria-label="t('widgets.teachingClock.minuteHand')"
+          aria-valuemin="0" aria-valuemax="59" :aria-valuenow="m % 60" @keydown="adjust($event, s.snap)"
+          :class="{ active: dragging === 'minute' }" :transform="`rotate(${minuteAngle} 200 200)`" @pointerdown="grab($event, 'minute')">
           <line x1="200" y1="222" x2="200" y2="44" stroke="transparent" stroke-width="40" />
           <line x1="200" y1="222" x2="200" y2="44" stroke="#2B5CE6" stroke-width="9" stroke-linecap="round" />
         </g>
@@ -133,4 +145,9 @@ function random() {
 .words { font-size: clamp(12px, 5.5cqmin, 40px); line-height: 1.2; }
 .hidden-q { font-size: clamp(14px, 7cqmin, 48px); color: var(--signal-ink); }
 .side .w-btn, .side .w-input { font-size: clamp(10px, 3.6cqmin, 20px); }
+@container (max-aspect-ratio: 4/5) {
+  .tclock { flex-direction: column; justify-content: center; }
+  .face-wrap { width: 100%; height: auto; max-width: min(100%, 56cqh); }
+  .side { flex: none; width: 100%; }
+}
 </style>

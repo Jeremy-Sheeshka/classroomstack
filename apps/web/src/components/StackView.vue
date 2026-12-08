@@ -127,7 +127,6 @@ defineExpose({
   addTool: (type) => addFromFind(type),
   addFile: (it) => (it.fileKind === 'link' ? addFromFind('link', { data: { url: it.url, title: it.title } }) : addFromFind('image', { data: { fileId: it.fileId, alt: it.title.replace(/\.[^.]+$/, '') } })),
   addScreen: () => board.addScreen(),
-  nextScreen: () => board.goToScreen(1), // a routine's "next screen" step
 });
 
 // ---- dragging and resizing with any pointer (mouse, touch, pen)
@@ -205,7 +204,7 @@ let barFrame = 0;
 function wake() {
   controlsVisible.value = true;
   cancelAnimationFrame(barFrame);
-  barFrame = requestAnimationFrame(placeBar); // a routine's message or timer may have come up since
+  barFrame = requestAnimationFrame(placeBar); // the quick timer may have appeared
   clearTimeout(idleTimer);
   idleTimer = setTimeout(() => { if (props.presenting) controlsVisible.value = false; }, 2500);
 }
@@ -214,7 +213,7 @@ onUnmounted(() => { clearTimeout(idleTimer); cancelAnimationFrame(barFrame); });
 
 // The buttons go to the first corner with nothing under them (top right, top left, then bottom right and
 // bottom left, beside the screen arrows), so they never cover a tool's own buttons, the arrows, or a
-// routine's message, timer or music (RoutineLayer marks those data-overlay); with none free, the least
+// presentation overlay (timer or music controls); with none free, the least
 // covered one.
 const BAR_SPOTS = [{ top: 16, right: 20 }, { top: 16, left: 20 }, { bottom: 30, right: 76 }, { bottom: 30, left: 76 }];
 const rootEl = ref(null);
@@ -364,10 +363,23 @@ function setAnnColor(c) { annotationColor.value = c; if (annCtx) annCtx.strokeSt
 // ---- stack menu
 const stackMenu = ref(false);
 const shareOpen = ref(false);
-async function renameStack() {
+// The stack's name is edited where it sits (Enter or leaving the box saves it, Esc keeps the old name).
+const renaming = ref(false);
+const nameDraft = ref('');
+const nameInput = ref(null);
+const nameButton = ref(null);
+function renameStack() {
   stackMenu.value = false;
-  const name = window.prompt(t('stack.renamePrompt'), board.stack.value ? board.stack.value.title : '');
-  if (name && name.trim()) await act(t('stack.rename'), () => repo.stacks.update(props.stackId, { title: name.trim() }));
+  nameDraft.value = board.stack.value ? board.stack.value.title : '';
+  renaming.value = true;
+  nextTick(() => { nameInput.value?.focus(); nameInput.value?.select(); });
+}
+async function finishRename(save) {
+  if (!renaming.value) return;
+  renaming.value = false;
+  const name = nameDraft.value.trim();
+  nextTick(() => nameButton.value?.focus());
+  if (save && name && name !== board.stack.value?.title) await act(t('stack.rename'), () => repo.stacks.update(props.stackId, { title: name }));
 }
 async function duplicateStack() {
   stackMenu.value = false;
@@ -506,9 +518,10 @@ watchEffect(() => {
 <template>
   <main ref="rootEl" class="stack-view" :class="{ presenting, idle: presenting && !controlsVisible }" @pointermove="presenting && wake()" @pointerdown="presenting && wake()">
     <header v-if="!presenting" class="stack-top">
-    <div class="stack-bar" :inert="locked || undefined">
+    <div class="stack-bar" :class="{ renaming }" :inert="locked || undefined">
       <button class="back-btn" :aria-label="t('stack.back')" @click="$emit('back')">{{ t('stack.allStacks') }}</button>
-      <button v-if="board.stack.value" class="stack-name" :aria-label="t('stack.renameNamed', { name: board.stack.value.title })" :title="t('stack.rename')" @click="renameStack">{{ board.stack.value.title }}</button>
+      <input v-if="renaming" ref="nameInput" v-model="nameDraft" class="stack-name-input" :style="{ width: `calc(${Math.min(Math.max(nameDraft.length + 1, 10), 32)}ch + 18px)` }" maxlength="120" :aria-label="t('stack.renamePrompt')" @keydown.enter.prevent="finishRename(true)" @keydown.esc.prevent="finishRename(false)" @blur="finishRename(true)" />
+      <button v-else-if="board.stack.value" ref="nameButton" class="stack-name" :aria-label="t('stack.renameNamed', { name: board.stack.value.title })" :title="t('stack.rename')" @click="renameStack">{{ board.stack.value.title }}</button>
       <button class="find-btn" :aria-label="t('stack.findAnything', { keys: findKeys })" :title="t('stack.findAnything', { keys: findKeys })" @click="ui.find = true"><WidgetIcon name="search" :size="16" /><span class="lbl">{{ t('stack.find') }}</span></button>
       <button ref="stackMenuButton" class="tab-more bar-more" :aria-label="t('stack.options')" :aria-expanded="stackMenu" @click="stackMenu = !stackMenu; screenMenuFor = null">⋯</button>
       <div v-if="stackMenu" class="tab-menu stack-menu" @click.stop>
@@ -637,6 +650,7 @@ watchEffect(() => {
 .stack-top { position: absolute; top: 12px; left: 16px; right: 16px; z-index: 12; display: flex; align-items: center; gap: 12px; pointer-events: none; }
 .stack-top > * { pointer-events: auto; }
 .stack-bar { position: relative; display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; max-width: 34%; }
+.stack-bar.renaming { max-width: 52%; } /* room to see the whole name while it's being typed */
 .tabs-slot { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; pointer-events: none; }
 .stack-actions { flex: none; display: flex; align-items: center; gap: 8px; }
 .top-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font-weight: 600; font-size: 13px; white-space: nowrap; }
@@ -653,6 +667,7 @@ watchEffect(() => {
 .back-btn { padding: 7px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); background: var(--surface); border: 1px solid var(--line); white-space: nowrap; }
 .back-btn:hover { color: var(--ink); background: var(--cloud); }
 .stack-name { font: 700 14px/1.2 var(--font-head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.stack-name-input { font: 700 14px/1.2 var(--font-head); color: inherit; background: var(--surface); border: 1px solid var(--signal); border-radius: 6px; padding: 4px 8px; flex: 0 1 auto; min-width: 6ch; outline: none; }
 .bar-more { width: 30px; height: 30px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-size: 16px; }
 .stack-menu { position: absolute; top: 40px; left: 0; }
 .tab-menu .danger { color: var(--red-ink); }

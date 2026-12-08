@@ -1,5 +1,9 @@
 // Français (Canada). Reviewed by: (not yet; see progress.md W3-23). Keys mirror en-CA.js.
 export default {
+ "letterGrid": {
+  "board": "Grille de lettres", "play": "Trouvez des mots en reliant des lettres voisines. Utilisez chaque case une seule fois par mot.",
+  "shuffle": "Mélanger les lettres", "start": "Démarrer le minuteur de 3 minutes", "pause": "Mettre en pause", "resume": "Reprendre le minuteur"
+ },
  "common": {
   "cancel": "Annuler",
   "clear": "Effacer",
@@ -133,6 +137,7 @@ export default {
   "more": "Partie {n} : un de plus"
  },
  "randomNumber": {
+  "called": "Nombres tirés", "marked": "{n} tiré",
   "from": "De",
   "to": "à",
   "noRepeats": "Sans répétition",
@@ -1386,7 +1391,19 @@ export default {
   "noClass": "Placez cette pile dans une classe pour afficher sa planification ici.",
   "nothingPlanned": "Rien n'est prévu aujourd'hui pour cette classe."
  },
+ "growTree": {
+  "treeN": "Arbre {n}", "titleLabel": "Ce que la classe fait pousser", "titlePlaceholder": "Que fait-on pousser? (Orthographe, semaine 12)",
+  "views": "Afficher", "view": { "tree": "Arbre", "field": "Champ", "graph": "Graphique" }, "classSize": "Taille de la classe",
+  "finished": "J’ai fini", "undo": "Annuler", "newTree": "Nouvel arbre",
+  "count": "{n} sur {total} ont fini", "short": "{n} sur {total}", "allDone": "Toute la classe a fini!",
+  "treeLabel": "{name} : {n} sur {total} ont fini"
+ },
  "participation": {
+  "dailyTasks": "Travaux du jour", "taskDate": "Date", "task": "Travail", "taskName": "Nom du travail", "addTask": "Ajouter un travail",
+  "taskSum": "Travail vérifié pour {n} élèves sur {total}", "taskRoster": "Nom ou siège", "taskExport": "Télécharger le CSV du travail",
+  "taskLegend": "Une coche indique que j’ai vu le travail terminé. Une case vide signifie que je ne l’ai pas encore coché.",
+  "numberedSeats": "Sièges numérotés", "namesMode": "Liste de classe", "seatCount": "Sièges", "seat": "Siège {n}",
+  "chooseSaved": "Choisissez une liste de classe ci-dessus ou ajoutez des noms ici.", "savedList": "Liste de classe enregistrée", "localList": "Liste de cette classe",
   "title": "Contributions consignées par le personnel enseignant",
   "prompt": "Tu peux partager une idée, montrer ton travail, écouter ou passer ton tour.",
   "legend": "Une cellule vide signifie qu’aucune contribution n’a été consignée.",

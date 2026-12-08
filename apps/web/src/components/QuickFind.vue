@@ -6,7 +6,6 @@ import { buildSearchIndex, searchItems, kindOf } from '@classroomstack/core';
 import { TOOL_CATEGORIES } from '@classroomstack/catalog';
 import WidgetIcon from './WidgetIcon.vue';
 import { WIDGETS, WIDGET_BY_TYPE } from '../widgets.js';
-import { STARTER_TEMPLATES } from '@classroomstack/templates'; // Quick find loads on demand, so it can take them all
 import { repo, history } from '../data/repo.js';
 import { t, tx } from '../kit/i18n.js';
 import { useDialogFocus } from '../kit/dialogFocus.js';
@@ -27,7 +26,6 @@ const tools = WIDGETS.filter((w) => w.category !== 'activity').map((w) => ({
   id: 'tool:' + w.type, kind: 'tool', title: tx(w.name), keywords: tx(categoryLabel[w.category] || '') + also(w.name) + also(categoryLabel[w.category] || ''), text: tx(w.description || ''),
   icon: w.icon, type: w.type, boost: w.dock ? 0.3 : 0,
 }));
-const starters = STARTER_TEMPLATES.map((tpl) => ({ id: 'starter:' + tpl.id, kind: 'template', title: tx(tpl.name), subtitle: t('find.template'), keywords: also(tpl.name).trim(), text: tx(tpl.description), template: tpl }));
 
 const lower = (s) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 const actions = [
@@ -37,7 +35,7 @@ const actions = [
   { action: 'new-stack', title: t('find.actions.newStack'), keywords: 'blank create make', icon: 'Layout' },
   { action: 'new-class', title: t('find.actions.newClass'), keywords: 'create add division group', icon: 'Home' },
   { action: 'home', title: t('find.actions.home'), keywords: 'home my stacks', icon: 'Home' },
-  { action: 'templates', title: t('find.actions.templates'), keywords: 'starter ideas', icon: 'Layout' },
+  { action: 'templates', title: t('find.actions.templates'), keywords: 'saved templates', icon: 'Layout' },
   { action: 'backup', title: t('find.actions.backup'), keywords: 'export download save zip', icon: 'Document' },
   { action: 'deleted', title: t('find.actions.deleted'), keywords: 'trash restore bin undelete', icon: 'Note' },
   { action: 'settings', title: t('find.actions.settings'), keywords: 'preferences storage backups students classes', icon: 'Gear' },
@@ -84,13 +82,14 @@ const groups = computed(() => {
   if (!q) {
     // Nothing typed yet: what a teacher most likely wants next.
     return props.inStack
-      ? [{ kind: 'tool', label: t('find.groups.addTool'), items: tools.filter((x) => WIDGET_BY_TYPE[x.type].dock).slice(0, 6) },
+      ? [{ kind: 'tool', label: t('find.groups.addTool'), items: tools },
          { kind: 'action', label: t('find.groups.actions'), items: actions.slice(0, 4) }]
-      : [{ kind: 'recent', label: t('find.groups.recent'), items: recent.value },
+      : [{ kind: 'tool', label: t('find.groups.tools'), items: tools },
+         { kind: 'recent', label: t('find.groups.recent'), items: recent.value },
          { kind: 'action', label: t('find.groups.actions'), items: actions.filter((a) => ['new-stack', 'templates', 'backup', 'settings'].includes(a.action)) }]
         .filter((g) => g.items.length);
   }
-  const hits = searchItems([...tools, ...made.value, ...starters, ...actions], q);
+  const hits = searchItems([...tools, ...made.value, ...actions], q);
   return GROUPS.map((g) => {
     const mine = hits.filter((h) => h.item.kind === g.kind).slice(0, g.max);
     return { ...g, top: mine.length ? mine[0].score : 0, items: mine.map((h) => h.item) };

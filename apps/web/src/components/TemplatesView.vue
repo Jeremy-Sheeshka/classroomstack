@@ -5,7 +5,6 @@ import PaletteEditor from './PaletteEditor.vue';
 import CardPreview from './CardPreview.vue';
 import { previewOfTemplate } from '@classroomstack/core';
 import { TEMPLATE_CATEGORIES, categoryOf, localPayload } from '../templates.js';
-import { STARTER_TEMPLATES } from '@classroomstack/templates'; // this view loads on demand, so it can take them all
 import { repo } from '../data/repo.js';
 import { act, toast } from '../data/status.js';
 import { t, tx } from '../kit/i18n.js';
@@ -43,19 +42,13 @@ watch(() => props.tab, async (tb) => {
   } catch { library.value = []; }
 }, { immediate: true });
 
-// Starter templates ship with the app; "mine" are stacks the teacher saved as templates.
-const all = computed(() => [
-  // starter templates are translated by their English (tx); the teacher's own stay as written
-  ...STARTER_TEMPLATES.map((tpl) => ({ ...tpl, name: tx(tpl.name), description: tx(tpl.description), source: 'starter' })),
-  ...props.templates.map((tpl) => ({ id: tpl.id, slug: tpl.category, name: tpl.name, description: tpl.description, category: tpl.category, payload: tpl.payload, source: 'mine' })),
-]);
 const activeCat = computed(() => TEMPLATE_CATEGORIES.find((c) => c.id === props.category) || TEMPLATE_CATEGORIES[0]);
 // Only categories with templates in them (and the one that's open), so no chip leads to an empty list.
 const shownCats = computed(() => TEMPLATE_CATEGORIES.filter((c) => c.id === 'all' || c.id === props.category ||
-  all.value.some((tpl) => categoryOf(tpl.category || tpl.slug || '').id === c.id)));
+  props.templates.some((tpl) => categoryOf(tpl.category || tpl.slug || '').id === c.id)));
 const filtered = computed(() => {
   const q = search.value.trim().toLowerCase();
-  return all.value.filter((tpl) => activeCat.value.match(tpl.category || tpl.slug || '') &&
+  return props.templates.filter((tpl) => activeCat.value.match(tpl.category || tpl.slug || '') &&
     (!q || (tpl.name + ' ' + (tpl.description || '')).toLowerCase().includes(q)));
 });
 const screensIn = (tpl) => (tpl.payload && tpl.payload.screens ? tpl.payload.screens.length : 0);
@@ -99,7 +92,7 @@ async function removeMine(tpl) {
           <button v-for="c in shownCats" :key="c.id" class="chip" :class="{ active: category === c.id }" :aria-pressed="category === c.id" @click="emit('category', c.id)">{{ tx(c.label) }}</button>
         </div>
         <div class="tc-grid">
-          <div v-for="tpl in filtered" :key="tpl.source + ':' + tpl.id" class="tc-card" @click="choose(tpl)">
+          <div v-for="tpl in filtered" :key="tpl.id" class="tc-card" @click="choose(tpl)">
             <div class="tc-preview" :class="'preview-' + categoryOf(tpl.category || '').id">
               <CardPreview :preview="previewOfTemplate(localPayload(tpl))" />
             </div>
@@ -107,17 +100,17 @@ async function removeMine(tpl) {
               <h3>{{ tpl.name }}</h3>
               <p class="tc-desc">{{ tpl.description }}</p>
               <div class="tc-card-meta">
-                <span class="pill" :class="'pill-' + categoryOf(tpl.category || '').id">{{ tpl.source === 'mine' ? t('templates.mine') : tx(categoryOf(tpl.category || '').label) }}</span>
+                <span class="pill" :class="'pill-' + categoryOf(tpl.category || '').id">{{ t('templates.mine') }}</span>
                 <span class="tc-remix">{{ t('templates.size', { screens: t('settings.counts.screens', { n: screensIn(tpl) }), widgets: t('settings.counts.widgets', { n: widgetsIn(tpl) }) }) }}</span>
               </div>
               <div style="display:flex;gap:6px">
                 <button class="tc-use" @click.stop="choose(tpl)">{{ t('templates.use') }}</button>
-                <button v-if="tpl.source === 'mine'" class="btn-ghost" style="padding:4px 10px;font-size:12px" @click.stop="removeMine(tpl)">{{ t('templates.delete') }}</button>
+                <button class="btn-ghost" style="padding:4px 10px;font-size:12px" @click.stop="removeMine(tpl)">{{ t('templates.delete') }}</button>
               </div>
             </div>
           </div>
           <div v-if="filtered.length === 0" class="tc-empty">
-            {{ all.length ? t('templates.noMatch') : t('templates.none') }}
+            {{ templates.length ? t('templates.noMatch') : t('templates.none') }}
           </div>
         </div>
       </div>

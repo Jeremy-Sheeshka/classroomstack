@@ -1,5 +1,22 @@
 // Français (Canada). Reviewed by: (not yet; see progress.md W3-23). Keys mirror en-CA.js.
 export default {
+ "toolbox": {
+  "title": "Outils de classe", "saved": "Piles enregistrées", "back": "Tous les outils de classe",
+  "lessonTitle": "Préparer une leçon", "openLessons": "Ouvrir mes piles",
+  "lessonText": "Placez votre fiche à côté d’un outil de classe. Vos écrans sont enregistrés ensemble dans ce navigateur pour la prochaine fois.",
+  "intro": "Ouvrez-en un d’un seul geste, en pleine leçon. Pour garder votre propre fiche à côté d’un outil, créez une leçon dans vos piles.",
+  "group": { "games": "Jeux", "math": "Mathématiques", "class": "Votre classe" },
+  "random-number": "Tirez des nombres de 1 à 100 au bingo et vérifiez chaque tirage.",
+  "dice": "Lancez un dé ou plusieurs, pour un jeu ou pour former des nombres.",
+  "teaching-clock": "Déplacez les aiguilles et révélez l’heure.",
+  "number-line": "Montrez des bonds sur une droite de nombres entiers, de fractions ou de décimales.",
+  "fraction-strips": "Comparez des fractions avec des bandes, des demis aux douzièmes.",
+  "base-ten": "Formez des nombres avec des unités, des dizaines, des centaines et des milliers.",
+  "timer": "Faites le décompte d’un temps de travail, avec un son à la fin.",
+  "letter-grid": "Mélangez les lettres et trouvez des mots sur papier.",
+  "participation": "Notez les interventions ou cochez les élèves qui ont terminé le travail du jour.",
+  "grow-tree": "La classe fait pousser un arbre à mesure que chaque élève finit. Aucun nom n’est gardé."
+ },
  "join": {
   "buzz": {
    "nameTitle": "Ton nom",
@@ -908,7 +925,7 @@ export default {
  },
  "templates": {
   "title": "Modèles",
-  "subtitle": "Des piles toutes prêtes pour commencer une leçon en quelques secondes. Faites de n'importe quelle pile un modèle à partir de son menu.",
+  "subtitle": "Vos modèles enregistrés. Pour enregistrer une pile comme modèle, ouvrez son menu.",
   "search": "Chercher un modèle",
   "tabTemplates": "Modèles",
   "tabLook": "Personnaliser l'apparence",

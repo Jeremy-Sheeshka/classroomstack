@@ -92,7 +92,7 @@ describe('sign in with Google', () => {
   it('makes an account (no password) and signs in; the welcome email goes out', async () => {
     const { signInWithGoogle, me, mailer } = server();
     const r = await signInWithGoogle({ email: 'Lee@School.ca', name: 'Ms. Lee' });
-    expect(r.to).toBe('/');
+    expect(r.to).toBe('/?workspace');
     expect(r.session).toBeTruthy();
     const who = await me(r.session);
     expect(who.user).toMatchObject({ email: 'lee@school.ca', name: 'Ms. Lee', hasPassword: false });
@@ -115,14 +115,14 @@ describe('sign in with Google', () => {
     const single = server({ AUTH_MODE: 'single' });
     await createUser(single.db, { email: 'owner@school.ca', password: 'correct horse battery' });
     expect((await single.signInWithGoogle({ email: 'someone@school.ca' })).to).toBe('/?google=not-allowed');
-    expect((await single.signInWithGoogle({ email: 'owner@school.ca' })).to).toBe('/');
+    expect((await single.signInWithGoogle({ email: 'owner@school.ca' })).to).toBe('/?workspace');
   });
 
   it('refuses a forged, replayed or unfinished callback', async () => {
     const { signInWithGoogle } = server();
     expect((await signInWithGoogle({}, { tamper: (s) => s + 'x' })).to).toBe('/?google=expired'); // not the state this browser started
     const ok = await signInWithGoogle();
-    expect(ok.to).toBe('/');
+    expect(ok.to).toBe('/?workspace');
     const again = await ok.replay();
     expect(again.headers.get('location')).toBe('/?google=expired'); // a state works once
     expect((await signInWithGoogle({}, { query: 'error=access_denied' })).to).toBe('/?google=cancelled');

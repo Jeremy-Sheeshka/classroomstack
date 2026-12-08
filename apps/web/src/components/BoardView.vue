@@ -1,32 +1,17 @@
 <script setup>
 import { readableDay } from '../kit/day.js';
-import { computed, shallowRef, watch, defineAsyncComponent } from 'vue';
+import { computed } from 'vue';
 import WidgetIcon from './WidgetIcon.vue';
 import InlineEdit from './InlineEdit.vue';
 import { openClassListEditor } from '../kit/classList.js';
-import { loadStarterTemplates } from '../starterTemplates.js';
 import { ui } from '../data/ui.js';
-import { t, tx, currentLocale } from '../kit/i18n.js';
-import { localPayload } from '../templates.js';
+import { t, currentLocale } from '../kit/i18n.js';
 import BackupReminder from './BackupReminder.vue';
-import TipLine from './TipLine.vue';
 import CardPreview from './CardPreview.vue';
-import TodayPanel from './TodayPanel.vue';
-// Get your room ready: only for a teacher who has started (it loads on its own, off the first screen).
-const GetReady = defineAsyncComponent(() => import('./GetReady.vue'));
-import { previewOfTemplate } from '@classroomstack/core';
 import { repo } from '../data/repo.js';
 import { useLive } from '../data/live.js';
 const props = defineProps({ loaded: { type: Boolean, default: true }, stacks: { type: Array, default: () => [] }, classes: { type: Array, default: () => [] }, screenCounts: { type: Object, default: () => ({}) }, lastPlace: Object });
-const emit = defineEmits(['open', 'new', 'new-class', 'rename-class', 'rename-stack', 'rename-unit', 'move-stack', 'set-unit', 'set-notes', 'unit-notes', 'use-template', 'present', 'nav']);
-// Two examples on first visit. The full collection lives in Templates.
-const FIRST_RUN_IDS = ['daily-morning-meeting', 'stem-paper-bridge'];
-const firstRunShown = computed(() => props.loaded && props.stacks.length === 0);
-const starters = shallowRef([]);
-watch(firstRunShown, (on) => {
-  if (on && !starters.value.length) loadStarterTemplates().then((list) => { starters.value = list; }, (e) => console.error('[classroomstack] starter templates', e));
-}, { immediate: true });
-const FIRST_RUN = computed(() => starters.value.filter((x) => FIRST_RUN_IDS.includes(x.id)));
+const emit = defineEmits(['open', 'new', 'new-class', 'rename-class', 'rename-stack', 'rename-unit', 'move-stack', 'set-unit', 'set-notes', 'unit-notes', 'present']);
 // A picture of each stack's first screen for its card.
 const previewsLive = useLive(() => repo.stacks.previews(), ['stacks', 'screens', 'widgets']);
 const previews = computed(() => previewsLive.value.value || {});
@@ -65,17 +50,17 @@ function editUnitNotes(folder, unit) { const n = window.prompt(t('home.unitNotes
     <div class="board-head">
       <div>
         <h2>{{ t('home.title') }}</h2>
-        <p class="tc-sub">{{ t('home.subtitle') }}</p>
+        <p v-if="loaded && !stacks.length" class="first-lesson">{{ t('home.firstRunText') }}</p>
       </div>
       <div class="board-head-actions">
+        <a class="btn-ghost" href="/">{{ t('toolbox.back') }}</a>
         <button class="btn-ghost" @click="emit('new-class')"><WidgetIcon name="plus" :size="14" />{{ t('home.newClass') }}</button>
-        <button v-if="loaded && !firstRunShown" class="btn-primary" @click="emit('new')"><WidgetIcon name="plus" :size="14" />{{ t('home.newStack') }}</button>
+        <button v-if="loaded" class="btn-primary" @click="emit('new')"><WidgetIcon name="plus" :size="14" />{{ t('home.newStack') }}</button>
       </div>
     </div>
 
     <BackupReminder />
 
-    <TodayPanel :stacks="stacks" @open="(id) => emit('open', id)" @present="(id) => emit('present', id)">
     <section v-if="lastPlace" class="continue" :aria-label="t('home.continue')">
       <div class="continue-text">
         <span class="continue-label">{{ t('home.continue') }}</span>
@@ -87,27 +72,6 @@ function editUnitNotes(folder, unit) { const n = window.prompt(t('home.unitNotes
         <button class="btn-primary" @click="emit('present', lastPlace.stack.id, { screenId: lastPlace.screen.id })">{{ t('home.present') }}</button>
       </div>
     </section>
-    <template #resume>
-      <button v-if="lastPlace && !lastPlace.isFirst" class="link-btn resume-screen" @click="emit('open', lastPlace.stack.id, { screenId: lastPlace.screen.id })">{{ t('home.resumeScreen', { screen: lastPlace.screen.title, stack: lastPlace.stack.title }) }}</button>
-    </template>
-    </TodayPanel>
-
-    <section v-if="firstRunShown" class="first-run" aria-labelledby="first-run-title">
-      <div class="first-lesson">
-        <h3 id="first-run-title">{{ t('home.firstRunTitle') }}</h3>
-        <p>{{ t('home.firstRunText') }}</p>
-        <button class="btn-primary" @click="emit('new')"><WidgetIcon name="plus" :size="16" />{{ t('home.newStack') }}</button>
-      </div>
-      <h3 class="examples-title">{{ t('home.exampleStacks') }}</h3>
-      <div class="first-grid">
-        <button v-for="tpl in FIRST_RUN" :key="tpl.id" class="first-card" @click="emit('use-template', tpl)">
-          <CardPreview :preview="previewOfTemplate(localPayload(tpl))" />
-          <strong>{{ tx(tpl.name) }}</strong>
-          <span>{{ tx(tpl.description) }}</span>
-        </button>
-      </div>
-    </section>
-
     <div v-for="c in grouped.classes" :key="c.cls.id" class="class-section">
       <div class="class-head">
         <span class="class-dot" :style="{ background: c.cls.colour || 'var(--signal)' }"></span>
@@ -174,13 +138,13 @@ function editUnitNotes(folder, unit) { const n = window.prompt(t('home.unitNotes
         </div>
       </div>
     </div>
-    <GetReady v-if="loaded && stacks.length > 0" @nav="(id) => emit('nav', id)" />
-    <TipLine />
     <div class="board-foot"><button class="link-btn" @click="ui.deleted = true">{{ t('home.recentlyDeleted') }}</button></div>
   </main>
 </template>
 
 <style scoped>
+.first-lesson { max-width: 52ch; margin-top: 6px; color: var(--muted); line-height: 1.5; }
+.board-head-actions { flex: 0 1 auto; flex-wrap: wrap; max-width: 100%; }
 .continue { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; margin-bottom: 22px; border-radius: 16px; background: var(--signal-soft); border: 1px solid var(--line); }
 .continue-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .continue-label { font-size: 12px; font-weight: 700; color: var(--signal-ink); }
@@ -189,19 +153,5 @@ function editUnitNotes(folder, unit) { const n = window.prompt(t('home.unitNotes
 .deck-thumb { display: block; width: 100%; }
 .deck-thumb:focus-visible { outline-offset: -4px; }
 .continue-actions { display: flex; gap: 8px; flex: none; }
-.resume-screen { margin-top: 8px; text-align: start; }
-.first-lesson { padding: clamp(18px, 3vw, 32px); border: 1px solid var(--line); border-radius: 18px; background: var(--signal-soft); }
-.first-lesson h3 { font: 700 clamp(22px, 3vw, 32px)/1.15 var(--font-head); color: var(--ink); }
-.first-lesson p { max-width: 52ch; margin: 8px 0 16px; color: var(--ink); line-height: 1.5; }
-.first-lesson .btn-primary { min-height: 44px; }
-.examples-title { font: 700 18px/1.2 var(--font-head); margin: 24px 0 12px; }
-.first-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); max-width: 720px; gap: 12px; margin-bottom: 22px; }
-.first-card { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-sm); }
-.first-card:hover { border-color: var(--signal); box-shadow: var(--shadow-md); }
-.first-card strong { font: 700 16px/1.2 var(--font-head); color: var(--ink); }
-.first-card span { font-size: 13.5px; color: var(--muted); line-height: 1.4; }
-.board-foot { margin-top: 28px; padding-bottom: 20px; }
-.link-btn { font-size: 13px; color: var(--muted); text-decoration: underline; }
-.link-btn:hover { color: var(--ink); }
-.deck-body h3 .pin { font-size: .8em; margin-right: 4px; }
+.pin { font-size: .8em; margin-right: 4px; }
 </style>

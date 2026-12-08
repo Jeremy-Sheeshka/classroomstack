@@ -2,7 +2,7 @@ import { defineAsyncComponent } from 'vue';
 import MissingWidget from './components/widgets/MissingWidget.vue';
 import WidgetLoading from './components/widgets/WidgetLoading.vue';
 
-import { TOOLS } from '@classroomstack/catalog';
+import { TOOLS, CLASSROOM_TOOLS } from '@classroomstack/catalog';
 import { loadWidgetText } from './kit/i18n.js';
 
 // Each widget's code loads the first time it's used (the offline copy keeps them all ready), with the
@@ -41,6 +41,7 @@ const MusicWidget = lazy(() => import('./components/widgets/MusicWidget.vue'));
 const DoNowWidget = lazy(() => import('./components/widgets/DoNowWidget.vue'));
 const AgendaWidget = lazy(() => import('./components/widgets/AgendaWidget.vue'));
 const ParticipationWidget = lazy(() => import('./components/widgets/parts/ParticipationSurface.vue'));
+const GrowTreeWidget = lazy(() => import('./components/widgets/GrowTreeWidget.vue'));
 const SoundboardWidget = lazy(() => import('./components/widgets/SoundboardWidget.vue'));
 const RhythmBuilderWidget = lazy(() => import('./components/widgets/RhythmBuilderWidget.vue'));
 const CanadaMapWidget = lazy(() => import('./components/widgets/CanadaMapWidget.vue'));
@@ -97,6 +98,7 @@ const MeasuringCupWidget = lazy(() => import('./components/widgets/MeasuringCupW
 const MetricWidget = lazy(() => import('./components/widgets/MetricWidget.vue'));
 const NumberBondsWidget = lazy(() => import('./components/widgets/NumberBondsWidget.vue'));
 const RandomNumberWidget = lazy(() => import('./components/widgets/RandomNumberWidget.vue'));
+const LetterGridWidget = lazy(() => import('./components/widgets/LetterGridWidget.vue'));
 const TicTacToeWidget = lazy(() => import('./components/widgets/TicTacToeWidget.vue'));
 const DrumPadWidget = lazy(() => import('./components/widgets/DrumPadWidget.vue'));
 const WebcamWidget = lazy(() => import('./components/widgets/WebcamWidget.vue'));
@@ -154,6 +156,7 @@ const ActivityWidget = lazy(() => import('./components/widgets/ActivityWidget.vu
 // Which component renders each widget type. Metadata (names, sizes, icons, descriptions) lives in
 // packages/catalog so the app, the marketing site and the parity check all agree.
 const COMPONENTS = {
+  'letter-grid': LetterGridWidget,
   clock: ClockWidget,
   timer: TimerWidget,
   dice: DiceWidget,
@@ -184,6 +187,7 @@ const COMPONENTS = {
   'do-now': DoNowWidget,
   agenda: AgendaWidget,
   participation: ParticipationWidget,
+  'grow-tree': GrowTreeWidget,
   soundboard: SoundboardWidget,
   'rhythm-builder': RhythmBuilderWidget,
   'canada-map': CanadaMapWidget,
@@ -295,10 +299,9 @@ const COMPONENTS = {
   'sound-waves': SoundWavesWidget,
 };
 
-/** Tools a teacher can add: catalog entries that are not "planned" and have a component. */
-export const WIDGETS = TOOLS.filter((t) => t.status !== 'planned' && COMPONENTS[t.type]).map((t) => ({ ...t, comp: COMPONENTS[t.type] }));
-
-export const WIDGET_BY_TYPE = Object.fromEntries(WIDGETS.map((w) => [w.type, w]));
+/** Older saved widgets still need their names, sizes and renderers. */
+export const WIDGET_BY_TYPE = Object.fromEntries(TOOLS.filter(t => COMPONENTS[t.type]).map(t => [t.type, { ...t, comp: COMPONENTS[t.type] }]));
+export const WIDGETS = CLASSROOM_TOOLS.map(t => WIDGET_BY_TYPE[t.type]);
 
 /** The component for a stored widget; unknown types get a clear "missing" card instead of a blank box. */
 export function componentFor(type) {

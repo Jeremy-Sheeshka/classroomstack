@@ -9,7 +9,6 @@ const StackView = defineAsyncComponent(() => import('./components/StackView.vue'
 const TemplatesView = defineAsyncComponent(() => import('./components/TemplatesView.vue'));
 const LibraryView = defineAsyncComponent(() => import('./components/LibraryView.vue'));
 const FilePicker = defineAsyncComponent(() => import('./components/FilePicker.vue'));
-const ClassView = defineAsyncComponent(() => import('./components/ClassView.vue'));
 const SettingsView = defineAsyncComponent(() => import('./components/SettingsView.vue'));
 import ToastHost from './components/ToastHost.vue';
 import ClassListEditor from './components/ClassListEditor.vue';
@@ -20,9 +19,9 @@ const SyncDecision = defineAsyncComponent(() => import('./components/SyncDecisio
 const SharePreview = defineAsyncComponent(() => import('./components/SharePreview.vue'));
 const QuickFind = defineAsyncComponent(() => import('./components/QuickFind.vue'));
 const RecentlyDeleted = defineAsyncComponent(() => import('./components/RecentlyDeleted.vue'));
-// Routines' timers, messages and music, and the number-key quick timer: loaded once there's something to show.
-const RoutineLayer = defineAsyncComponent(() => import('./components/RoutineLayer.vue'));
-import { TOOL_BY_TYPE } from '@classroomstack/catalog';
+// The quick timer and music controls load only while in use.
+const PresentationOverlays = defineAsyncComponent(() => import('./components/PresentationOverlays.vue'));
+import { isClassroomTool, TOOL_BY_TYPE } from '@classroomstack/catalog';
 import { repo, history } from './data/repo.js';
 import { lastScreen, resolveTeachingScreen, showOnScreen } from './data/place.js';
 import { useWorkspaceHistory } from './data/workspaceHistory.js';
@@ -32,8 +31,8 @@ import { useLive } from './data/live.js';
 import { ui } from './data/ui.js';
 import { downloadBackup } from './data/backups.js';
 import { openClassListEditor } from './kit/classList.js';
-import { chosenClass, chosenTab } from './data/classroom.js';
-import { t, tx } from './kit/i18n.js';
+import { takeCarriedTool } from './data/carry.js';
+import { currentLocale, t, tx } from './kit/i18n.js';
 import { localPayload } from './templates.js';
 import { presenter, isProjector, projectorParams, onPresenterMessage } from './data/presenter.js';
 import { overlays, startQuickTimer, stopQuickTimer } from './data/overlays.js';
@@ -66,14 +65,6 @@ const lastPlace = computed(() => {
   const result = placesLive.value.value;
   return result?.visit === (placeContext.value?.index ?? null) ? result.place : undefined;
 });
-const routinesLive = useLive(() => repo.routines.list(), ['routines']);
-const hasRoutines = computed(() => (routinesLive.value.value || []).length > 0);
-// Students whose birthday is today (month and day in their profile): a note on the board.
-const birthdaysLive = useLive(async () => {
-  const d = new Date(), md = `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  return (await repo.classLists.list()).flatMap((l) => l.students.filter((s) => !s.hidden && s.birthday === md).map((s) => s.name));
-}, ['classLists']);
-watch(() => birthdaysLive.value.value, (names) => { overlays.birthdays = names || []; });
 const countsLive = useLive(async () => {
   const m = {};
   for (const s of await repo.store.list('screens')) m[s.stackId] = (m[s.stackId] || 0) + 1;
@@ -85,7 +76,7 @@ const stacks = computed(() => stacksLive.value.value || []);
 // The page's title says where you are (a tab, the history, a screen reader), and moving to another view
 // takes the keyboard's focus to its heading, so nobody is left behind in the rail. "Skip to the page" is
 // the first stop for the keyboard.
-const VIEW_TITLE = { stacks: 'nav.stacks', templates: 'nav.templates', materials: 'nav.library', class: 'nav.myClass', settings: 'nav.settings' };
+const VIEW_TITLE = { stacks: 'nav.stacks', templates: 'nav.templates', materials: 'nav.library', settings: 'nav.settings' };
 watchEffect(() => {
   const stack = view.value === 'stack' && stacks.value.find((x) => x.id === activeStackId.value);
   const name = stack ? stack.title : VIEW_TITLE[view.value] ? t(VIEW_TITLE[view.value]) : '';
@@ -147,7 +138,6 @@ function leaveStack() {
   autoCollapsed = false;
   fitPanels();
 }
-function openStackAfterTemplate(id) { openStack(id); }
 async function useTemplate(tpl) {
   const from = historyPage.value;
   const stack = await act(t('undo.useTemplate', { name: tx(tpl.name) }), () => repo.templates.apply(localPayload(tpl), { classId: classes.value[0] ? classes.value[0].id : null }));
@@ -169,38 +159,25 @@ async function showLibraryFile(file) {
   }
 }
 
-// Routines open stacks and move through screens by themselves (data/routines.js does the timing).
-// A stack a routine opens is presented in the page (full screen needs a tap); the toast offers a way back.
-async function routineOpen(stackId, screenId, routineTitle) {
-  const stack = stacks.value.find((s) => s.id === stackId);
-  if (!stack) return;
-  const back = view.value === 'stack' ? activeStackId.value : null;
-  if (!(view.value === 'stack' && activeStackId.value === stackId && !screenId)) openStack(stackId, screenId ? { screenId } : null);
-  presenting.value = true;
-  toast(t('routines.opened', { routine: routineTitle, stack: stack.title }), { actionLabel: t('routines.goBack'), action: () => { exitPresent(); if (back) openStack(back); else showHome(); } });
-}
-function routineNextScreen() { if (view.value === 'stack' && stackViewRef.value) stackViewRef.value.nextScreen(); }
-watch(hasRoutines, (on) => {
-  if (on && !isProjector) import('./data/routines.js').then((m) => m.setRoutineHandlers({ open: routineOpen, nextScreen: routineNextScreen }));
-}, { immediate: true });
-
 // ---- Quick find results
 async function runFind(it, { fromLink = false } = {}) {
   ui.find = false;
   const inStack = view.value === 'stack' && stackViewRef.value;
   switch (it.kind) {
     case 'tool': {
+      if (!isClassroomTool(it.type)) return;
       if (inStack) return stackViewRef.value.addTool(it.type);
+      if (!fromLink) { location.assign('/?solo=' + it.type + '&lang=' + currentLocale()); return; }
       const from = historyPage.value;
       const def = TOOL_BY_TYPE[it.type];
       const made = await act(t('undo.newStackWith', { title: it.title }), async () => {
         const r = await repo.stacks.create({ classId: null, title: it.title });
-        await repo.widgets.add({ stackId: r.stack.id, screenId: r.screen.id, type: it.type, w: def.w, h: def.h });
+        await repo.widgets.add({ stackId: r.stack.id, screenId: r.screen.id, type: it.type, w: def.w, h: def.h, ...(it.data ? { data: it.data } : {}) });
         return r;
       });
       if (made && historyPage.value === from) {
         // A "Try it" link already opened this browser entry. Back should reach its referring page.
-        if (fromLink) navigation.replace({ view: 'stack', stackId: made.stack.id, screenId: made.screen.id });
+        navigation.replace({ view: 'stack', stackId: made.stack.id, screenId: made.screen.id });
         openStack(made.stack.id);
       }
       return;
@@ -234,15 +211,12 @@ function nav(id) {
   if (id === 'shortcuts') { ui.shortcuts = true; return; }
   leaveStack();
   if (id === 'templates' || id === 'customize') { tcTab.value = id === 'customize' ? 'customize' : 'templates'; id = 'templates'; }
-  if (id === 'progress') { chosenTab.value = 'progress'; id = 'class'; } // Progress now lives in My class
-  if (id.startsWith('class:')) { chosenTab.value = id.slice(6); id = 'class'; }
   view.value = id;
   recordSection();
 }
 function showHome() { nav('stacks'); exitPresent(); }
 function recordSection() {
-  if (view.value === 'class') navigation.visit({ view: 'class', tab: chosenTab.value, classId: chosenClass.value });
-  else if (view.value === 'templates') navigation.visit({ view: 'templates', tab: tcTab.value, category: category.value });
+  if (view.value === 'templates') navigation.visit({ view: 'templates', tab: tcTab.value, category: category.value });
   else if (view.value === 'materials') {
     if (historyPage.value.view !== 'materials') {
       const stackId = lastScreen.value?.stackId ?? lastPlace.value?.stack.id ?? null;
@@ -251,8 +225,8 @@ function recordSection() {
     }
   } else if (view.value !== 'stack') navigation.visit({ view: view.value });
 }
-watch([chosenClass, chosenTab, category, tcTab], () => {
-  if (historyPage.value.view === view.value && ['class', 'templates'].includes(view.value)) recordSection();
+watch([category, tcTab], () => {
+  if (historyPage.value.view === view.value && view.value === 'templates') recordSection();
 });
 watch(lastScreen, (screen) => {
   const page = historyPage.value;
@@ -284,7 +258,6 @@ async function restoreWorkspace(page) {
   flushPendingSaves();
   leaveStack();
   if (page.view === 'templates') { tcTab.value = page.tab; category.value = page.category; }
-  if (page.view === 'class') { chosenTab.value = page.tab; chosenClass.value = page.classId; }
   view.value = page.view;
 }
 function toggleSidebar() { autoCollapsed = false; foldedFrom = null; navState.value = (navState.value + 1) % 3; }
@@ -371,16 +344,17 @@ if (isProjector) {
   });
 }
 // A password reset link (?reset=…) opens its form; a new server asks its owner to set it up.
-const resetToken = new URLSearchParams(location.search).get('reset');
+const entryParams = new URLSearchParams(location.search);
+const resetToken = entryParams.get('reset');
 // ?signin=<token>: an emailed sign-in link (asks first); ?signin alone: the site's Sign in button.
-const signinParam = new URLSearchParams(location.search).get('signin');
+const signinParam = entryParams.get('signin');
 // A shared stack (?share=…): preview it, and add a copy to my stacks. No account needed.
-ui.shareId = new URLSearchParams(location.search).get('share') || null;
-function closeShare() { ui.shareId = null; if (location.search.includes('share=')) window.history.replaceState(window.history.state, '', location.pathname); }
+ui.shareId = entryParams.get('share') || null;
+function closeShare() { ui.shareId = null; if (location.search.includes('share=')) window.history.replaceState(window.history.state, '', location.pathname + '?workspace'); }
 // A team invitation (?team=…): join once signed in (the sign-in form opens if needed).
-const teamToken = new URLSearchParams(location.search).get('team');
+const teamToken = entryParams.get('team');
 if (teamToken) {
-  window.history.replaceState(window.history.state, '', location.pathname);
+  window.history.replaceState(window.history.state, '', location.pathname + '?workspace');
   try { sessionStorage.setItem('classroomstack.team', teamToken); } catch { /* private window */ }
 }
 watch(() => account.status, async (st) => {
@@ -395,30 +369,30 @@ watch(() => account.status, async (st) => {
 }, { immediate: true });
 if (resetToken) openAccount('reset', resetToken);
 // Back from Google with a problem (?google=cancelled|expired|failed|not-allowed): say so, and offer sign-in again.
-const googleProblem = new URLSearchParams(location.search).get('google');
+const googleProblem = entryParams.get('google');
 if (googleProblem) {
-  window.history.replaceState(window.history.state, '', location.pathname);
+  window.history.replaceState(window.history.state, '', location.pathname + '?workspace');
   const key = { cancelled: 'cancelled', expired: 'expired', 'not-allowed': 'notAllowed', off: 'off' }[googleProblem] || 'failed';
   toast(t('account.google.' + key), key === 'cancelled' ? {} : { kind: 'error' });
   if (key !== 'cancelled' && key !== 'off') openAccount('signin');
 }
 // ?add=<tool>: the site's "Try it" links. A new stack with that tool on it, like choosing it in Find.
-const addParam = new URLSearchParams(location.search).get('add');
+const addParam = entryParams.get('add');
 if (addParam) {
-  window.history.replaceState(window.history.state, '', location.pathname);
+  window.history.replaceState(window.history.state, '', location.pathname + '?workspace');
   const def = TOOL_BY_TYPE[addParam];
-  if (def?.status === 'stable' && !isProjector) {
-    onMounted(() => runFind({ kind: 'tool', type: addParam, title: tx(def.name) }, { fromLink: true }));
+  if (isClassroomTool(addParam) && !isProjector) {
+    // from a tool on its own, it comes as the teacher left it (data/carry.js)
+    const data = takeCarriedTool(addParam);
+    onMounted(() => runFind({ kind: 'tool', type: addParam, title: tx(def.name), data }, { fromLink: true }));
   }
 }
 if (signinParam) openAccount('useLink', signinParam);
 else if (signinParam === '') {
-  window.history.replaceState(window.history.state, '', location.pathname);
-  const stop = watch(() => account.status, (st) => {
-    if (st === 'checking') return;
-    if (st === 'signed-out' && !accountUi.open) openAccount('signin');
-    stop();
-  }, { immediate: true });
+  window.history.replaceState(window.history.state, '', location.pathname + '?workspace');
+  const openSignIn = st => { if (st === 'signed-out' && !accountUi.open) openAccount('signin'); };
+  if (account.status === 'checking') watch(() => account.status, openSignIn, { once: true });
+  else openSignIn(account.status);
 }
 watch(() => account.status, (st) => { if (st === 'setup' && !accountUi.open && !isProjector) openAccount('setup'); }, { immediate: true });
 onMounted(() => {
@@ -442,16 +416,15 @@ onUnmounted(() => { window.removeEventListener('resize', fitPanels); window.remo
       :active-stack="activeStack" :stack-stats="stackStats" :class-title="classTitle" :active-stack-id="activeStackId" :category="category"
       @select-stack="openStack" @show-file="showLibraryFile" @new-stack="createStack" @new-class="createClass" @rename-class="renameClass" @rename-stack="renameStack"
       @move-stack="moveStackToClass" @set-notes="setStackNotes" @category="(c) => (category = c)" @nav="nav" />
-    <BoardView v-if="view === 'stacks'" :loaded="!stacksLive.loading.value" :stacks="stacks" :classes="classes" :screen-counts="screenCounts" :last-place="lastPlace" @use-template="useTemplate" @present="presentStack"
+    <BoardView v-if="view === 'stacks'" :loaded="!stacksLive.loading.value" :stacks="stacks" :classes="classes" :screen-counts="screenCounts" :last-place="lastPlace" @present="presentStack"
       @open="openStack" @new="createStack" @new-class="createClass()" @move-stack="moveStackToClass" @set-unit="setStackUnit"
-      @set-notes="setClassNotes" @unit-notes="setUnitNotes" @rename-class="renameClass" @rename-stack="renameStack" @rename-unit="renameUnit" @nav="nav" />
+      @set-notes="setClassNotes" @unit-notes="setUnitNotes" @rename-class="renameClass" @rename-stack="renameStack" @rename-unit="renameUnit" />
     <TemplatesView v-else-if="view === 'templates'" :templates="templates" :classes="classes" :category="category" :tab="tcTab"
-      @open="openStackAfterTemplate" @category="(c) => (category = c)" @tab="(t) => (tcTab = t)" />
+      @open="openStack" @category="(c) => (category = c)" @tab="(t) => (tcTab = t)" />
     <StackView v-else-if="view === 'stack' && activeStackId" ref="stackViewRef" :key="activeStackId" :stack-id="activeStackId" :presenting="presenting"
       :prev-id="navContext.prev" :next-id="navContext.next" :focus="stackFocus"
       :projector="isProjector" @back="showHome" @present="present" @exit-present="exitPresent" @navigate="openStack" @stats="(s) => (stackStats = s)" />
     <LibraryView v-else-if="view === 'materials'" :key="libraryVisit.index" :browse="libraryVisit.browse" :destination="lastPlace" @show-file="showLibraryFile" />
-    <ClassView v-else-if="view === 'class'" @open-stack="openStack" />
     <SettingsView v-else-if="view === 'settings'" />
     <ClassListEditor />
     <div v-if="isProjector && presenter.blank" class="blackout" aria-hidden="true"></div>
@@ -462,7 +435,7 @@ onUnmounted(() => { window.removeEventListener('resize', fitPanels); window.remo
     <AccountDialog v-if="accountUi.open" />
     <SyncDecision v-if="sync.decision && !accountUi.open" />
     <SharePreview v-if="ui.shareId" :key="ui.shareId" :share-id="ui.shareId" @close="closeShare" @open="(id) => { closeShare(); openStack(id); }" />
-    <RoutineLayer v-if="hasRoutines || overlays.quick || overlays.music || overlays.birthdays.length" :presenting="presenting" :projector="isProjector" :rail-hidden="navState === 2" @open-routines="nav('class:routines')" />
+    <PresentationOverlays v-if="overlays.quick || overlays.music" :presenting="presenting" :projector="isProjector" :rail-hidden="navState === 2" />
     <ToastHost />
   </div>
 </template>

@@ -5,13 +5,11 @@ import { ref, computed } from 'vue';
 import WidgetIcon from './WidgetIcon.vue';
 import InlineEdit from './InlineEdit.vue';
 import { TEMPLATE_CATEGORIES, categoryOf } from '../templates.js';
-import { TEMPLATE_META } from '../starterTemplates.js';
 import { WIDGET_BY_TYPE } from '../widgets.js';
 import { ui } from '../data/ui.js';
 import { findKeys } from '../kit/keys.js';
 import { t, tx } from '../kit/i18n.js';
 import { repo } from '../data/repo.js';
-import { chosenTab } from '../data/classroom.js';
 import { useLive } from '../data/live.js';
 
 const props = defineProps({
@@ -35,9 +33,9 @@ const typeChips = computed(() => {
   const types = (props.stackStats && props.stackStats.types) || {};
   return Object.entries(types).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([type, n]) => ({ name: WIDGET_BY_TYPE[type] ? tx(WIDGET_BY_TYPE[type].name) : type, count: n }));
 });
-// Starter templates plus the teacher's own, counted the way the Templates view filters them.
+// Count the teacher’s saved templates in each category.
 const counts = computed(() => {
-  const all = [...TEMPLATE_META, ...props.templates];
+  const all = props.templates;
   const m = { all: all.length };
   for (const tpl of all) { const id = categoryOf(tpl.category || tpl.slug || '').id; m[id] = (m[id] || 0) + 1; }
   return m;
@@ -63,7 +61,6 @@ function newClass() {
   if (title) emit('new-class', title);
   addingClass.value = false;
 }
-const CLASS_TABS = ['students', 'attendance', 'behaviour', 'rewards', 'planner', 'lessons', 'routines', 'progress'];
 </script>
 
 <template>
@@ -155,14 +152,6 @@ const CLASS_TABS = ['students', 'attendance', 'behaviour', 'rewards', 'planner',
       </div>
     </template>
 
-    <template v-else-if="view === 'class'">
-      <div class="subnav-label">{{ t('nav.myClass') }}</div>
-      <div class="subnav-list">
-        <button v-for="tab in CLASS_TABS" :key="tab" class="subnav-row" :class="{ active: chosenTab === tab }" :aria-current="chosenTab === tab ? 'page' : undefined" @click="emit('nav', 'class:' + tab)"><span class="subnav-row-title">{{ t('classroom.tabs.' + tab) }}</span></button>
-      </div>
-    </template>
-
-
     <template v-else-if="view === 'settings'">
       <div class="subnav-label">{{ t('settings.title') }}</div>
       <div class="subnav-list">
@@ -178,7 +167,6 @@ const CLASS_TABS = ['students', 'attendance', 'behaviour', 'rewards', 'planner',
         <button class="subnav-row" @click="emit('nav', 'stacks')"><WidgetIcon name="Home" :size="15" class="subnav-cat-icon" /><span class="subnav-row-title">{{ t('nav.stacks') }}</span></button>
         <button class="subnav-row" @click="emit('nav', 'templates')"><WidgetIcon name="Layout" :size="15" class="subnav-cat-icon" /><span class="subnav-row-title">{{ t('nav.templates') }}</span></button>
         <button class="subnav-row" @click="emit('nav', 'materials')"><WidgetIcon name="Document" :size="15" class="subnav-cat-icon" /><span class="subnav-row-title">{{ t('nav.library') }}</span></button>
-        <button class="subnav-row" @click="emit('nav', 'class')"><WidgetIcon name="Group Maker" :size="15" class="subnav-cat-icon" /><span class="subnav-row-title">{{ t('nav.myClass') }}</span></button>
       </div>
     </template>
   </aside>

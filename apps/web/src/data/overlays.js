@@ -1,6 +1,5 @@
 // Things that show over every view: a quick timer started with a number key while presenting. Kept in
-// this browser's storage so it survives a reload and shows in a projector window too. (Routines'
-// timers and messages are worked out from the clock in routines.js.)
+// this browser's storage so it survives a reload and shows in a projector window too.
 import { reactive } from 'vue';
 
 const KEY = 'cs.quickTimer';
@@ -14,9 +13,8 @@ function write(v) {
 /**
  * quick: { startedAt, endsAt, minutes } while a quick timer runs (and for a moment after it ends).
  * music: true while the shared music player plays (data/music.js sets it), so the shell shows its controls.
- * birthdays: names of students whose birthday is today (App fills it from the class lists).
  */
-export const overlays = reactive({ quick: read(), music: false, birthdays: [] });
+export const overlays = reactive({ quick: read(), music: false });
 
 if (typeof window !== 'undefined') window.addEventListener('storage', (e) => { if (e.key === KEY) overlays.quick = read(); });
 

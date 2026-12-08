@@ -4,7 +4,7 @@ import { onMounted, onUnmounted, shallowRef } from 'vue';
 import { createLibraryBrowse } from './library.js';
 
 const STATE = 'classroomStackPage';
-const sections = new Set(['stacks', 'stack', 'materials', 'templates', 'class', 'settings']);
+const sections = new Set(['stacks', 'stack', 'materials', 'templates', 'settings']);
 const home = () => ({ view: 'stacks', index: 0 });
 
 export function useWorkspaceHistory(restore, enabled) {
@@ -33,7 +33,7 @@ export function useWorkspaceHistory(restore, enabled) {
       if (push && location.search) {
         const url = new URL(location.href);
         for (const param of ['reset', 'signin', 'team', 'google', 'share', 'add']) url.searchParams.delete(param);
-        if (url.href !== location.href) native.replaceState(native.state, '', url);
+        if (url.href !== location.href) { url.searchParams.set('workspace', ''); native.replaceState(native.state, '', url); }
       }
       native[push ? 'pushState' : 'replaceState']({ ...native.state, [STATE]: next }, '');
     } catch (error) {

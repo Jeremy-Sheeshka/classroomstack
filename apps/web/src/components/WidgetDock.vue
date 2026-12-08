@@ -1,8 +1,8 @@
 <script setup>
-import { ref, computed, watch, nextTick, onUnmounted } from 'vue';
+import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
 import WidgetIcon from './WidgetIcon.vue';
 import { WIDGETS, WIDGET_BY_TYPE } from '../widgets.js';
-import { TOOL_CATEGORIES } from '@classroomstack/catalog';
+import { TOOL_CATEGORIES, isClassroomTool } from '@classroomstack/catalog';
 import { repo } from '../data/repo.js';
 import { act } from '../data/status.js';
 import { useLive } from '../data/live.js';
@@ -37,12 +37,40 @@ watch(moreOpen, (open) => {
 });
 onUnmounted(() => { window.removeEventListener('keydown', onKey, true); window.removeEventListener('pointerdown', onDown, true); });
 
-// The everyday tools sit on the dock: the ones the teacher pinned in All tools, in that order, or the usual
-// ones (catalog `dock: true`). Everything else is a search away under All tools.
-const USUAL = WIDGETS.filter((w) => w.dock).map((w) => w.type);
+const USUAL = WIDGETS.map((w) => w.type);
 const MOST = 16;
-const docked = computed(() => (Array.isArray(prefs.dock) ? prefs.dock : USUAL).filter((type) => WIDGET_BY_TYPE[type]));
+const docked = computed(() => {
+  if (!Array.isArray(prefs.dock)) return USUAL;
+  const pins = prefs.dock.filter(isClassroomTool);
+  return prefs.dock.length && !pins.length ? USUAL : pins;
+});
 const mainWidgets = computed(() => docked.value.map((type) => WIDGET_BY_TYPE[type]));
+// Tools keep their names on the dock while the names fit; when they don't (a narrow board, longer French
+// names), the dock shows icons, with the names as tooltips, until there's room again.
+const rowEl = ref(null);
+const crowded = ref(false);
+let namedWidth = 0;
+function fitNames() {
+  const row = rowEl.value;
+  if (!row || mainWidgets.value.length <= 4) { crowded.value = false; return; }
+  if (!crowded.value) {
+    namedWidth = row.scrollWidth;
+    if (row.scrollWidth > row.clientWidth + 1) crowded.value = true;
+  } else if (namedWidth && row.parentElement && row.parentElement.parentElement.clientWidth - 24 >= namedWidth) {
+    crowded.value = false;
+    nextTick(fitNames);
+  }
+}
+let fitter = null;
+onMounted(() => {
+  if (typeof ResizeObserver === 'undefined') return;
+  fitter = new ResizeObserver(() => fitNames());
+  const host = rowEl.value?.parentElement?.parentElement;
+  if (host) fitter.observe(host);
+  nextTick(fitNames);
+});
+onUnmounted(() => fitter?.disconnect());
+watch(() => [mainWidgets.value.length, mainWidgets.value.map((w) => tx(w.name)).join()], () => { crowded.value = false; nextTick(fitNames); });
 const pinned = (type) => docked.value.includes(type);
 const ownDock = computed(() => Array.isArray(prefs.dock));
 function setDock(list) {
@@ -87,14 +115,14 @@ async function removeSaved(sw) {
   </button>
 
   <!-- toolbar version -->
-  <div v-else class="dock" :class="{ 'short-dock': mainWidgets.length <= 4 }">
-    <div class="dock-row">
+  <div v-else class="dock" :class="{ 'short-dock': mainWidgets.length <= 4, 'named-dock': mainWidgets.length > 4, crowded }">
+    <div ref="rowEl" class="dock-row">
       <button class="dock-tile dock-resource" :title="t('stack.addResource')" @click="emit('resource')">
         <WidgetIcon name="Briefcase" :size="22" /><span>{{ t('stack.addResource') }}</span>
       </button>
       <button v-for="wd in mainWidgets" :key="wd.type" class="dock-tile" :class="{ present: isPresent(wd.type) }" :title="tx(wd.name)" :aria-label="t('dock.add', { name: tx(wd.name) })" @click="emit('add', wd)">
         <WidgetIcon :name="wd.icon" :size="24" />
-        <span v-if="mainWidgets.length <= 4">{{ tx(wd.name) }}</span>
+        <span>{{ tx(wd.name) }}</span>
       </button>
       <button ref="moreBtn" class="dock-tile dock-more" :class="{ open: moreOpen }" :title="t('dock.allTools')" :aria-label="t('dock.allTools')" :aria-expanded="moreOpen" @click="moreOpen = !moreOpen">
         <WidgetIcon name="3x3 Dot Grid" :size="24" />

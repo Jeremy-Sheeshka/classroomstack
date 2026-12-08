@@ -57,7 +57,7 @@ export default defineConfig({
       manifest: {
         name: 'Classroom Stack',
         short_name: 'Classroom Stack',
-        description: 'The classroom screen for busy teachers: timers, name pickers, polls and your own lesson screens.',
+        description: 'Classroom tools for bingo, telling time, finding words and tracking participation.',
         lang: 'en-CA',
         start_url: '/',
         scope: '/',
@@ -72,7 +72,7 @@ export default defineConfig({
       },
       workbox: {
         // The pdf.js worker is an .mjs file; its standard fonts make PDFs look right offline too.
-        globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2}', 'pdfjs/standard_fonts/*.{pfb,ttf}'],
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2}', 'tools/*.webp', 'pdfjs/standard_fonts/*.{pfb,ttf}'], // tools/: the home page's pictures
         // The fonts' extra letters beyond English and French (latin-ext: ł, ő, ạ…) download only when such
         // a letter is on screen, so they're kept the first time they're used instead of in the offline copy.
         globIgnores: ['**/node_modules/**/*', '**/*-latin-ext-*.woff2'],

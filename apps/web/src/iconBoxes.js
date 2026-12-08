@@ -2,6 +2,8 @@
 export default {
   "3x3 Dot Grid": [-9.5, 3.5, 19, 19],
   "Background": [-16, -12, 32, 24],
+  "Tree": [-18, -19, 37, 40],
+  "Number Ball": [-14, -14, 28, 28],
   "Bar Chart": [-12, 2, 24, 20],
   "Calendar": [-10, 1, 20, 21],
   "Clock Face": [-12, 1, 24, 24],
