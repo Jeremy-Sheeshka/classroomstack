@@ -15,6 +15,7 @@ import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync, writeFileSync } from 'node:fs';
 import { join, extname, basename } from 'node:path';
+import { CLASSROOM_TOOLS } from '../packages/catalog/src/index.js';
 
 const args = process.argv.slice(2);
 const mode = args.includes('--production') ? 'production' : args.includes('--staging') ? 'staging' : 'dry run';
@@ -109,7 +110,10 @@ async function smoke(siteUrl, appUrl, { https }) {
   if (home) { if (home.status !== 200) problems.push(`site: ${home.status}`); headersOn(home, 'site'); }
   const sitemap = await get(siteUrl + 'sitemap.xml');
   const pages = sitemap && sitemap.ok ? [...(await sitemap.text()).matchAll(/<loc>https:\/\/classroomstack\.com(\/[^<]*)<\/loc>/g)].map((m) => m[1]) : [];
-  if (pages.length < 50) problems.push(`site: its sitemap lists ${pages.length} pages`);
+  // every offered tool has its own page, beside the home page and the site's other pages
+  const toolPages = CLASSROOM_TOOLS.map((t) => `/tools/${t.type}/`);
+  const unlisted = toolPages.filter((p) => !pages.includes(p));
+  if (pages.length < toolPages.length + 5 || unlisted.length) problems.push(`site: its sitemap lists ${pages.length} pages${unlisted.length ? `, without ${unlisted.join(', ')}` : ''}`);
   for (const p of pages) { const res = await get(new URL(p.slice(1), siteUrl).href); if (res && res.status !== 200) problems.push(`site ${p}: ${res.status}`); }
   const missing = await get(siteUrl + 'no-such-page/');
   if (missing && missing.status !== 404) problems.push(`site: a missing page answers ${missing.status}, not 404`);
@@ -131,7 +135,7 @@ async function smoke(siteUrl, appUrl, { https }) {
   const appAsset = (appHtml.match(/\/assets\/[^"'\s]+\.js/) || [])[0];
   if (appAsset) await keptAYear(new URL(appAsset.slice(1), appUrl).href, `app ${appAsset}`); else problems.push('app: no /assets/ script on its page');
 
-  // the app in a browser: it starts with no errors, and a tool opens on its own
+  // the app in a browser: the tools home page, the stacks workspace and a tool on its own all start, with no errors
   try {
     const { chromium } = await import('@playwright/test');
     const executablePath = process.env.CS_CHROMIUM || (process.env.CI ? undefined : '/usr/bin/chromium');
@@ -141,7 +145,10 @@ async function smoke(siteUrl, appUrl, { https }) {
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     await page.goto(appUrl);
-    await page.getByRole('button', { name: 'Templates' }).first().waitFor({ timeout: 20_000 });
+    await page.getByRole('heading', { name: 'Classroom tools' }).waitFor({ timeout: 20_000 });
+    await page.locator('main a[href*="solo=grow-tree"]').waitFor({ timeout: 20_000 });
+    await page.goto(appUrl + '?workspace');
+    await page.getByRole('button', { name: 'New stack' }).first().waitFor({ timeout: 20_000 });
     await page.goto(appUrl + '?solo=timer');
     await page.locator('.solo-widget[data-widget-type="timer"]').waitFor({ timeout: 20_000 });
     await browser.close();
