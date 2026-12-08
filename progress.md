@@ -45,6 +45,19 @@ The owner's direction for this round (8 December): usability first. Offer only t
 - **`check-visual-review`** asks for the ten offered tools in both languages, as `check-catalog` does.
 - **The ETEC 534 demo clips** were cut again without the browser's blank loading pages or the jumps the screenshots left in the recording. Their lengths are unchanged.
 
+**The last deploys (8 December, afternoon):**
+- **The owner deployed `0d142e0`.** The pages lost Cloudflare's bot check (no-transform worked).
+- **An outage followed.** Browsers then got the app's `index.html` in place of `/assets/main-D69RHH8g.js`, so the app didn't start. The site was fine.
+- **The cause:**
+  - Without a `404.html`, Pages answers any missing file with a 200 copy of `index.html` (the single-page-app fallback).
+  - Under `/assets/*`, the `_headers` file marks that answer immutable for a year.
+  - During the switch, one such answer was cached for the new main script. Browsers, which send `Origin`, got it; curl got the good copy.
+- **The fix, in two deploys run by Claude, CI passing before each:**
+  - `aa426f8`: an app `404.html`, so a missing file answers 404 with `no-store`. The deploy now waits until the new main script answers as JavaScript, checking under a `?deploy-check=` query of its own. The smoke test checks that a year-long file is the file itself.
+  - `4b15e30`: a reload once per tab on `vite:preloadError`. It also gives the main script a new name, so the cached copy goes unused.
+- **Live now:** both deploys passed the live checks. A browser sweep found no errors on any page in the sitemap, the ten tools, the tools page, the workspace or the join page.
+- **Owner action, optional:** purge Cloudflare's cache once (Caching → Configuration → Purge Everything) to clear the unused bad copy. Nothing depends on it.
+
 ## Current work · 7 December 2026
 
 The ETEC 534 video is ready to record (studio at `~/Desktop/ubc/etec-534/final-project/video`, port 8534; its three demo clips were recorded from this working tree by `video/demo-tools/record-demo.cjs`). Changes made for it, each tested in a browser:
@@ -112,7 +125,7 @@ The entries below record earlier design and launch decisions for provenance. Use
 - **Parity** (`node scripts/check-parity.mjs --list`, 2026-12-08): 236/236 competitor features (ClassroomScreen, TeacherStack, Lesson Launchpad, Gynzy and TeacherScreen) covered by stable work.
 - **Partly done:**
   - K06: `useWidgetState` saves after 120 ms, flushes when the page hides, copies with `plain()`, ignores saved values of the wrong kind (`kit/conform.js`), and brings older saved data up to date with versioned migrations (W5-14).
-- **Next up (2026-12-08):** nothing that doesn't need the owner; the launch check is 20/20. The owner's next step is O19: deploy again, which takes the no-transform pages and the All tools grouping live, and the deploy's live check confirms Cloudflare's bot check is gone. Then the course presentation (the kit's `HANDOFF.md`, outside the repo). After the course: a pilot with colleagues (O13), the French review (O15), O16, and the hosted service (O03, O04, O06, O07, O17).
+- **Next up (2026-12-08, evening):** nothing that doesn't need the owner; the launch check is 20/20 and the live site and app run `4b15e30` with no errors in the browser. The owner records the course presentation (the kit's `HANDOFF.md`, outside the repo). After the course: a pilot with colleagues (O13), the French review (O15), O16, and the hosted service (O03, O04, O06, O07, O17).
 - **Blocked on owner:** none yet (see **Owner actions**).
 - **Gotchas for a fresh session:**
   - Build the web app with `npm run build -w apps/web`. `npx vite build apps/web` from the root fails, because Rollup inputs are relative to the current folder.
@@ -230,7 +243,7 @@ Rewritten 7 December 2026 for the four reviewed tools (the earlier set timed too
 | O16 | Set up hello@classroomstack.com (the site's contact address; or change `CONTACT` in `apps/site/src/site.js`), and rewrite `/about/` in your own words (it's a short factual draft) | site launch | TODO |
 | O17 | Hosting backups: a storage bucket in Canada and an rclone remote for it on the server; `scripts/backup-offsite.sh` (nightly) and `scripts/restore-drill.sh` (monthly) do the rest and keep the privacy policy's 30 days (runbook: Backups; `scripts/check-site.mjs` lists every promise the site makes that depends on you) | launch | TODO |
 | O18 | Turn off Bot Fight Mode: Cloudflare dashboard → classroomstack.com → Security → Settings → Bot traffic → Bot fight mode. Its bot check is added to every page; the app's Content-Security-Policy blocks it (an error on each page load), and on the site it leaves a `cf_clearance` cookie | no errors in the browser; the deploy's live check | DONE (owner, 2026-12-08), but the bot check stayed: see O19 |
-| O19 | Deploy again: `node scripts/deploy-production.mjs --production --confirm=classroomstack.com`. The pages are now marked no-transform, which keeps Cloudflare's bot check out of them whatever the dashboard says; the deploy's live check confirms it. If it still finds the bot check, turn off JavaScript detections in the same Bot traffic settings | no errors in the browser | TODO |
+| O19 | Deploy again: `node scripts/deploy-production.mjs --production --confirm=classroomstack.com`. The pages are now marked no-transform, which keeps Cloudflare's bot check out of them whatever the dashboard says; the deploy's live check confirms it. If it still finds the bot check, turn off JavaScript detections in the same Bot traffic settings | no errors in the browser | DONE (2026-12-08): deployed by the owner (`0d142e0`) and then by Claude (`aa426f8`, `4b15e30`); the bot check is gone |
 
 
 ### The launch path, in order
