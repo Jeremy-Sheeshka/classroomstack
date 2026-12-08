@@ -5,6 +5,7 @@
 - The home page offers ten tools in three groups, each shown by a picture of itself. **Games:** Random number, Dice and Letter grid. **Math:** Teaching clock, Number line, Fraction strips and Base-ten blocks. **Your class:** Timer, Participation tracker and Grow a tree.
 - **New: Grow a tree.** The class grows a tree together. Each student taps I've finished when their work is done, and the tree grows a little with each one. It counts how many have finished and keeps no names. When the whole class has finished, it blossoms, and every tree stays in a field (or a graph) to look back on.
 - The dock shows each tool's name when there's room, and only icons when there isn't.
+- **All tools** groups the ten tools the same way as the home page: Games, Math and Your class.
 - Fixed: a date saved as a plain day could show as the day before in Canada.
 - For anyone building on Classroom Stack: [Build a tool](build-a-tool.md) walks through adding one, and [Design principles](design-principles.md) explains what a tool has to do to earn its place.
 
