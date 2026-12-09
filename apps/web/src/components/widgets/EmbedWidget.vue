@@ -21,13 +21,16 @@ const address = computed(() => {
 });
 const host = computed(() => { try { return new URL(address.value).hostname.replace(/^www\./, ''); } catch { return ''; } });
 const reloads = ref(0); // Reload starts the page over (a new key makes a new frame)
+// YouTube's and Vimeo's players won't play without knowing which site they're on: they get this site's address
+// (not the page's), the way the Video tool sends it. Every other page gets no address at all.
+const player = computed(() => shown.value?.kind === 'youtube' || shown.value?.kind === 'vimeo');
 </script>
 
 <template>
   <LinkPrompt v-if="!s.url || !shown" :label="t('widgets.embed.prompt')" :hint="t('widgets.embed.hint')" @save="(u) => { s.url = u; hideNote = false; }" />
   <div v-else class="emb">
     <div class="frame">
-      <iframe :key="reloads" :src="shown.url" :title="t('widgets.embed.titleOf', { site: host || t('widgets.embed.title') })" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation" referrerpolicy="no-referrer" allow="fullscreen" loading="lazy"></iframe>
+      <iframe :key="reloads" :src="shown.url" :title="t('widgets.embed.titleOf', { site: host || t('widgets.embed.title') })" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation" :referrerpolicy="player ? 'strict-origin-when-cross-origin' : 'no-referrer'" :allow="player ? 'autoplay; encrypted-media; picture-in-picture; fullscreen' : 'fullscreen'" loading="lazy"></iframe>
       <div v-if="shown.note && !hideNote && !classFacing" class="emb-note" role="note">
         <span>{{ t('widgets.embed.notes.' + shown.note) }}</span>
         <button class="w-btn" :aria-label="t('widgets.embed.hideNote')" @click="hideNote = true">×</button>

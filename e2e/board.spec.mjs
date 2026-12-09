@@ -128,3 +128,24 @@ test('a file dropped on the board shows where it lands, and a link pasted on the
   });
   await expect(widget(page, 'video').locator('iframe')).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\/abcdefghijk/);
 });
+
+test('presenting, the buttons stay off a video (it keeps the mouse to itself, so they could never come back there)', async ({ page }) => {
+  await restoreWorkspaceBackup(page, async (repo) => {
+    const { stack, screen } = await repo.stacks.create({ title: 'Every corner taken' });
+    // a small video in one corner, bigger tools in the other three: by area alone, the video's corner is the clearest
+    await repo.widgets.add({ stackId: stack.id, screenId: screen.id, type: 'video', x: 0, y: 0, w: 320, h: 180, data: { url: 'https://youtu.be/abcdefghijk' } });
+    for (const [x, y] of [[1080, 0], [0, 560], [1080, 560]]) {
+      await repo.widgets.add({ stackId: stack.id, screenId: screen.id, type: 'text', x, y, w: 520, h: 340, data: { text: 'Corner' } });
+    }
+  });
+  await page.getByRole('button', { name: 'My stacks', exact: true }).first().click();
+  await page.locator('.deck-card').filter({ hasText: 'Every corner taken' }).first().click();
+  await expect(widget(page, 'video').locator('iframe')).toBeVisible();
+  await page.getByRole('button', { name: 'Present', exact: true }).click();
+  const apart = async () => {
+    const bar = await page.locator('.present-bar').boundingBox();
+    const video = await widget(page, 'video').boundingBox();
+    return bar.x >= video.x + video.width || bar.x + bar.width <= video.x || bar.y >= video.y + video.height || bar.y + bar.height <= video.y;
+  };
+  await expect.poll(apart).toBe(true);
+});

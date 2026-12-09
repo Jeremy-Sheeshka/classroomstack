@@ -233,7 +233,10 @@ function placeBar() {
     s.top != null ? r.top + s.top : r.bottom - s.bottom - size.height,
   ]);
   const boxes = [...root.querySelectorAll('.widget, .nav-arrow'), ...document.querySelectorAll('[data-overlay]')].map((el) => el.getBoundingClientRect());
-  barSpot.value = clearestSpot(spots, size, boxes);
+  // A video or website (an iframe) keeps the mouse's movements to itself, so buttons faded out over one
+  // wouldn't come back: it counts many times over, and the buttons go anywhere else they can.
+  const frames = [...root.querySelectorAll('.widget iframe')].map((el) => el.getBoundingClientRect());
+  barSpot.value = clearestSpot(spots, size, [...boxes, ...frames, ...frames, ...frames, ...frames]);
 }
 watch([() => props.presenting, fit, visibleWidgets], () => placeBar(), { flush: 'post' });
 
