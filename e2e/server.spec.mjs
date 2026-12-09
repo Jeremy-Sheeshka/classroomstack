@@ -132,7 +132,7 @@ test('a computer that already has its own work asks before adding it to the acco
   await synced(page);
   const other = await computer(browser);
   await other.goto('/?workspace');
-  await newStackWith(other, 'Dice'); // made here before signing in
+  await newStackWith(other, 'Random number'); // made here before signing in
   await signIn(other, email);
   const ask = other.getByRole('dialog', { name: 'Add this computer\'s work to your account?' });
   await expect(ask).toContainText('This browser has');

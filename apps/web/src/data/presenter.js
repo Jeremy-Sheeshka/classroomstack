@@ -4,7 +4,7 @@
 import { reactive } from 'vue';
 
 const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('classroomstack-present') : null;
-export const presenter = reactive({ open: false, blank: false, shade: null, spot: null });
+export const presenter = reactive({ open: false, blank: false, shade: null, spot: null, ink: null });
 let win = null;
 
 /** This window is a projector window: ?projector=<stackId>&screen=<screenId>. */
@@ -31,6 +31,8 @@ export function blackOut(on) { presenter.blank = on; send({ type: 'blank', on })
 export const shadeOnProjector = (at) => send({ type: 'shade', at });
 /** The spotlight (null: none; { x, y, r }) on the projector too. */
 export const spotOnProjector = (at) => send({ type: 'spot', at });
+/** The ink drawn on the board itself (not on a PDF page, which saves with the PDF), on the projector too. */
+export const inkOnProjector = (strokes) => send({ type: 'ink', strokes });
 export function closeProjector() { send({ type: 'close' }); if (win && !win.closed) win.close(); presenter.open = false; win = null; }
 
 /** In the projector window: what the controlling window asks for. */

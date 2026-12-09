@@ -262,13 +262,18 @@ test('Text: scrolls across like a news ticker', async ({ page }) => {
   await expect(widget(page, 'text').getByRole('marquee')).toBeVisible();
 });
 
-test('Embed: a Google Slides edit link shows its embed view', async ({ page }) => {
+test('Website: a Google Slides edit link shows its embed view, and opens in a tab of its own too', async ({ page }) => {
   await openSavedWidgetStack(page);
-  await addTool(page, 'Embed');
+  await addTool(page, 'Website');
   const w = widget(page, 'embed');
-  await w.getByLabel('Show a web page, slides or a doc').fill('https://docs.google.com/presentation/d/1AbCdEf/edit#slide=id.p');
+  await w.getByLabel('Show a website, slides or a doc').fill('https://docs.google.com/presentation/d/1AbCdEf/edit#slide=id.p');
   await w.getByRole('button', { name: 'Show' }).click();
   await expect(w.locator('iframe')).toHaveAttribute('src', 'https://docs.google.com/presentation/d/1AbCdEf/embed?start=false&loop=false&delayms=5000');
+  await expect(w.getByRole('link', { name: /New tab/ })).toHaveAttribute('href', 'https://docs.google.com/presentation/d/1AbCdEf/edit#slide=id.p');
+  await expect(w.locator('.site')).toHaveText('docs.google.com');
+  // it's there next time
+  await reopen(page);
+  await expect(widget(page, 'embed').locator('iframe')).toHaveAttribute('src', /presentation\/d\/1AbCdEf\/embed/);
 });
 
 test('Journal: topics, today\'s prompt that stays all day, used prompts, your own prompts', async ({ page }) => {

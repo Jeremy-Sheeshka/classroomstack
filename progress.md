@@ -2,6 +2,13 @@
 
 This is the single source of truth for building Classroom Stack to launch. It's written so a brand-new session can pick up from here: read **Resume here**, then follow **The loop**.
 
+## Current work · 9 December 2026
+
+**W11 (the owner's list of 9 December)** is in the table further down. Done and tested locally: the 26-tool set, the pen, video and websites in stacks, drop and paste, the new dock, Word guess, Grow a tree in 3D with Water the tree, the letter grid's rounds and class best, and the site (no Prince Rupert line, hero, three recorded demos). Next:
+1. Commit, push, watch CI, then staging and production (the owner approved deploys whenever CI is green for this round). Record each deploy here.
+2. The owner's slideshow (video kit, outside this repo): re-record the clips (`node demo-tools/record-tools.cjs --record` against the dev server on 5173), cut them, rebuild the deck, make a test build of about 5:00, and update HANDOFF.md.
+3. Optional: a geography demo for the site (the Map of Canada quiz beside a provinces sheet of our own, with the name picker).
+
 ## Current work · 8 December 2026
 
 The owner's direction for this round (8 December): usability first. Offer only tools a teacher reaches for partway through a lesson, with nothing to type in first (agendas and routines belong on the whiteboard). Add Grow a tree, an anonymous class finishing tracker. Keep it open source and modular, so others can build tools on it. Keep course submissions out of the app and the site. Push, deploy, and leave no runtime errors. The ETEC 534 course records that sat in `docs/etec534/` (reading reviews, presentation notes, evidence screenshots) now live with the owner's coursework, outside the repository; the sample handout the tests use moved to `docs/examples/two-gardens.pdf`.
@@ -84,6 +91,49 @@ The owner's direction for this round (8 December): usability first. Offer only t
 - **Checks:** `verify:quick` green. The full laptop e2e suite ran before pushing, and the seven failures it found are fixed: tests that expected the turns view with names, and the letter grid's new size beside a PDF, so 680 × 500. The overflow shots pass in English and French, and the budgets pass: three.js is the largest chunk at 138 KB gzip, and the offline copy is 2.2 of 2.5 MB.
 - **`f2b6670`:** only one done list is open at a time. The desk's closes while the tracker is presented, because two copies of the list each saved over the other's taps, and reading the data directly lost a tap in quick succession.
 - **Deployed by Claude at the owner's request** ("deploy when green"; `f2b6670`, CI passing first): staging, then production. The live checks passed: 19 site pages, the free app, the headers and the browser. A live browser check of the new word list, done list and 3D forest found no errors.
+
+## W11 · A fuller, still uncluttered toolset (9 December 2026, the owner's list)
+
+**The owner's direction:**
+- More tools a teacher would genuinely reach for during a lesson (group games such as hangman, the poster maker and certificates), without clutter, and nothing that asks for an agenda, a bus schedule or a lunch menu first.
+- Universal tools on the dock, such as drawing over the board.
+- Stacks that put a video, a worksheet and a tool together, for example a phases-of-matter video beside a notes sheet you draw on.
+- Grow a tree in 3D, gradual, with a longer cooldown and "Water the tree".
+- The letter grid with a timer the teacher can set and the class's best.
+- The website: no "made by a teacher in Prince Rupert", demos of the new stacks, and the hero's tools to match.
+- Deploy whenever CI is green.
+
+**Decisions (owner, 9 December):**
+- The slideshow's example lesson becomes the science stack.
+- Copyrighted material only in the owner's own slideshow, credited: a Bill Nye video and their Super Simple Sheets matter notes (the licence allows a credited reference with a link to the store).
+- The public website uses openly licensed video and a sheet we write.
+
+| # | Item | Done when | Status |
+|---|---|---|---|
+| W11-01 | Deploy the swipe and the tree-only board (`5ce9740`) | live checks pass | DONE |
+| W11-02 | Re-audit all 137 tools against the owner's criteria; choose the ones to offer again | the list and its reasons are here | DONE |
+| W11-03 | Dock: the board's own tools first (Add resource, Draw, Text), then the teacher's pins or else their most-used tools lately (filled out with six starters), then All tools by group | e2e and a look at 1366 and 1920 | DONE (9 Dec) |
+| W11-04 | Drawing over the board, editing or presenting: pen, highlighter, eraser, five colours, Undo (Ctrl+Z), Clear. Ink on a PDF page saves with the PDF, page by page, and moves and zooms with it; the rest stays on the screen while the stack is open and shows on the projector | e2e | DONE (9 Dec), e2e to add |
+| W11-05 | Video in a stack: a YouTube link (privacy-enhanced embed) or a file, beside a PDF. Add resource takes a pasted link: a YouTube or Vimeo link plays as a video, and any other website shows inside the screen (the Website tool, at the owner's request) | e2e | DONE (9 Dec), e2e to add |
+| W11-06 | Bring back the chosen tools (now 26 with Website), each with a quality pass at board size in English and French: Word guess opens ready with a themed word and its clue, a secret word typed out of sight, and a new snowman; pictures for the home page and site, with the webcam showing a document camera on our own handout | overflow shots, a11y, e2e | DONE (9 Dec) |
+| W11-07 | Grow a tree: the Tree view in 3D (the class's tree close up, earlier trees behind, the camera easing back as it grows); each watering rains on it and it grows over about four seconds; the button rests six seconds; Water the tree. The flat drawing (no graphics chip) grows gradually too | unit and e2e; 2D without a graphics chip | DONE (9 Dec), to verify on the board |
+| W11-08 | Letter grid: a round of one to five minutes; at time's up the count, and the class best kept for each length of round (a new best is celebrated) | unit and e2e | DONE (9 Dec), e2e written |
+| W11-09 | Site: the Prince Rupert line gone (footer, About; Terms says British Columbia), the hero floats only offered tools with their own icons, three demo clips in place of the bus-stop picture (science stack, word game, watering the tree), Grow a tree copy updated, a lesson example for every tool on Choosing a tool | check-site, a look | IN PROGRESS: clips to record (npm run shots -- site-demos) |
+| W11-10 | The owner's slideshow: slide 6 is the science stack (Super Simple Sheets p37 from the USB beside Bill Nye's official clip on heat, filled in with the pen); slide 7's letter grid runs to time's up and a class best; references and narration updated | test build about 5:00 | IN PROGRESS: re-record, cut, rebuild |
+| W11-11 | Review rounds: CI, deploy, the live check, and another look at each part | all green | TODO |
+
+**W11-02 audit (9 December).** I looked at each candidate on a board, and kept to the review sheet's test: a teacher opens it halfway through a lesson and uses it with what's already on the desks, with nothing to type in first. The owner has since asked for hangman, group games, the poster maker and the certificates. The offered set grows from 10 to 25, in six groups:
+- **Show:** Text, Video (a YouTube or Vimeo link, or a file) and Webcam (a document camera for the sheet on your desk). These are the review's "part of a tool" items. The pen that draws over the board is on the dock.
+- **Your class:** Timer, Name picker, Groups, Done list (participation), Grow a tree, Work symbols and Noise meter. These are the most-used classroom-screen tools, and they work from the class list or need nothing at all.
+- **Games:** Random number (bingo), Dice, Letter grid, Word guess (hangman, at the owner's request), Scoreboard (team games) and Hot potato. Each works straight away.
+- **Math:** Teaching clock, Number line, Fraction strips, Base-ten blocks and the Hundreds chart.
+- **Maps:** Map of Canada and World map, for a geography stack (map, video, worksheet).
+- **Make and print:** Poster maker and Certificates, the owner's prep tools.
+
+Left out again:
+- Would you rather, Memory match, Four corners, Canadian money, QR code, Draw (the board pen covers it) and Stopwatch. They come next if a lesson needs them.
+- Anything that needs a schedule, list or question bank typed in first.
+
 
 ## Current work · 7 December 2026
 
@@ -857,6 +907,18 @@ Format: `P0/P1/P2 — description — where — item that fixes it`.
 
 ## Visual review log
 Format: `date — view/activity — viewport — issues found → fixed?`
+- **2026-12-09 — the 26 offered tools in English and French, the new dock, the pen on a PDF, the site's home page (after W11):**
+  - **The run:** `npm run shots -- overflow-en-CA overflow-fr-CA` passed with both lists empty; `npm run shots -- catalog catalog-fr` made both 26-tool sheets.
+  - **What I looked at:** both catalogue sheets, the returning tools one by one at board size, the dock at 1280, the pen's bar and its ink on a PDF (drawn, moved, reloaded), Word guess in both languages, the three site clips frame by frame, and the site's home page at 1440 and 390.
+  - **Found and fixed:**
+    - Word guess opened with a stray snow line and no word: it now opens ready, with a clue and a sky behind the snowman.
+    - The secret-word box's placeholder was cut off.
+    - The clue stayed in English after switching to French: it's kept as a theme now.
+    - The highlighter took the pen's red: it keeps its own colour, starting yellow.
+    - The webcam picture was a grey "Starting the camera" box: it now shows a document camera on our own handout.
+    - The 3D tree's crown was cut off at the top, the earlier trees crowded it, and the rain was too fine to see: it's framed whole now, the earlier trees stand back as a wood, and the drops are bigger.
+    - Letter grid and Word guess, Groups and the done list, and the two maps each shared an icon: Word guess has the puzzle now, the done list the note, and the Map of Canada the flag.
+  - **Left as is:** the video and website pictures show their link boxes (a real site or video would need the internet when the picture is taken).
 - **2026-12-08 — every view at 1024, 1366 and 1920, and the ten offered tools in English and French (after the ten-tool home page, Grow a tree and the dock's names):**
   - **The run:** `npm run shots` 12/12 passed, and `overflow-en-CA.txt` and `overflow-fr-CA.txt` are both empty.
   - **What I looked at:** the three view sheets and both catalogue sheets.

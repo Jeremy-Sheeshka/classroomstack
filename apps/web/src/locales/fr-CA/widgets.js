@@ -2,7 +2,11 @@
 export default {
  "letterGrid": {
   "board": "Grille de lettres", "play": "Glissez d’une lettre voisine à l’autre pour former un mot. Utilisez chaque case une seule fois par mot.",
-  "shuffle": "Mélanger les lettres", "start": "Démarrer le minuteur de 3 minutes", "pause": "Mettre en pause", "resume": "Reprendre le minuteur",
+  "shuffle": "Mélanger les lettres", "start": "Démarrer le minuteur ({m} min)", "pause": "Mettre en pause", "resume": "Reprendre le minuteur",
+  "round": "Partie", "minutes": "{m} min",
+  "timesUp": { "one": "Temps écoulé! La classe a trouvé {n} mot.", "other": "Temps écoulé! La classe a trouvé {n} mots." },
+  "newBest": "Un nouveau record pour la classe!",
+  "best": { "one": "Record de la classe en {m} min : {n} mot", "other": "Record de la classe en {m} min : {n} mots" },
   "wordLabel": "Un mot trouvé par la classe", "wordPlaceholder": "Ou tapez un mot", "addWord": "Ajouter",
   "found": "Mots trouvés", "foundCount": { "one": "{n} mot", "other": "{n} mots" }, "none": "Les mots trouvés par la classe s’affichent ici.",
   "tooShort": "Un mot doit avoir au moins 3 lettres.", "notOnGrid": "{word} n’est pas dans la grille.", "already": "{word} est déjà dans la liste.",
@@ -1286,9 +1290,15 @@ export default {
   "hide": "Cacher"
  },
  "embed": {
-  "title": "Page intégrée",
-  "prompt": "Montrer une page Web, des diapos ou un document",
-  "hint": "Collez un lien de Google Slides, Docs, Sheets, Drive ou Forms, de Canva, de YouTube ou de Vimeo, ou de n'importe quelle page Web. Si la page reste vide, ce site ne permet pas qu'on l'affiche ici : utilisez plutôt un Lien.",
+  "title": "Site Web",
+  "titleOf": "Site Web : {site}",
+  "prompt": "Montrer un site Web, des diapos ou un document",
+  "hint": "Collez le lien de n’importe quel site Web, ou de Google Slides, Docs, Sheets, Drive ou Forms, de Canva, de YouTube ou de Vimeo. Il reste dans cette pile pour la prochaine fois. Si la page reste vide, ce site ne permet pas qu’on l’affiche dans une autre page : ouvrez-le plutôt dans un nouvel onglet.",
+  "reload": "Recharger",
+  "reloadHint": "Recommencer la page",
+  "newTab": "Nouvel onglet",
+  "newTabHint": "Ouvrir ce site Web dans un nouvel onglet",
+  "change": "Changer",
   "hideNote": "Masquer cette note",
   "notes": {
    "canvaShare": "Pour montrer une création Canva ici, ouvrez-la dans Canva, choisissez Partager, puis « Lien en lecture seule », et collez plutôt ce lien.",
@@ -1398,7 +1408,7 @@ export default {
  "growTree": {
   "treeN": "Arbre {n}", "titleLabel": "Ce que la classe fait pousser", "titlePlaceholder": "Que fait-on pousser? (Orthographe, semaine 12)",
   "views": "Afficher", "view": { "tree": "Arbre", "field": "Forêt", "graph": "Graphique" }, "classSize": "Taille de la classe",
-  "finished": "J’ai fini", "undo": "Annuler", "newTree": "Nouvel arbre",
+  "water": "Arroser l’arbre", "undo": "Annuler", "newTree": "Nouvel arbre",
   "count": "{n} sur {total} ont fini", "short": "{n} sur {total}", "allDone": "Toute la classe a fini!",
   "treeLabel": "{name} : {n} sur {total} ont fini"
  },
@@ -2817,6 +2827,7 @@ export default {
  "media": {
   "unavailable": "Aucune ressource à afficher",
   "choosePdf": "Choisir un PDF",
+  "clearInk": "Effacer l’encre", "clearInkLabel": "Effacer l’encre de cette page", "clearInkConfirm": "Effacer l’encre de cette page? On ne pourra pas la récupérer.",
   "chooseMusic": "Choisir de la musique ou un son",
   "chooseVideoFile": "Choisir un fichier vidéo",
   "choosePicture": "Choisir une image",
@@ -3070,7 +3081,24 @@ export default {
   "lost": "Le bonhomme de neige est fini! Le mot était {word}.",
   "letter": "Proposer {letter}",
   "sample": "varech\ntraversier\ngoéland\nport\nflaque\nforêt",
-  "empty": "Choisissez un mot secret pour commencer."
+  "empty": "Choisissez un mot secret pour commencer.",
+  "theme": "Mots tirés de",
+  "clue": "Indice : {clue}",
+  "typeWord": "Taper un mot secret",
+  "secretLabel": "Mot secret (caché pendant que vous tapez)",
+  "secretShort": "Mot secret",
+  "spoken": { "one": "{n} lettre : {letters}", "other": "{n} lettres : {letters}" },
+  "blank": "vide",
+  "space": "espace",
+  "start": "Commencer",
+  "themes": {
+   "animals": { "name": "Animaux", "clue": "un animal", "words": ["castor", "orignal", "saumon", "épaulard", "aigle", "raton laveur", "porc-épic", "loutre", "caribou", "morse", "pieuvre", "colibri", "écureuil", "méduse", "hippocampe"] },
+   "science": { "name": "Sciences", "clue": "un mot de science", "words": ["aimant", "gravité", "liquide", "solide", "vapeur", "fossile", "énergie", "planète", "volcan", "fusion", "congélation", "évaporation", "squelette", "microscope", "expérience"] },
+   "weather": { "name": "Météo", "clue": "la météo", "words": ["arc-en-ciel", "tonnerre", "blizzard", "bruine", "flaque", "parapluie", "flocon", "soleil", "grêle", "tornade", "éclair", "prévisions", "température", "brouillard", "vent"] },
+   "canada": { "name": "Lieux au Canada", "clue": "un lieu au Canada", "words": ["Ontario", "Manitoba", "Yukon", "Nunavut", "Québec", "Alberta", "Saskatchewan", "Toronto", "Vancouver", "Halifax", "Winnipeg", "Ottawa", "Victoria", "Terre-Neuve", "Montréal"] },
+   "school": { "name": "À l’école", "clue": "à l’école", "words": ["sac à dos", "crayon", "gomme", "bibliothèque", "ciseaux", "calculatrice", "cahier", "récréation", "devoirs", "gymnase", "tableau", "pupitre", "dictionnaire", "règle", "casier"] },
+   "own": { "name": "Ma propre liste" }
+  }
  },
  "storyDice": {
   "roll": "Lancer les dés à histoires",

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, watchEffect, onMounted, onUnmounted, nextTick, toRef, provide } from 'vue';
+import { ref, reactive, computed, watch, watchEffect, onMounted, onUnmounted, nextTick, toRef, provide } from 'vue';
 import WidgetIcon from './WidgetIcon.vue';
 import WidgetDock from './WidgetDock.vue';
 import WidgetSettings from './WidgetSettings.vue';
@@ -7,7 +7,7 @@ import WidgetBoundary from './WidgetBoundary.vue';
 import InlineEdit from './InlineEdit.vue';
 import { WIDGET_BY_TYPE, componentFor } from '../widgets.js';
 import { useBoard } from '../data/board.js';
-import { rememberScreen, showOnScreen } from '../data/place.js';
+import { linkName, rememberScreen, showOnScreen, widgetFor } from '../data/place.js';
 import { repo } from '../data/repo.js';
 import { act, actWithUndo, toast } from '../data/status.js';
 import { whenSaved } from '../data/widgetData.js';
@@ -16,9 +16,10 @@ import { pickFile, ui } from '../data/ui.js';
 import { t, tx } from '../kit/i18n.js';
 import { findKeys } from '../kit/keys.js';
 import { useFile } from '../kit/fileUrl.js';
-import { presenter, openProjector, showOnProjector, blackOut, closeProjector, shadeOnProjector, spotOnProjector } from '../data/presenter.js';
+import { presenter, openProjector, showOnProjector, blackOut, closeProjector, shadeOnProjector, spotOnProjector, inkOnProjector } from '../data/presenter.js';
+import { INK_COLOURS, PEN_WIDTH, MARKER_WIDTH, ERASER_RADIUS, inkId, thin, drawStroke, touches, toSpace, sendInk } from '../kit/ink.js';
 import { account } from '../data/account.js';
-import { addFiles } from '../data/library.js';
+import { addFiles, addLink } from '../data/library.js';
 import { playSound } from '../kit/audio.js';
 import { today } from '../kit/day.js';
 import { clearestSpot } from '../kit/clearSpot.js';
@@ -188,6 +189,9 @@ function placeAt(e) {
 
 // ---- adding
 function addTool(def) { board.addWidget(def.type); }
+// What's gone onto boards lately, for the dock's own tools: read once each time a stack opens.
+const toolUse = ref([]);
+watch(() => props.stackId, async () => { try { toolUse.value = await repo.widgets.recentTypes(); } catch { toolUse.value = []; } }, { immediate: true });
 async function addResource() {
   const stack = board.stack.value, screen = board.currentScreen.value;
   if (!stack || !screen || locked.value) return;
@@ -279,7 +283,15 @@ function spotWheel(e) { if (!spot.value || props.projector) return; e.preventDef
 
 // ---- keyboard on the board
 const typing = (e) => e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
+// While the pen is out, Escape puts it away and Ctrl+Z takes back ink (before the app's own undo hears it).
+function onInkKey(e) {
+  if (!annotating.value || typing(e)) return;
+  if (e.key === 'Escape') { toggleAnnotate(); e.preventDefault(); e.stopPropagation(); }
+  else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { undoInk(); e.preventDefault(); e.stopPropagation(); }
+}
 function onKey(e) {
+  // D takes out the pen (and puts it away), editing or presenting
+  if (e.key.toLowerCase() === 'd' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e) && !props.projector && !locked.value) { toggleAnnotate(); return; }
   // B rings the attention chime, editing or presenting
   if (e.key.toLowerCase() === 'b' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e)) { playSound('chime', { volume: 0.7 }); return; }
   if (props.presenting) {
@@ -325,6 +337,14 @@ function resizeBy(w, factor) {
 async function onPaste(e) {
   if (props.presenting || locked.value || typing(e)) return;
   const files = [...((e.clipboardData && e.clipboardData.files) || [])].filter((f) => f.type.startsWith('image/') || f.type === 'application/pdf');
+  // a link pasted on the board: a YouTube or Vimeo link plays as a video, any other website shows inside the screen
+  const text = (!files.length && e.clipboardData?.getData('text/plain')?.trim()) || '';
+  if (/^https?:\/\/\S+$/i.test(text)) {
+    e.preventDefault();
+    const doc = await addLink(linkName(text), text);
+    if (doc) await showAt(doc, null);
+    return;
+  }
   if (!files.length) return;
   e.preventDefault();
   for (const f of files) {
@@ -335,30 +355,198 @@ async function onPaste(e) {
     if (doc) await addFromFind(pdf ? 'pdf' : 'image', { data: pdf ? { fileId: doc.id } : { fileId: doc.id, alt: name.replace(/\.[^.]+$/, '') } });
   }
 }
-onMounted(() => { window.addEventListener('keydown', onKey); window.addEventListener('paste', onPaste); });
-onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeEventListener('paste', onPaste); });
-
-// ---- annotation layer (draw over the whole board with finger, pen or mouse)
-const annotating = ref(false);
-const annotationColor = ref('#DF2F4A');
-const annotationCanvas = ref(null);
-const ANN_COLORS = ['#DF2F4A', '#2B5CE6', '#12A05A', '#E0A106', '#131722'];
-let annCtx = null;
-let annDrawing = false;
-function toggleAnnotate() { annotating.value = !annotating.value; if (annotating.value) nextTick(sizeAnnotation); }
-function sizeAnnotation() {
-  const c = annotationCanvas.value;
-  if (!c) return;
-  c.width = BOARD.w; c.height = BOARD.h;
-  annCtx = c.getContext('2d');
-  annCtx.lineWidth = 4; annCtx.lineCap = 'round'; annCtx.lineJoin = 'round'; annCtx.strokeStyle = annotationColor.value;
+// ---- everyday habits: drop a file (or a link dragged from a browser) on the board, and it shows where it lands
+const dropping = ref(false);
+const takesDrop = (e) => !props.presenting && !props.projector && !locked.value && [...(e.dataTransfer?.types || [])].some((type) => type === 'Files' || type === 'text/uri-list');
+function dragOver(e) {
+  if (!takesDrop(e)) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'copy';
+  dropping.value = true;
 }
+function dragLeave(e) { if (!e.relatedTarget || !canvasEl.value?.contains(e.relatedTarget)) dropping.value = false; }
+function boardAt(e) {
+  const r = canvasEl.value.getBoundingClientRect();
+  const { scale, left, top } = fit.value;
+  return { x: (e.clientX - r.left - left) / scale, y: (e.clientY - r.top - top) / scale };
+}
+const folderFor = (f) => (f.type === 'application/pdf' ? '/PDFs' : f.type.startsWith('image/') ? '/Pictures' : f.type.startsWith('video/') ? '/Videos' : f.type.startsWith('audio/') ? '/Music' : '/');
+// Show a Library file or link on this screen, centred where it was dropped (or where there's room).
+async function showAt(doc, at) {
+  let shown = null;
+  try { shown = await widgetFor(doc); } catch { shown = null; }
+  if (!shown) { toast(t('library.cantShow')); return; }
+  const def = WIDGET_BY_TYPE[shown.type] || { w: 480, h: 320 };
+  const place = at ? {
+    x: Math.round(Math.min(BOARD.w - def.w, Math.max(0, at.x - def.w / 2))),
+    y: Math.round(Math.min(BOARD.h - def.h, Math.max(0, at.y - def.h / 2))),
+  } : {};
+  await addFromFind(shown.type, { data: shown.data, ...place });
+}
+async function drop(e) {
+  if (!takesDrop(e)) return;
+  e.preventDefault();
+  dropping.value = false;
+  const at = boardAt(e);
+  const files = [...(e.dataTransfer.files || [])];
+  if (files.length) {
+    for (const [i, f] of files.slice(0, 8).entries()) {
+      const [doc] = await addFiles([f], { folder: folderFor(f) });
+      if (doc) await showAt(doc, { x: at.x + i * 36, y: at.y + i * 36 });
+    }
+    return;
+  }
+  const url = (e.dataTransfer.getData('text/uri-list') || '').split(/\r?\n/).map((l) => l.trim()).find((l) => /^https?:\/\//i.test(l));
+  if (!url) return;
+  const doc = await addLink(linkName(url), url);
+  if (doc) await showAt(doc, at);
+}
+onMounted(() => { window.addEventListener('keydown', onInkKey, true); window.addEventListener('keydown', onKey); window.addEventListener('paste', onPaste); });
+onUnmounted(() => { window.removeEventListener('keydown', onInkKey, true); window.removeEventListener('keydown', onKey); window.removeEventListener('paste', onPaste); });
+
+// ---- the board pen: draw over the board with a finger, a pen or the mouse, editing or presenting.
+// Ink drawn over a PDF page goes onto that page (saved with the PDF, and it moves and zooms with it);
+// the rest stays on this screen while the stack is open, and shows in the projector window too.
+const annotating = ref(false);
+const inkTool = ref('pen'); // pen | marker | eraser
+// the pen and the highlighter each keep their own colour (a highlighter starts yellow)
+const inkColours = reactive({ pen: INK_COLOURS[1], marker: INK_COLOURS[4] });
+const annotationColor = computed(() => inkColours[inkTool.value === 'marker' ? 'marker' : 'pen']);
+const inkBase = ref(null); // the ink already drawn
+const annotationCanvas = ref(null); // the stroke being drawn, and the pen's pointer events
+const boardInk = reactive({}); // screen id -> the strokes drawn on the board itself
+const screenInk = computed(() => (props.projector ? presenter.ink || [] : boardInk[currentScreenId.value] || []));
+const showInk = computed(() => annotating.value || screenInk.value.length > 0);
+const inkHistory = ref([]); // what Undo takes back, newest last
+let live = null, inkTarget = null, erasing = false;
+function toggleAnnotate() {
+  annotating.value = !annotating.value;
+  if (annotating.value) { selectedId.value = null; settingsId.value = null; }
+  else { live = null; erasing = false; }
+  nextTick(paintInk);
+}
+function setInkTool(tool) { inkTool.value = tool; }
+function setAnnColor(c) { if (inkTool.value === 'eraser') inkTool.value = 'pen'; inkColours[inkTool.value] = c; }
+function sized(c) {
+  if (!c) return null;
+  if (c.width !== BOARD.w || c.height !== BOARD.h) { c.width = BOARD.w; c.height = BOARD.h; }
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, BOARD.w, BOARD.h);
+  return ctx;
+}
+function paintBase() { const ctx = sized(inkBase.value); if (ctx) for (const st of screenInk.value) drawStroke(ctx, st); }
+function paintLive() { const ctx = sized(annotationCanvas.value); if (ctx && live) drawStroke(ctx, live); }
+function paintInk() { paintBase(); paintLive(); }
+watch([currentScreenId, () => presenter.ink, showInk], () => nextTick(paintInk));
+watch(currentScreenId, () => { inkHistory.value = []; sendBoardInk(); });
+function sendBoardInk() { if (presenter.open && !props.projector) inkOnProjector(boardInk[currentScreenId.value] || []); }
+watch(() => presenter.open, (open) => { if (open) sendBoardInk(); });
 function annPos(e) { const r = annotationCanvas.value.getBoundingClientRect(); return [(e.clientX - r.left) / fit.value.scale, (e.clientY - r.top) / fit.value.scale]; }
-function annStart(e) { annDrawing = true; annotationCanvas.value.setPointerCapture(e.pointerId); const p = annPos(e); annCtx.beginPath(); annCtx.moveTo(p[0], p[1]); }
-function annMove(e) { if (!annDrawing) return; const p = annPos(e); annCtx.lineTo(p[0], p[1]); annCtx.stroke(); }
-function annEnd() { annDrawing = false; }
-function clearAnnotations() { if (annCtx) annCtx.clearRect(0, 0, BOARD.w, BOARD.h); }
-function setAnnColor(c) { annotationColor.value = c; if (annCtx) annCtx.strokeStyle = c; }
+// The PDF page under the pen, if that's where the ink goes: the topmost widget at the point decides.
+// Its place on the board, in board pixels: { widgetId, page, left, top, unit (the page's width) }.
+function pageUnder(e) {
+  const pen = annotationCanvas.value, box = pen.getBoundingClientRect(), scale = fit.value.scale;
+  for (const el of document.elementsFromPoint(e.clientX, e.clientY)) {
+    if (el === pen || el === inkBase.value) continue;
+    const widgetEl = el.closest('.widget');
+    if (!widgetEl) continue;
+    const page = el.closest('[data-ink-widget]');
+    if (!page) return null;
+    const w = visibleWidgets.value.find((x) => x.id === page.dataset.inkWidget);
+    if (!w || w.rotation) return null;
+    const r = page.getBoundingClientRect();
+    return { widgetId: w.id, page: Number(page.dataset.inkPage) || 1, left: (r.left - box.left) / scale, top: (r.top - box.top) / scale, unit: r.width / scale };
+  }
+  return null;
+}
+function remember(step) { inkHistory.value = [...inkHistory.value.slice(-99), step]; }
+function annStart(e) {
+  if (e.button > 0) return;
+  annotationCanvas.value.setPointerCapture(e.pointerId);
+  const p = annPos(e);
+  if (inkTool.value === 'eraser') { erasing = true; eraseAt(e, p); return; }
+  inkTarget = pageUnder(e);
+  const marker = inkTool.value === 'marker';
+  // a highlighter's yellow is the bright one (the pen's would look brown at a third strength), and a
+  // black highlighter would hide the words, so it marks in yellow too
+  const color = marker && (annotationColor.value === INK_COLOURS[0] || annotationColor.value === INK_COLOURS[4]) ? '#F5C800' : annotationColor.value;
+  live = { id: inkId(), tool: marker ? 'marker' : 'pen', color, width: marker ? MARKER_WIDTH : PEN_WIDTH, points: [p] };
+  paintLive();
+}
+function annMove(e) {
+  if (erasing) { eraseAt(e, annPos(e)); return; }
+  if (!live) return;
+  for (const ev of e.getCoalescedEvents?.() || [e]) live.points.push(annPos(ev));
+  paintLive();
+}
+function annEnd() {
+  erasing = false;
+  if (!live) return;
+  const stroke = { ...live, points: thin(live.points, 1.5) };
+  live = null;
+  paintLive();
+  if (inkTarget) {
+    sendInk(inkTarget.widgetId, { op: 'add', page: inkTarget.page, stroke: toSpace(stroke, inkTarget.left, inkTarget.top, inkTarget.unit) });
+    remember({ kind: 'draw', widgetId: inkTarget.widgetId, page: inkTarget.page, id: stroke.id });
+  } else {
+    const sid = currentScreenId.value;
+    boardInk[sid] = [...(boardInk[sid] || []), stroke];
+    remember({ kind: 'draw', screenId: sid, id: stroke.id });
+    paintBase();
+    sendBoardInk();
+  }
+  inkTarget = null;
+}
+function eraseAt(e, [x, y]) {
+  const sid = currentScreenId.value, list = boardInk[sid] || [];
+  const gone = list.filter((st) => touches(st, x, y, ERASER_RADIUS));
+  if (gone.length) {
+    boardInk[sid] = list.filter((st) => !gone.includes(st));
+    remember({ kind: 'erase', screenId: sid, strokes: gone });
+    paintBase();
+    sendBoardInk();
+  }
+  const page = pageUnder(e);
+  if (!page) return;
+  const removed = [];
+  sendInk(page.widgetId, { op: 'erase', page: page.page, x: (x - page.left) / page.unit, y: (y - page.top) / page.unit, r: ERASER_RADIUS / page.unit, removed });
+  if (removed.length) remember({ kind: 'erase', widgetId: page.widgetId, page: page.page, strokes: removed });
+}
+function undoInk() {
+  const last = inkHistory.value[inkHistory.value.length - 1];
+  if (!last) return;
+  inkHistory.value = inkHistory.value.slice(0, -1);
+  if (last.kind === 'clear') {
+    boardInk[last.screenId] = [...(boardInk[last.screenId] || []), ...last.strokes];
+    for (const p of last.pages) sendInk(p.widgetId, { op: 'restore', page: p.page, strokes: p.strokes });
+  } else if (last.widgetId) {
+    if (last.kind === 'draw') sendInk(last.widgetId, { op: 'remove', page: last.page, id: last.id });
+    else sendInk(last.widgetId, { op: 'restore', page: last.page, strokes: last.strokes });
+    return;
+  } else {
+    const list = boardInk[last.screenId] || [];
+    boardInk[last.screenId] = last.kind === 'draw' ? list.filter((st) => st.id !== last.id) : [...list, ...last.strokes];
+  }
+  paintBase();
+  sendBoardInk();
+}
+// Clear takes the ink off this screen: the board's, and the pages of its PDFs that are showing.
+function clearAnnotations() {
+  const sid = currentScreenId.value;
+  const pages = [];
+  for (const w of visibleWidgets.value) {
+    if (w.type !== 'pdf') continue;
+    const out = {};
+    sendInk(w.id, { op: 'clear', out });
+    if (out.strokes?.length) pages.push({ widgetId: w.id, page: out.page, strokes: out.strokes });
+  }
+  const strokes = boardInk[sid] || [];
+  if (!strokes.length && !pages.length) return;
+  boardInk[sid] = [];
+  remember({ kind: 'clear', screenId: sid, strokes, pages });
+  paintBase();
+  sendBoardInk();
+}
 
 // ---- stack menu
 const stackMenu = ref(false);
@@ -557,10 +745,6 @@ watchEffect(() => {
     </Teleport>
     </div>
     <div class="stack-actions">
-      <button v-if="!annotating" class="top-btn annotate" :aria-label="t('stack.annotate')" @click="toggleAnnotate">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
-        <span class="lbl">{{ t('stack.annotate') }}</span>
-      </button>
       <template v-if="presenter.open">
         <span class="proj-on" role="status">{{ t('stack.projectorOn') }}</span>
         <button class="top-btn annotate" :aria-pressed="presenter.blank" @click="blackOut(!presenter.blank)">{{ presenter.blank ? t('stack.showProjector') : t('stack.blackOut') }}</button>
@@ -577,7 +761,7 @@ watchEffect(() => {
     </div>
     </header>
 
-    <div ref="canvasEl" class="stack-canvas" @pointerdown.self="selectedId = null; screenMenuFor = null">
+    <div ref="canvasEl" class="stack-canvas" :class="{ dropping }" @pointerdown.self="selectedId = null; screenMenuFor = null" @dragover="dragOver" @dragleave="dragLeave" @drop="drop">
       <div class="board" :style="boardStyle" @pointerdown.self="selectedId = null; screenMenuFor = null" @pointermove="spotMove" @wheel="spotWheel">
         <div v-for="w in visibleWidgets" :key="w.id" class="widget"
           :class="{ selected: !presenting && selectedId === w.id, dragging: draggingId === w.id, locked: w.locked, clear: isClear(w) }"
@@ -598,13 +782,15 @@ watchEffect(() => {
           <div v-if="!projector" class="shade-grip" role="slider" tabindex="0" :aria-label="t('stack.shadeGrip')" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="Math.round(shadeAt * 100)" @pointerdown="shadeDown" @pointermove="shadeMove" @pointerup="shadeUp" @pointercancel="shadeUp" @keydown="shadeKey"><span></span></div>
         </div>
         <div v-if="presenting && spotAt" class="spotlight" :style="spotStyle" data-test="spotlight" aria-hidden="true"></div>
-        <canvas v-if="annotating" ref="annotationCanvas" class="annotation-layer" @pointerdown="annStart" @pointermove="annMove" @pointerup="annEnd" @pointercancel="annEnd"></canvas>
+        <canvas v-show="showInk" ref="inkBase" class="ink-base" aria-hidden="true"></canvas>
+        <canvas v-if="annotating" ref="annotationCanvas" class="annotation-layer" :class="'with-' + inkTool" data-no-drag @pointerdown="annStart" @pointermove="annMove" @pointerup="annEnd" @pointercancel="annEnd"></canvas>
         <div v-if="locked" class="lock-overlay" aria-hidden="true"></div>
       </div>
       <div v-if="board.loaded.value && visibleWidgets.length === 0 && !presenting && !annotating" class="canvas-empty">
         <strong>{{ t('stack.empty') }}</strong>
         <span>{{ t('stack.emptyText') }}</span>
       </div>
+      <div v-if="dropping" class="drop-hint" aria-hidden="true"><span>{{ t('stack.dropHere') }}</span></div>
       <div v-if="placing" class="place-layer" @click="placeAt">
         <span class="place-hint" role="status">{{ t('stack.placing', { name: widgetTitle(placing) }) }}</span>
       </div>
@@ -622,22 +808,35 @@ watchEffect(() => {
       <button class="wt-btn" :title="t('stack.hudSave')" :aria-label="t('stack.saveWidget', { name: widgetTitle(chrome.w) })" @click="saveWidget(chrome.w)"><WidgetIcon name="Star" :size="16" /></button>
       <button class="wt-btn" :title="t('stack.hudDelete')" :aria-label="t('stack.deleteWidget', { name: widgetTitle(chrome.w) })" @click="removeFromToolbar(chrome.w)"><WidgetIcon name="Close" :size="14" /></button>
     </div>
-    <WidgetDock v-if="board.currentScreen.value && !presenting && !locked" :present="presentTypes" @add="addTool" @add-saved="addSaved" @resource="addResource" />
+    <WidgetDock v-if="board.currentScreen.value && !presenting && !locked && !annotating" :present="presentTypes" :drawing="annotating" :used="toolUse" @add="addTool" @add-saved="addSaved" @resource="addResource" @draw="toggleAnnotate" />
     <ShareDialog v-if="shareOpen" :stack-id="stackId" :stack-title="board.stack.value ? board.stack.value.title : ''" @close="shareOpen = false" />
     <div v-if="!presenting && settingsWidget" class="settings-float">
       <WidgetSettings :key="settingsWidget.id" :widget="settingsWidget" @close="settingsId = null" />
     </div>
 
-    <div v-if="annotating" class="annotate-bar">
-      <button v-for="c in ANN_COLORS" :key="c" class="ann-color" :aria-label="t('stack.penColour', { colour: c })" :style="{ background: c, boxShadow: annotationColor === c ? '0 0 0 2px var(--ink)' : 'none' }" @click="setAnnColor(c)"></button>
-      <span style="width:1px;height:18px;background:var(--line)"></span>
-      <button class="btn-ghost" style="padding:3px 10px;font-size:11px" @click="clearAnnotations">{{ t('stack.clear') }}</button>
-      <button class="btn-ghost" style="padding:3px 10px;font-size:11px" @click="toggleAnnotate">{{ t('stack.done') }}</button>
-  </div>
+    <div v-if="annotating && !projector" class="annotate-bar" role="toolbar" :aria-label="t('stack.penTools')">
+      <div class="ann-tools">
+        <button v-for="tool in ['pen', 'marker', 'eraser']" :key="tool" class="ann-tool" :aria-pressed="inkTool === tool" @click="setInkTool(tool)">
+          <svg v-if="tool === 'pen'" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M13.5 7.5l3 3"/></svg>
+          <svg v-else-if="tool === 'marker'" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 15l-3 3h5l1.5-1.5"/><path d="M9 15l7.5-7.5a2.1 2.1 0 0 1 3 3L12 18z"/><path d="M3 21h8" stroke-width="3" opacity=".45"/></svg>
+          <svg v-else viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20h12"/><path d="M5.5 15.5l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 19H8.5z"/><path d="M9.5 11.5l5 5"/></svg>
+          <span>{{ t('stack.ink.' + tool) }}</span>
+        </button>
+      </div>
+      <span class="ann-sep" aria-hidden="true"></span>
+      <div class="ann-colours">
+        <button v-for="c in INK_COLOURS" :key="c" class="ann-color" :class="{ on: annotationColor === c && inkTool !== 'eraser' }" :aria-pressed="annotationColor === c && inkTool !== 'eraser'" :aria-label="t('stack.penColour', { colour: t('stack.ink.colours.' + c.slice(1).toLowerCase()) })" :title="t('stack.ink.colours.' + c.slice(1).toLowerCase())" :style="{ background: c }" @click="setAnnColor(c)"></button>
+      </div>
+      <span class="ann-sep" aria-hidden="true"></span>
+      <button class="ann-btn" :disabled="!inkHistory.length" :title="t('stack.ink.undoHint')" @click="undoInk">{{ t('stack.ink.undo') }}</button>
+      <button class="ann-btn" @click="clearAnnotations">{{ t('stack.clear') }}</button>
+      <button class="ann-btn done" @click="toggleAnnotate">{{ t('stack.done') }}</button>
+    </div>
     <button v-if="prevId || (presenting && screens.findIndex((s) => s.id === currentScreenId) > 0)" class="nav-arrow prev" :title="t('stack.previous')" :aria-label="t('stack.previousScreen')" @click="board.goToScreen(-1) || $emit('navigate', prevId)">&#8592;</button>
     <button v-if="nextId || (presenting && screens.findIndex((s) => s.id === currentScreenId) < screens.length - 1)" class="nav-arrow next" :title="t('stack.next')" :aria-label="t('stack.nextScreen')" @click="board.goToScreen(1) || $emit('navigate', nextId)">&#8594;</button>
     <!-- one row, so the buttons never overlap, however long their words (French) -->
     <div v-if="presenting && !projector" ref="barEl" class="present-bar" :style="barStyle">
+      <button class="present-btn draw-btn" :aria-pressed="annotating" @click="toggleAnnotate">{{ t('stack.ink.draw') }}</button>
       <button class="present-btn spot-btn" :aria-pressed="spot != null" :title="t('stack.spotlightHelp')" @click="toggleSpot">{{ t('stack.spotlight') }}</button>
       <button class="present-btn shade-btn" :aria-pressed="shade != null" :title="t('stack.shadeHelp')" @click="toggleShade">{{ t('stack.shade') }}</button>
       <button class="present-btn exit" @click="$emit('exit-present')">{{ t('stack.exit') }}</button>
@@ -659,7 +858,7 @@ watchEffect(() => {
 .top-btn.annotate { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
 .top-btn.annotate:hover { background: var(--cloud); }
 /* The top bar folds its labels as the board's own width shrinks (the panels beside it count), never
-   Present's: Annotate and Presenter view first, then the stack's name, then Find's. */
+   Present's: Presenter view first, then the stack's name, then Find's. (.annotate styles the plain top buttons.) */
 @container stack (max-width: 740px) { .stack-tab.add .lbl { display: none; } .stack-tab.add { padding: 5px 9px; } }
 @container stack (max-width: 1100px) { .top-btn .lbl { display: none; } .top-btn.annotate { padding: 8px 11px; } }
 @container stack (max-width: 960px) { .stack-name { display: none; } } /* it's in the page's title too */
@@ -715,6 +914,8 @@ watchEffect(() => {
 .present-btn:hover { background: var(--signal-ink); }
 .present-btn.exit { background: rgba(19,23,34,.86); } /* fully legible while shown; it fades away when the mouse is idle */
 .present-btn.shade-btn { background: rgba(19,23,34,.62); }
+.present-btn.draw-btn { background: rgba(19,23,34,.62); }
+.present-btn.draw-btn[aria-pressed="true"] { background: var(--signal); }
 .present-btn.shade-btn[aria-pressed='true'] { background: var(--signal); }
 .present-btn.spot-btn { background: rgba(19,23,34,.62); }
 .present-btn.spot-btn[aria-pressed='true'] { background: var(--signal); }
@@ -733,10 +934,28 @@ watchEffect(() => {
 .presenting .nav-arrow, .presenting .present-btn { transition: opacity .4s; }
 .idle .nav-arrow, .idle .present-btn { opacity: 0 !important; pointer-events: none; }
 .idle { cursor: none; }
-.annotation-layer { position: absolute; inset: 0; z-index: 2000; cursor: crosshair; touch-action: none; }
+/* the ink: what's drawn sits over every tool (and lets taps through); the pen's layer catches the pen */
+.ink-base { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1999; pointer-events: none; }
+.annotation-layer { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2000; cursor: crosshair; touch-action: none; }
+.annotation-layer.with-eraser { cursor: cell; }
 .lock-overlay { position: absolute; inset: 0; z-index: 999; background: transparent; }
-.annotate-bar { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.94); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; box-shadow: var(--shadow-md); }
-.ann-color { width: 26px; height: 26px; border-radius: 50%; border: none; cursor: pointer; flex: none; }
+/* a file dragged over the board: the board says where it will go */
+.drop-hint { position: absolute; inset: 10px; z-index: 50; border: 3px dashed var(--signal); border-radius: 18px; background: rgba(43, 92, 230, .06); display: grid; place-items: center; pointer-events: none; }
+.drop-hint span { padding: 10px 18px; border-radius: 999px; background: var(--signal); color: #fff; font: 700 15px/1.2 var(--font); box-shadow: var(--shadow-md); }
+/* the pen's tools take the dock's place at the bottom, within reach at a smartboard */
+.annotate-bar { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 8px; max-width: calc(100% - 24px); overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 7px 10px; box-shadow: var(--shadow-lg); }
+.ann-tools, .ann-colours { display: flex; align-items: center; gap: 4px; flex: none; }
+.ann-tool { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 64px; padding: 6px 8px 5px; border-radius: 12px; color: var(--ink); font: 600 11.5px/1.1 var(--font); white-space: nowrap; }
+.ann-tool:hover { background: var(--cloud); }
+.ann-tool[aria-pressed="true"] { background: var(--signal-soft, #E8EEFD); color: var(--signal-ink); box-shadow: inset 0 0 0 1.5px var(--signal); }
+.ann-sep { width: 1px; align-self: stretch; margin: 4px 2px; background: var(--line); flex: none; }
+.ann-color { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line-strong); cursor: pointer; flex: none; }
+.ann-color.on { box-shadow: 0 0 0 2.5px var(--ink); }
+.ann-btn { flex: none; padding: 9px 13px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 13px/1 var(--font); white-space: nowrap; }
+.ann-btn:hover:not(:disabled) { background: var(--cloud); }
+.ann-btn:disabled { opacity: .45; cursor: default; }
+.ann-btn.done { background: var(--ink); border-color: var(--ink); color: #fff; }
+.ann-btn.done:hover { background: #2A3142; }
 .find-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 9px; background: var(--cloud); color: var(--muted); font: 600 13px/1 var(--font); flex: none; }
 .find-btn:hover { color: var(--ink); }
 .proj-on { align-self: center; padding: 4px 10px; border-radius: 999px; background: var(--green-soft); color: var(--green-ink); font-size: 12.5px; font-weight: 700; }

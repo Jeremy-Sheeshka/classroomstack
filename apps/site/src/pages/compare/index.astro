@@ -13,10 +13,26 @@ const uses = {
   timer: ['Work time', 'Start ten minutes for a quiet write. Everyone can see how long is left without asking.'],
   participation: ['Finished journals', 'Each student taps their first name on the board when they’re done, so the list is there without you writing it up. Turns you record stay at your desk.'],
   'grow-tree': ['Finishing together', 'Name the tree after today’s task. Each pupil taps when they finish, and the class watches its tree grow.'],
+  'name-picker': ['Taking turns', 'Spin for who answers next. Nobody is picked twice until everyone has had a turn.'],
+  'group-maker': ['Making groups', 'Split the class into groups of four for stations, and move a name if two friends land together.'],
+  'work-symbols': ['Quiet work', 'Put up the silent work symbol before a quick write, and switch it to partners when it’s time to share.'],
+  'noise-meter': ['Group work', 'Leave the noise meter up while groups build. The class can see when it’s getting too loud without you saying so.'],
+  'word-guess': ['Science words', 'Choose the science words and let the class guess a letter at a time. The clue tells them what kind of word it is.'],
+  scoreboard: ['Team games', 'Keep score for two teams during a review game. Tap a team’s number to give it a point.'],
+  'hot-potato': ['Review questions', 'Pass a ball while the music plays. Whoever has it when the music stops answers the next question.'],
+  'hundreds-chart': ['Skip counting', 'Count by 5s and watch the pattern appear. Then cover a number and ask what’s hiding.'],
+  text: ['A question to keep up', 'Type the question you want everyone thinking about and leave it up beside the sheet.'],
+  video: ['A video beside the notes', 'Put a YouTube video next to the notes sheet, and pause it to fill in the next blank together.'],
+  embed: ['A website you use often', 'Keep a website, slides or a Google Doc open inside your stack, so it’s there the next time you teach the lesson.'],
+  webcam: ['Showing work', 'Put a student’s page under the document camera and show it to the class beside the question.'],
+  'canada-map': ['Provinces and territories', 'Tap a province to show its name, then quiz the class on where each one is.'],
+  'world-map': ['Continents and oceans', 'Find where a story takes place, then colour the continents the class has read about.'],
+  poster: ['A poster for the wall', 'Blow a picture up across several sheets of paper, print them and tape them together.'],
+  certificates: ['Awards', 'Make a certificate for one student, or a set for the whole class, and print them.'],
 };
 ---
 <Page title="Choosing a tool" heading="Which tool would you reach for?"
-  description="Four examples of using Classroom Stack during a lesson, from checking a bingo card to tracking the explanations you have heard during a number talk.">
+  description="Examples of using each Classroom Stack tool during a lesson, from checking a bingo card to keeping a website open beside your notes.">
   <article class="prose">
     {tools.map(tool => (
       <section><h2>{uses[tool.type][0]}</h2><p>{uses[tool.type][1]}</p><p><a href={`/tools/${tool.type}/`}>{tool.name}</a></p></section>

@@ -6,16 +6,20 @@ import { CLASSROOM_TOOLS } from '@classroomstack/catalog';
 import FRENCH from '../apps/web/src/locales/fr-CA/phrases.js';
 
 const handout = fileURLToPath(new URL('../docs/examples/two-gardens.pdf', import.meta.url));
+// A new teacher's dock: the board's own tools, then the tools most teachers reach for first (in the
+// catalogue's order), then All tools.
+const STARTERS = ['timer', 'name-picker', 'random-number', 'letter-grid', 'teaching-clock', 'participation'];
+const starters = CLASSROOM_TOOLS.filter((t) => STARTERS.includes(t.type));
 const copies = {
   en: {
-    newStack: 'New stack', resource: 'Add resource', tools: CLASSROOM_TOOLS.map((t) => t.name),
+    newStack: 'New stack', resource: 'Add resource', tools: ['Draw', 'Text', ...starters.map((t) => t.name)],
     addGrid: 'Add Letter grid', addClock: 'Add Teaching clock', more: 'All tools', change: 'Change', untitled: 'Untitled stack',
     addScreen: 'Add screen', first: 'Screen 1', second: 'Screen 2', earlier: 'Move screen earlier',
     later: 'Move screen later', present: 'Present', back: 'Back to all stacks',
     resume: 'Continue where you left off', open: 'Open', pick: 'Choose', title: 'Garden beds', namePrompt: 'Name this stack',
   },
   fr: {
-    newStack: 'Nouvelle pile', resource: 'Ajouter une ressource', tools: CLASSROOM_TOOLS.map((t) => FRENCH[t.name]),
+    newStack: 'Nouvelle pile', resource: 'Ajouter une ressource', tools: ['Dessiner', 'Texte', ...starters.map((t) => FRENCH[t.name])],
     addGrid: 'Ajouter Grille de lettres', addClock: "Ajouter Horloge d'apprentissage", more: 'Tous les outils', change: 'Changer', untitled: 'Pile sans titre',
     addScreen: 'Ajouter un écran', first: 'Écran 1', second: 'Écran 2', earlier: 'Avancer l’écran dans la pile',
     later: 'Reculer l’écran dans la pile', present: 'Présenter', back: 'Retour à toutes les piles',

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Screenshots for visual review: npm run shots -- [view ...]   (no views = all of them)
 // Views: home-first-run home stack presenting quick-find all-tools templates settings catalog catalog-fr.
-// site-tools (the pictures on the site's tool pages) runs only when named: npm run shots -- site-tools.
+// site-tools (the pictures on the site's tool pages) and site-demos (the home page's clips) run only when
+// named: npm run shots -- site-tools, npm run shots -- site-demos.
 // Checks: overflow-en-CA overflow-fr-CA (every tool's content stays inside its widget; a list of spills
 // goes to .shots/overflow-<language>.txt and the run fails).
 // Saves .shots/<view>-<width>x<height>.png, then contact sheets (with ImageMagick, if installed):
@@ -13,7 +14,7 @@ import { readdirSync, existsSync } from 'node:fs';
 const views = process.argv.slice(2);
 const args = ['playwright', 'test', '-c', 'playwright.shots.config.mjs'];
 if (views.length) args.push('--grep', views.map((v) => `\\s${v.replace(/[^a-z0-9-]/gi, '')}$`).join('|')); // grep sees "project file title"
-else args.push('--grep-invert', '\\ssite-tools$');
+else args.push('--grep-invert', '\\ssite-(tools|demos)$');
 const run = spawnSync('npx', args, { stdio: 'inherit' });
 if (run.status !== 0) process.exit(run.status ?? 1);
 

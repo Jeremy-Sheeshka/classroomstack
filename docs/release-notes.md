@@ -1,5 +1,16 @@
 # What's new
 
+## A pen for the board, and more tools · December 9, 2026
+
+- **The pen.** Draw over the board, editing or presenting (the Draw button on the dock, or press D): a pen, a highlighter and an eraser, five colours, and Undo (Ctrl+Z). Ink drawn on a PDF stays on its page, saved with it, and moves and zooms with it.
+- **Video and websites beside your sheet.** Add resource takes a pasted link: a YouTube or Vimeo link plays as a video, and any other website shows inside the screen. The new **Website** tool keeps a page in your stack for next time, with a button to open it in a tab of its own. You can also drop a file on the board, or paste a link on it.
+- **More tools, sixteen back from before the review,** each looked over at board size in English and French: Name picker, Groups, Work symbols, Noise meter, Word guess, Scoreboard, Hot potato, Hundreds chart, Text, Video, Website, Webcam, Map of Canada, World map, Poster maker and Certificates.
+- **Word guess** opens ready to play, with a word from one of its themes and the theme as a clue. You can type your own secret word, hidden as you type.
+- **The dock** starts with the board's own tools (Add resource, Draw, Text), then the tools you've used most lately (or the ones you pinned), then All tools.
+- **Grow a tree** is drawn in three dimensions, with the class's earlier trees behind it (a computer without a graphics chip gets the flat drawing). The button is **Water the tree**: it rains on the tree, and the tree grows into its new size over a few seconds. The button rests for six seconds after each tap.
+- **Letter grid:** choose a round of one to five minutes. At time's up it shows how many words the class found, and keeps the class best for each length of round.
+- Fixed: offline, a tool whose part of the app couldn't load no longer reloads the page into the browser's offline page.
+
 ## Ten classroom tools, and Grow a tree · December 8, 2026
 
 - The home page offers ten tools in three groups, each shown by a picture of itself. **Games:** Random number, Dice and Letter grid. **Math:** Teaching clock, Number line, Fraction strips and Base-ten blocks. **Your class:** Timer, Participation tracker and Grow a tree.

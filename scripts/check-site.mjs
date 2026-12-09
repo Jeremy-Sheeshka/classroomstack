@@ -104,7 +104,8 @@ for (const f of walk(DIST).filter((f) => /\.(woff2?|ttf|otf|eot)$/i.test(f))) {
 }
 for (const l of ['inter-tight-OFL.txt', 'geist-OFL.txt']) if (!existsSync(join(DIST, 'licenses', l))) fail('fonts', `licenses/${l} is missing`);
 
-if (!exists('/clock-lesson.webp')) fail('home', 'missing the elapsed-time lesson picture');
+// the home page's clips of the app in a lesson (npm run shots -- site-demos), each with its poster
+for (const d of ['science', 'words', 'tree', 'map']) for (const ext of ['mp4', 'webp']) if (!exists(`/demos/${d}.${ext}`)) fail('home', `missing the ${d} demo (/demos/${d}.${ext})`);
 if (!exists('/tools/random-number.webp')) fail('home', 'missing the bingo caller picture');
 console.log('check-site: ' + pages.length + ' pages and ' + tools.length + ' browser tools checked');
 if (problems.length) {

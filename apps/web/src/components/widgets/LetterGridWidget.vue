@@ -2,14 +2,19 @@
 // A word hunt on a 4 × 4 grid. A student (or the teacher) swipes a word across the grid, from letter to
 // neighbouring letter, on the board or with a mouse; when they let go, the word joins the list beside the grid
 // for everyone to see. A word can also be typed in, and is then checked against the grid the same way.
+// A round lasts one to five minutes (the teacher chooses); at time's up the tool says how many words the class
+// found, and keeps the class's best for each length of round.
 import { computed, onUnmounted, ref, watch } from 'vue';
 import { useWidgetState } from '../../kit/widgetState.js';
 import { useCountdown, formatMs } from '../../kit/countdown.js';
+import { celebrate } from '../../kit/celebrate.js';
+import { today } from '../../kit/day.js';
 import { currentLocale, t } from '../../kit/i18n.js';
 import { findOnGrid, gridWord, makeLetterGrid } from '../../kit/data/letterGrid.js';
 
 const props = defineProps({ widget: Object });
-const s = useWidgetState(props, { letters: [], found: [], durationMs: 180000, remainingMs: null, endsAt: null, countUp: false, sound: 'chime' });
+// best: the class's best round for each length, { '3': { words, day } }; result: how the last round ended
+const s = useWidgetState(props, { letters: [], found: [], durationMs: 180000, remainingMs: null, endsAt: null, countUp: false, sound: 'chime', best: {}, result: null });
 // A round that ended while the page was closed comes back stopped at zero.
 if (s.endsAt !== null && s.endsAt <= Date.now()) { s.endsAt = null; s.remainingMs = 0; }
 const clock = useCountdown(s);
@@ -17,8 +22,36 @@ const timed = computed(() => clock.running.value || s.remainingMs !== null);
 function shuffleBoard() {
   s.letters = makeLetterGrid(currentLocale());
   s.found = [];
+  s.result = null;
   clock.reset();
 }
+
+// ---- the round: its length, and the class's best
+const ROUNDS = [1, 2, 3, 4, 5];
+const minutes = computed(() => Math.max(1, Math.round(s.durationMs / 60000)));
+function setRound(e) {
+  const m = Number(e.target.value);
+  if (!ROUNDS.includes(m)) return;
+  s.durationMs = m * 60000;
+  s.result = null;
+  clock.reset();
+}
+const best = computed(() => (s.best && s.best[minutes.value]) || null);
+const root = ref(null);
+// at time's up: how many words the class found, and a new class best if they beat it
+watch(() => clock.finished.value, (done) => {
+  if (!done || s.remainingMs !== 0) return;
+  const words = s.found.length;
+  const newBest = words > 0 && words > (best.value ? best.value.words : 0);
+  if (newBest) s.best = { ...(s.best || {}), [minutes.value]: { words, day: today() } };
+  s.result = { words, minutes: minutes.value, newBest };
+  if (newBest) celebrate(root.value);
+});
+function toggleClock() {
+  if (!clock.running.value && (clock.finished.value || s.remainingMs === null)) s.result = null; // a new round
+  clock.toggle();
+}
+const showResult = computed(() => !!s.result && clock.finished.value);
 if (s.letters.length !== 16 || !s.letters.every(letter => typeof letter === 'string' && /^([A-Z]|Qu)$/.test(letter))) shuffleBoard();
 
 const entry = ref('');
@@ -108,7 +141,7 @@ const trail = computed(() => {
 </script>
 
 <template>
-  <div class="letter-hunt">
+  <div ref="root" class="letter-hunt">
     <p class="instructions">{{ t('widgets.letterGrid.play') }}</p>
     <div class="play">
       <div class="board-space">
@@ -120,8 +153,13 @@ const trail = computed(() => {
         </div>
       </div>
       <section class="words" :aria-label="t('widgets.letterGrid.found')">
+        <div v-if="showResult" class="result" :class="{ best: s.result.newBest }" role="status">
+          <strong>{{ t('widgets.letterGrid.timesUp', { n: s.result.words }) }}</strong>
+          <span v-if="s.result.newBest">{{ t('widgets.letterGrid.newBest') }}</span>
+          <span v-else-if="best">{{ t('widgets.letterGrid.best', { n: best.words, m: minutes }) }}</span>
+        </div>
         <p v-if="path.length" class="swiping" aria-hidden="true">{{ swipeWord }}</p>
-        <p v-else class="note" role="status">{{ note }}</p>
+        <p v-else-if="!showResult || note" class="note" role="status">{{ note }}</p>
         <h3 class="found-head">{{ t('widgets.letterGrid.found') }} <span class="found-n">{{ t('widgets.letterGrid.foundCount', { n: s.found.length }) }}</span></h3>
         <ol v-if="s.found.length" class="found">
           <li v-for="word in s.found" :key="word" :class="{ fresh: word === s.found[0] && lit.length }">
@@ -140,8 +178,14 @@ const trail = computed(() => {
     </div>
     <div class="controls">
       <button class="w-btn primary" @click="shuffleBoard">{{ t('widgets.letterGrid.shuffle') }}</button>
-      <button class="w-btn" @click="clock.toggle">{{ t(clock.running.value ? 'widgets.letterGrid.pause' : timed && !clock.finished.value ? 'widgets.letterGrid.resume' : 'widgets.letterGrid.start') }}</button>
+      <button class="w-btn" @click="toggleClock">{{ t(clock.running.value ? 'widgets.letterGrid.pause' : timed && !clock.finished.value ? 'widgets.letterGrid.resume' : 'widgets.letterGrid.start', { m: minutes }) }}</button>
+      <label v-if="!timed || clock.finished.value" class="round">{{ t('widgets.letterGrid.round') }}
+        <select class="w-input" :value="minutes" @change="setRound">
+          <option v-for="m in ROUNDS" :key="m" :value="m">{{ t('widgets.letterGrid.minutes', { m }) }}</option>
+        </select>
+      </label>
       <span v-if="timed" role="timer" class="time">{{ formatMs(Math.max(0, clock.leftMs.value)) }}</span>
+      <span v-if="best && !showResult" class="best-line">{{ t('widgets.letterGrid.best', { n: best.words, m: minutes }) }}</span>
     </div>
   </div>
 </template>
@@ -183,5 +227,14 @@ const trail = computed(() => {
 .entry .w-btn { font-size: clamp(11px,3cqmin,18px); }
 .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
 .time { font: 700 clamp(14px,4cqmin,30px) var(--font-head); font-variant-numeric: tabular-nums; }
+.round { display: flex; align-items: center; gap: 6px; font-size: clamp(11px,2.8cqmin,17px); color: #6d5476; }
+.round .w-input { width: auto; font-size: inherit; padding-block: .25em; }
+.best-line { font-size: clamp(11px,2.8cqmin,17px); color: #6d5476; }
+/* time's up: the count, and the class's best (a new best is gold) */
+.result { display: grid; gap: .2em; padding: .5em .7em; border-radius: .6em; background: #efe5f2; border: 1px solid #d9c6df; font-size: clamp(12px,3.4cqmin,24px); }
+.result strong { font: 800 1em/1.2 var(--font-head); }
+.result span { font-weight: 600; color: #6d5476; }
+.result.best { background: #fbedc0; border-color: #d9b44a; }
+.result.best span { color: #7a5a00; }
 @media (prefers-reduced-motion: reduce) { .letters li { transition: none; scale: none; } .letters li.lit { animation: none; } }
 </style>

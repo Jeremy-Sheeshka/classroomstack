@@ -1,6 +1,7 @@
 <script setup>
 // Grow a tree's forest: every tree the class has grown, drawn in three dimensions by kit/forest3d.js, with each
-// tree's plant marker standing at its foot. Without WebGL it says so, and the tool shows its flat field instead.
+// tree's plant marker standing at its foot. With `focus`, the class's own tree close up (the Tree view), the others
+// behind it and no markers. Without WebGL it says so, and the tool shows its flat drawing instead.
 import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { reducedMotion } from '../../../data/prefs.js';
 
@@ -8,6 +9,7 @@ const props = defineProps({
   trees: { type: Array, required: true }, // [{ id, seed, stage, current, name, meta, label }], the front one first
   interactive: Boolean, // at the desk a marker opens its tree; on the board the markers are only labels
   label: { type: String, default: '' },
+  focus: Boolean,
 });
 const emit = defineEmits(['choose', 'unsupported']);
 const host = ref(null);
@@ -40,7 +42,7 @@ onMounted(async () => {
   try {
     const { createForest } = await import('../../../kit/forest3d.js');
     if (gone) return;
-    forest = createForest(canvas.value, { calm: reducedMotion(), place, ready: () => { ready.value = true; } });
+    forest = createForest(canvas.value, { calm: reducedMotion(), focus: props.focus, place, ready: () => { ready.value = true; } });
     const { width, height } = host.value.getBoundingClientRect();
     forest.resize(width, height);
     forest.setTrees(plain());
@@ -59,7 +61,7 @@ onUnmounted(() => { gone = true; watcher?.disconnect(); forest?.dispose(); fores
 <template>
   <div ref="host" class="forest" :class="{ ready }">
     <canvas ref="canvas" aria-hidden="true"></canvas>
-    <ol class="markers" :aria-label="label">
+    <ol v-if="!focus" class="markers" :aria-label="label">
       <li v-for="tree in trees" :key="tree.id" :ref="(el) => setMarker(tree.id, el)" class="marker" :class="{ current: tree.current }">
         <button v-if="interactive" type="button" class="gt-plot" :aria-current="tree.current ? 'true' : undefined" :aria-label="tree.label" @click="emit('choose', tree.id)">
           <span class="name">{{ tree.name }}</span>

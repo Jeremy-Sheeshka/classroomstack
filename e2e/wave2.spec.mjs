@@ -204,12 +204,20 @@ test('Word search: find words by tapping their first and last letters', async ({
   await expect(widget(page, 'word-search').locator('.status')).toContainText('2 of 8 found');
 });
 
-test('Word guess: the class fills in the word; wrong guesses build a snowman', async ({ page }) => {
+test('Word guess: opens ready with a clue; a secret word of your own; wrong guesses build a snowman', async ({ page }) => {
   await openSavedWidgetStack(page);
   await addTool(page, 'Word guess');
   const w = widget(page, 'word-guess');
-  page.once('dialog', (d) => d.accept('ferry'));
-  await w.getByRole('button', { name: 'New word' }).click();
+  // ready to play: a word from the animals, and the theme as the clue
+  await expect(w.locator('.clue')).toHaveText('Clue: an animal');
+  await expect(w.locator('.slot').first()).toBeVisible();
+  await w.getByLabel('Words from').selectOption('Weather');
+  await expect(w.locator('.clue')).toHaveText('Clue: the weather');
+  // the teacher's own word, typed out of sight (no clue with it)
+  await w.getByRole('button', { name: 'Type a secret word' }).click();
+  await w.getByLabel('Secret word (hidden as you type)').fill('ferry');
+  await w.getByRole('button', { name: 'Start' }).click();
+  await expect(w.locator('.clue')).toHaveCount(0);
   await w.getByRole('button', { name: 'Guess Z' }).click();
   await expect(w.locator('.msg')).toHaveText('6 snowman pieces left');
   await reopen(page);

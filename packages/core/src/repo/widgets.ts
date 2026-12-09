@@ -119,5 +119,12 @@ export function widgetsRepo(ctx: Ctx) {
     return store.patch('widgets', id, { trashedAt: null }, { now: ctx.now() });
   }
 
-  return { list, forScreen, get, add, place, patchData, update, bringToFront, sendToBack, duplicate, trash, restore };
+  /** Which tools have gone onto boards, and when (newest first): the dock offers the ones a teacher uses most lately. */
+  async function recentTypes(): Promise<Array<{ type: string; createdAt: string }>> {
+    return (await store.list('widgets'))
+      .map((w) => ({ type: w.type, createdAt: w.createdAt }))
+      .sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
+  }
+
+  return { list, forScreen, get, add, place, patchData, update, bringToFront, sendToBack, duplicate, trash, restore, recentTypes };
 }

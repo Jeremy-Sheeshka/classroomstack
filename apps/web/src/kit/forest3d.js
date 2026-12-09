@@ -1,6 +1,9 @@
 // The forest for Grow a tree: every tree the class has grown, in three dimensions, the one on the board at the
-// front and the others behind it, each at the stage it reached. Loaded only when the forest is opened (three.js
-// is large) and drawn with WebGL. When the computer can't, createForest throws and the tool shows its flat field.
+// front and the others behind it, each at the stage it reached. Loaded only when it's shown (three.js is large)
+// and drawn with WebGL. When the computer can't, createForest throws and the tool shows its flat drawing.
+// Two ways to look: the whole wood (the teacher's Forest view), or `focus` on the class's tree (the Tree view on
+// the board), close up, the camera easing back as it grows. Either way, when the front tree grows (a pupil
+// watered it) it rains on the tree and the tree grows into its new size over a few seconds.
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Color, Fog, HemisphereLight, DirectionalLight, Mesh, InstancedMesh,
   BufferGeometry, BufferAttribute, PlaneGeometry, CircleGeometry, ConeGeometry, IcosahedronGeometry, SphereGeometry,
@@ -17,9 +20,14 @@ const SOIL = '#7a5c3f';
 const BLOSSOM = '#f3c4cd';
 const LEAF_SCALE = 1.45;
 const FAR = 8; // trees past the first few draw a third of their leaves, a little larger: quick on an old computer
+const GROW_MS = 3800; // how long the tree takes to grow into its new size after a watering
+const DROPS = 170;
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const ease = (p) => 1 - Math.pow(1 - p, 3);
+const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+// how big a tree is at a stage, as a share of its grown size (as treeAt3d works it out)
+const sizeAt = (stage) => (stage <= 0 ? 0.09 : 0.34 + 0.66 * Math.min(1, stage / 0.7));
 
 // One leaf, folded a little along its midrib so the light catches its two halves differently.
 function leafShape() {
@@ -162,7 +170,7 @@ function windy(material, wind) {
  * (opacity 0 when it's out of sight).
  * `ready()` is called once the first picture is drawn. Throws when WebGL isn't available.
  */
-export function createForest(canvas, { calm = false, place = () => {}, ready = () => {} } = {}) {
+export function createForest(canvas, { calm = false, focus = false, place = () => {}, ready = () => {} } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
   // Drawn without a graphics chip (software WebGL), the forest manages about a picture a second and slows the
   // whole page: the flat field is better there.
@@ -203,7 +211,8 @@ export function createForest(canvas, { calm = false, place = () => {}, ready = (
   controls.maxPolarAngle = 1.45;
   controls.rotateSpeed = 0.6;
   let moved = false; // once the class drags the picture, it stays where they left it
-  controls.addEventListener('start', () => { moved = true; });
+  controls.addEventListener('start', () => { moved = true; touched = performance.now(); });
+  controls.addEventListener('end', () => { touched = performance.now(); });
   controls.addEventListener('change', () => { dirty = true; });
 
   const bark = new MeshStandardMaterial({ color: BARK, roughness: 0.95 });
@@ -221,7 +230,7 @@ export function createForest(canvas, { calm = false, place = () => {}, ready = (
   let parts = []; // what setTrees added, to take away next time
   let markers = []; // { id, at: Vector3 }
   let shot = { from: new Vector3(0, 6.4, 18), look: new Vector3(0, 3.4, -6) };
-  let width = 1, height = 1, dirty = true, started = 0, shown = false, frame = 0, last = 0;
+  let width = 1, height = 1, dirty = true, started = 0, shown = false, frame = 0, last = 0, grew = 0, touched = 0;
 
   function clear() {
     for (const part of parts) {
@@ -232,74 +241,170 @@ export function createForest(canvas, { calm = false, place = () => {}, ready = (
     parts = [];
   }
 
-  /** The trees to show, the first at the front: [{ id, seed, stage }]. */
-  function setTrees(trees) {
-    clear();
-    const spots = forestPlaces(trees.length);
-    const leaves = [], blossoms = [];
-    markers = [];
-    trees.forEach((tree, i) => {
-      const { x, z } = spots[i];
-      const turn = ((tree.seed % 6283) / 1000) || 0;
-      const c = Math.cos(turn), s = Math.sin(turn);
-      const put = (p) => [x + p[0] * c - p[2] * s, p[1], z + p[0] * s + p[2] * c];
-      const drawn = treeAt3d(shapeOf(tree.seed), tree.stage, { thin: i >= FAR });
-      const wood = new Mesh(limbs(drawn.branches, put), bark);
-      wood.castShadow = true;
-      wood.receiveShadow = true;
-      const plot = new Mesh(plotGeometry, soil);
-      plot.position.set(x, 0.02, z);
-      plot.receiveShadow = true;
-      parts.push(wood, plot);
-      for (const leaf of drawn.leaves) leaves.push({ at: put(leaf.at), size: leaf.size, turn: [leaf.turn[0], leaf.turn[1] + turn, leaf.turn[2]], colour: leaf.colour, shade: leaf.shade });
-      for (const b of drawn.blossoms) blossoms.push({ at: put(b.at), size: b.size });
-      markers.push({ id: tree.id, at: new Vector3(x, 0.02, z + 1.5) });
+  // The tree at the front has meshes of its own, so it can grow without the wood behind it being drawn again.
+  let front = []; // its meshes
+  let frontTree = null; // { id, seed, stage, spot }
+  let shownStage = 0; // the stage it's drawn at (on its way to frontTree.stage while it grows)
+  let growth = null; // { from, to, start }
+  let othersKey = '';
+  const o = new Object3D(), tint = new Color();
+  const putFor = (tree, { x, z }) => {
+    const turn = ((tree.seed % 6283) / 1000) || 0;
+    const c = Math.cos(turn), s = Math.sin(turn);
+    return { turn, put: (p) => [x + p[0] * c - p[2] * s, p[1], z + p[0] * s + p[2] * c] };
+  };
+  function leafMesh(leaves) {
+    const mesh = new InstancedMesh(leafGeometry, leafMaterial, leaves.length);
+    leaves.forEach((leaf, i) => {
+      o.position.set(...leaf.at);
+      o.rotation.set(...leaf.turn);
+      o.scale.setScalar(leaf.size * LEAF_SCALE);
+      o.updateMatrix();
+      mesh.setMatrixAt(i, o.matrix);
+      mesh.setColorAt(i, tint.set(leaf.colour).multiplyScalar(leaf.shade));
     });
-    const o = new Object3D(), tint = new Color();
-    if (leaves.length) {
-      const mesh = new InstancedMesh(leafGeometry, leafMaterial, leaves.length);
-      leaves.forEach((leaf, i) => {
-        o.position.set(...leaf.at);
-        o.rotation.set(...leaf.turn);
-        o.scale.setScalar(leaf.size * LEAF_SCALE);
-        o.updateMatrix();
-        mesh.setMatrixAt(i, o.matrix);
-        mesh.setColorAt(i, tint.set(leaf.colour).multiplyScalar(leaf.shade));
-      });
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      parts.push(mesh);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    return mesh;
+  }
+  function blossomMesh(blossoms) {
+    const mesh = new InstancedMesh(blossomGeometry, blossomMaterial, blossoms.length);
+    blossoms.forEach((b, i) => {
+      o.position.set(...b.at);
+      o.rotation.set(b.at[0], b.at[1], b.at[2]);
+      o.scale.setScalar(b.size);
+      o.updateMatrix();
+      mesh.setMatrixAt(i, o.matrix);
+    });
+    return mesh;
+  }
+  // One tree's wood and plot, with its leaves and blossoms added to the lists (in the wood's place and turn).
+  function treeParts(tree, spot, stage, thin, leaves, blossoms) {
+    const { turn, put } = putFor(tree, spot);
+    const drawn = treeAt3d(shapeOf(tree.seed), stage, { thin });
+    const wood = new Mesh(limbs(drawn.branches, put), bark);
+    wood.castShadow = true;
+    wood.receiveShadow = true;
+    const plot = new Mesh(plotGeometry, soil);
+    plot.position.set(spot.x, 0.02, spot.z);
+    plot.receiveShadow = true;
+    for (const leaf of drawn.leaves) leaves.push({ at: put(leaf.at), size: leaf.size, turn: [leaf.turn[0], leaf.turn[1] + turn, leaf.turn[2]], colour: leaf.colour, shade: leaf.shade });
+    for (const b of drawn.blossoms) blossoms.push({ at: put(b.at), size: b.size });
+    return [wood, plot];
+  }
+  function dropAll(list) {
+    for (const part of list) {
+      scene.remove(part);
+      if (part.geometry !== plotGeometry && part.geometry !== leafGeometry && part.geometry !== blossomGeometry) part.geometry.dispose();
+      if (part.isInstancedMesh) part.dispose();
     }
-    if (blossoms.length) {
-      const mesh = new InstancedMesh(blossomGeometry, blossomMaterial, blossoms.length);
-      blossoms.forEach((b, i) => {
-        o.position.set(...b.at);
-        o.rotation.set(b.at[0], b.at[1], b.at[2]);
-        o.scale.setScalar(b.size);
-        o.updateMatrix();
-        mesh.setMatrixAt(i, o.matrix);
-      });
-      parts.push(mesh);
-    }
-    for (const part of parts) scene.add(part);
+  }
+  function drawFront(stage) {
+    dropAll(front);
+    front = [];
+    if (!frontTree) return;
+    const leaves = [], blossoms = [];
+    front.push(...treeParts(frontTree, frontTree.spot, stage, false, leaves, blossoms));
+    if (leaves.length) front.push(leafMesh(leaves));
+    if (blossoms.length) front.push(blossomMesh(blossoms));
+    for (const part of front) scene.add(part);
+    shownStage = stage;
+    dirty = true;
+  }
 
-    // The sun's shadows cover the whole wood; the camera stands back far enough to see into it.
-    const reach = Math.max(10, ...spots.map((p) => Math.hypot(p.x, p.z) + 6));
-    const back = Math.min(...spots.map((p) => p.z));
-    sun.position.set(-reach * 0.9, reach * 1.4, reach * 0.6 + back / 2);
-    sun.target.position.set(0, 0, back / 2);
-    Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: reach * 4 });
-    sun.shadow.camera.updateProjectionMatrix();
-    spread = { half: Math.max(6, ...spots.map((p) => Math.abs(p.x))) + 4.5, back };
+  /** The trees to show, the first at the front: [{ id, seed, stage }]. When only the front tree has grown, it
+   *  rains on it and it grows into its new size; anything else is drawn as it is straight away. */
+  function setTrees(trees) {
+    const spots = forestPlaces(trees.length).map((p, i) => (focus && i > 0 ? { x: p.x * 1.6, z: p.z * 1.4 - 12 } : p));
+    const head = trees[0] || null;
+    const sameFront = !!(head && frontTree && head.id === frontTree.id && head.seed === frontTree.seed);
+    const key = JSON.stringify(trees.slice(1).map((t) => [t.id, t.seed, t.stage]));
+    if (key !== othersKey || trees.length !== markers.length) {
+      othersKey = key;
+      clear();
+      const leaves = [], blossoms = [];
+      trees.slice(1).forEach((tree, j) => parts.push(...treeParts(tree, spots[j + 1], tree.stage, j + 1 >= FAR, leaves, blossoms)));
+      if (leaves.length) parts.push(leafMesh(leaves));
+      if (blossoms.length) parts.push(blossomMesh(blossoms));
+      for (const part of parts) scene.add(part);
+      markers = trees.map((tree, i) => ({ id: tree.id, at: new Vector3(spots[i].x, 0.02, spots[i].z + 1.5) }));
+
+      // The sun's shadows cover the whole wood; the camera stands back far enough to see into it.
+      const reach = Math.max(10, ...spots.map((p) => Math.hypot(p.x, p.z) + 6));
+      const back = Math.min(...spots.map((p) => p.z));
+      sun.position.set(-reach * 0.9, reach * 1.4, reach * 0.6 + back / 2);
+      sun.target.position.set(0, 0, back / 2);
+      Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: reach * 4 });
+      sun.shadow.camera.updateProjectionMatrix();
+      spread = { half: Math.max(6, ...spots.map((p) => Math.abs(p.x))) + 4.5, back };
+    }
+    if (!head) { frontTree = null; drawFront(0); }
+    else if (sameFront && head.stage > frontTree.stage && !calm) {
+      // watered: rain on it, then it grows into its new size
+      frontTree.stage = head.stage;
+      growth = { from: shownStage, to: head.stage, start: performance.now() + 700 };
+      water();
+    } else {
+      frontTree = { id: head.id, seed: head.seed, stage: head.stage, spot: spots[0] };
+      growth = null;
+      drawFront(head.stage);
+    }
     frameShot();
     if (!started || calm) aim(1);
     dirty = true;
+  }
+
+  // Rain over the tree when it's watered: drops fall from above its crown and are gone at the ground.
+  const dropGeometry = new SphereGeometry(0.075, 8, 5).scale(1, 2.6, 1);
+  const dropMaterial = new MeshStandardMaterial({ color: '#4fb0ee', emissive: '#1d6fa8', emissiveIntensity: 0.35, roughness: 0.1, transparent: true, opacity: 0.9 });
+  const rain = new InstancedMesh(dropGeometry, dropMaterial, DROPS);
+  rain.frustumCulled = false;
+  rain.visible = false;
+  scene.add(rain);
+  let drops = [], rainStart = 0;
+  function water() {
+    if (calm || !frontTree) return;
+    const top = shapeOf(frontTree.seed).height * sizeAt(shownStage);
+    const reachOut = Math.max(0.5, 2.8 * sizeAt(shownStage));
+    const { x, z } = frontTree.spot;
+    drops = Array.from({ length: DROPS }, () => {
+      const a = Math.random() * Math.PI * 2, r = reachOut * Math.sqrt(Math.random());
+      return { x: x + Math.cos(a) * r, z: z + Math.sin(a) * r, y0: top + 1.6 + Math.random() * 1.8, delay: Math.random() * 1.5, speed: 2 + Math.random() * 1.5 };
+    });
+    rainStart = performance.now();
+    rain.visible = true;
+  }
+  function rainFrame(now) {
+    const t = (now - rainStart) / 1000;
+    let falling = 0;
+    drops.forEach((d, i) => {
+      const s = t - d.delay;
+      const y = s < 0 ? -1 : d.y0 - d.speed * s - 4.9 * s * s;
+      if (y > 0.04) { falling++; o.position.set(d.x, y, d.z); o.rotation.set(0, 0, 0); o.scale.setScalar(1); }
+      else { o.position.set(0, -10, 0); o.scale.setScalar(0); if (s < 0) falling++; }
+      o.updateMatrix();
+      rain.setMatrixAt(i, o.matrix);
+    });
+    rain.instanceMatrix.needsUpdate = true;
+    if (!falling) { rain.visible = false; drops = []; }
   }
 
   // Where the camera settles: far enough back that the whole wood fits across the picture, looking a little down
   // into it, past the class's tree at the front.
   let spread = { half: 10.5, back: 0 };
   function frameShot() {
+    if (focus) {
+      // the class's tree, a little from one side and from about a child's eye height, with room round it
+      const grown = frontTree ? shapeOf(frontTree.seed).height : 7;
+      const tall = Math.max(1.6, grown * sizeAt(shownStage) + 0.6); // the leaves reach a little past their stems
+      const look = new Vector3(0, tall * 0.5, 0);
+      const half = Math.tan((camera.fov * Math.PI) / 360);
+      const away = Math.max(4.6, (tall * 0.86) / half, (tall * 0.78) / (half * camera.aspect));
+      shot = { from: new Vector3(Math.sin(0.3) * away, Math.max(1.2, tall * 0.46), Math.cos(0.3) * away), look };
+      near.from.copy(shot.from).multiplyScalar(0.82);
+      near.look.copy(look);
+      return;
+    }
     const look = new Vector3(0, 3.1, spread.back * 0.4);
     const tall = Math.tan((camera.fov * Math.PI) / 360);
     const across = tall * camera.aspect;
@@ -330,11 +435,32 @@ export function createForest(canvas, { calm = false, place = () => {}, ready = (
 
   function tick(now) {
     frame = requestAnimationFrame(tick);
-    if (document.hidden || now - last < 30) return; // about 30 pictures a second is plenty
+    // about 30 pictures a second is plenty while something happens; 20 while the tree only sways in the wind
+    if (document.hidden || now - last < (growth || drops.length || !focus ? 30 : 50)) return;
     last = now;
     if (!started) started = now;
     const t = (now - started) / 1000;
-    if (!calm) {
+    if (growth && now >= growth.start) {
+      const p = Math.min(1, (now - growth.start) / GROW_MS);
+      // drawn again about fifteen times a second while it grows: plenty to look smooth, light on the computer
+      if (p >= 1 || now - grew > 66) { grew = now; drawFront(growth.from + (growth.to - growth.from) * easeInOut(p)); }
+      if (p >= 1) growth = null;
+      if (focus) frameShot();
+    }
+    if (drops.length) { rainFrame(now); dirty = true; }
+    if (!calm && focus) {
+      wind.value = t;
+      if (!moved || now - touched > 9000) {
+        // follow the tree as it grows, with a slow drift round it
+        moved = false;
+        const a = Math.sin((t / 46) * Math.PI * 2) * 0.22;
+        const off = shot.from.clone().sub(shot.look);
+        const goal = shot.look.clone().add(off.set(off.x * Math.cos(a) - off.z * Math.sin(a), off.y, off.x * Math.sin(a) + off.z * Math.cos(a)));
+        camera.position.lerp(goal, t < 0.5 ? 1 : 0.035);
+        controls.target.lerp(shot.look, t < 0.5 ? 1 : 0.05);
+      }
+      dirty = true;
+    } else if (!calm) {
       wind.value = t;
       if (!moved) {
         if (t < 3.6) aim(t / 3.6);
@@ -352,13 +478,14 @@ export function createForest(canvas, { calm = false, place = () => {}, ready = (
     if (!dirty) return;
     dirty = false;
     renderer.render(scene, camera);
-    showMarkers();
+    if (!focus) showMarkers();
     if (!shown) { shown = true; ready(); }
   }
   frame = requestAnimationFrame(tick);
 
   return {
     setTrees,
+    water,
     resize(w, h) {
       if (!w || !h) return;
       width = w; height = h;
@@ -374,9 +501,12 @@ export function createForest(canvas, { calm = false, place = () => {}, ready = (
     dispose() {
       cancelAnimationFrame(frame);
       clear();
+      dropAll(front);
+      front = [];
+      rain.dispose();
       controls.dispose();
       scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
-      for (const thing of [leafGeometry, blossomGeometry, plotGeometry, bark, soil, leafMaterial, blossomMaterial]) thing.dispose();
+      for (const thing of [leafGeometry, blossomGeometry, plotGeometry, bark, soil, leafMaterial, blossomMaterial, dropGeometry, dropMaterial]) thing.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
     },

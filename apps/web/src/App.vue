@@ -340,6 +340,7 @@ if (isProjector) {
     else if (m.type === 'blank') presenter.blank = !!m.on;
     else if (m.type === 'shade') presenter.shade = m.at;
     else if (m.type === 'spot') presenter.spot = m.at;
+    else if (m.type === 'ink') presenter.ink = Array.isArray(m.strokes) ? m.strokes : null;
     else if (m.type === 'close') window.close();
   });
 }

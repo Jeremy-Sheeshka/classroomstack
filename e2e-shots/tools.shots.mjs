@@ -5,9 +5,19 @@ import { tools } from '../apps/site/src/site.js';
 import { siteWebp, SITE_STYLE } from './webp.mjs';
 
 const selected = process.env.TOOLS?.split(',');
+// a made-up class for the tools that use the class list
+const CLASS = ['Ava', 'Ben', 'Chloé', 'Dev', 'Eli', 'Farah', 'Gus', 'Hana', 'Isla', 'Jonah', 'Kai', 'Leah', 'Mateo', 'Nora', 'Owen', 'Priya'];
+async function addClass(page, body) {
+  const add = body.getByRole('button', { name: 'Add students' });
+  if (!(await add.isVisible())) return;
+  await add.click();
+  await page.getByLabel('Student names, one per line').fill(CLASS.join('\n'));
+  await page.getByRole('button', { name: 'Save students' }).click();
+}
 test('site-tools', async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 750 });
-  for (const tool of tools.filter(t => !selected || selected.includes(t.type))) {
+  // the noise meter's picture has its own test (it listens to a stand-in microphone)
+  for (const tool of tools.filter(t => t.type !== 'noise-meter' && (!selected || selected.includes(t.type)))) {
     await page.goto(`/?solo=${tool.type}`);
     const body = page.locator('.solo-widget .widget-body');
     await expect(body.locator(':scope > :not(.wl)').first()).toBeVisible();
@@ -42,11 +52,41 @@ test('site-tools', async ({ page }) => {
       await body.getByLabel('Class size').fill('8');
       await body.getByLabel('Class size').press('Tab');
       for (let i = 0; i < 8; i++) {
-        await body.getByRole('button', { name: 'I’ve finished' }).click();
-        await page.waitForTimeout(1300); // past the pause between taps
+        await body.getByRole('button', { name: 'Water the tree' }).click();
+        await page.waitForTimeout(6200); // past the rest between taps
       }
     }
     if (tool.type === 'dice') await body.getByRole('button', { name: 'More dice' }).click();
+    if (tool.type === 'name-picker') {
+      await addClass(page, body);
+      await body.getByRole('button', { name: 'Spin' }).click();
+      await page.waitForTimeout(4800); // the wheel slows to a stop
+    }
+    if (tool.type === 'group-maker') {
+      await addClass(page, body);
+      await body.getByRole('button', { name: /^(Make groups|New groups)$/ }).click();
+      await page.waitForTimeout(600);
+    }
+    if (tool.type === 'word-guess') {
+      // a word under way: a few letters found and the snowman started
+      await body.getByRole('button', { name: 'Type a secret word' }).click();
+      await body.getByLabel('Secret word (hidden as you type)').fill('caribou');
+      await body.getByRole('button', { name: 'Start' }).click();
+      for (const ch of 'AEOZQ') await body.getByRole('button', { name: 'Guess ' + ch }).click();
+      await page.waitForTimeout(700);
+    }
+    if (tool.type === 'scoreboard') {
+      for (let i = 0; i < 3; i++) await body.getByRole('button', { name: 'Give a point to Team 1' }).click();
+      for (let i = 0; i < 5; i++) await body.getByRole('button', { name: 'Give a point to Team 2' }).click();
+    }
+    if (tool.type === 'hundreds-chart') await body.getByLabel('Count by').selectOption('5');
+    if (tool.type === 'webcam') {
+      // the stand-in document camera (playwright.shots.config.mjs), once its picture is playing
+      await body.locator('video.feed').waitFor({ timeout: 15000 });
+      await page.waitForFunction(() => { const v = document.querySelector('video.feed'); return v && v.readyState >= 2 && v.videoWidth > 0; }, null, { timeout: 15000 });
+      await page.waitForTimeout(500);
+    }
+    if (tool.type === 'text') await body.getByLabel('Text').fill('Which garden has more room to plant?');
     if (tool.type === 'base-ten') {
       // 234: two hundreds, three tens and four ones on the mat
       for (const [kind, n] of [[1, 2], [2, 3], [3, 4]]) for (let i = 0; i < n; i++) await body.locator('.tray-item').nth(kind).click();

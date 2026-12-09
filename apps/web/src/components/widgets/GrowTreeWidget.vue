@@ -1,13 +1,16 @@
 <script setup>
-// Grow a tree: the class grows a tree together. Each pupil taps "I've finished" when their work is done, and
-// the tree grows a little; when the whole class has finished, it blossoms. Every tree stays in the forest, so
-// the class can look back over a unit: the latest stand faintly behind today's tree, and the teacher's Forest
-// view shows them all. On the board the class only grows the tree. Nobody's name is kept: it counts finishers,
-// not who they were.
+// Grow a tree: the class grows a tree together. Each pupil taps "Water the tree" when their work is done: it
+// rains on the tree and it grows a little, slowly, over a few seconds; when the whole class has finished, it
+// blossoms. The button rests for a few seconds after each tap, so one pupil can't water it twice. The tree is
+// drawn in three dimensions (kit/forest3d.js) with the class's earlier trees behind it; a computer without a
+// graphics chip gets the flat drawing, which grows the same way. Every tree stays in the forest, so the class
+// can look back over a unit: the teacher's Forest view shows them all. On the board the class only grows the
+// tree. Nobody's name is kept: it counts finishers, not who they were.
 import { computed, inject, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useWidgetState } from '../../kit/widgetState.js';
 import { growTree, treeAt, newSeed, TREE_BOX } from '../../kit/tree.js';
 import { readableDay, today } from '../../kit/day.js';
+import { reducedMotion } from '../../data/prefs.js';
 import { t } from '../../kit/i18n.js';
 import TreeForest from './parts/TreeForest.vue';
 
@@ -29,22 +32,45 @@ const complete = computed(() => current.value.done >= size.value);
 const shapes = new Map();
 const shapeOf = (seed) => { if (!shapes.has(seed)) shapes.set(seed, growTree(seed)); return shapes.get(seed); };
 const stageOf = (tree) => Math.min(1, tree.done / size.value);
-const drawn = computed(() => treeAt(shapeOf(current.value.seed), stageOf(current.value)));
+// The flat drawing grows into its new size gradually too, a little while after the tap (as the rain falls).
+const GROW_MS = 3800;
+const shownStage = ref(stageOf(current.value));
+const raining = ref(false);
+let growFrame = 0, rainTimer = null;
+const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+watch(() => [current.value.id, stageOf(current.value)], ([id, stage], [oldId]) => {
+  cancelAnimationFrame(growFrame);
+  if (id !== oldId || stage <= shownStage.value || reducedMotion()) { shownStage.value = stage; return; }
+  raining.value = true;
+  clearTimeout(rainTimer);
+  rainTimer = setTimeout(() => { raining.value = false; }, 2600);
+  const from = shownStage.value, start = performance.now() + 600;
+  let drawnAt = 0;
+  const step = (now) => {
+    const p = Math.min(1, Math.max(0, (now - start) / GROW_MS));
+    if (p >= 1 || now - drawnAt > 50) { drawnAt = now; shownStage.value = from + (stage - from) * easeInOut(p); }
+    if (p < 1) growFrame = requestAnimationFrame(step);
+  };
+  growFrame = requestAnimationFrame(step);
+});
+onUnmounted(() => { cancelAnimationFrame(growFrame); clearTimeout(rainTimer); });
+const drawn = computed(() => treeAt(shapeOf(current.value.seed), shownStage.value));
 
 function update(patch) {
   s.trees = s.trees.map((x) => (x.id === current.value.id ? { ...x, ...patch } : x));
 }
-// A short pause after each tap, so one pupil's double tap counts once.
+// After each tap the button rests while the tree grows, so one pupil can't water it again and again.
+const COOLDOWN = 6000;
 const resting = ref(false);
 let restTimer = null;
 const said = ref('');
-function finished() {
+function watered() {
   if (resting.value || complete.value) return;
   const done = current.value.done + 1;
   update({ done });
   said.value = done >= size.value ? t('widgets.growTree.allDone') : t('widgets.growTree.count', { n: done, total: size.value });
   resting.value = true;
-  restTimer = setTimeout(() => { resting.value = false; }, 1200);
+  restTimer = setTimeout(() => { resting.value = false; }, COOLDOWN);
 }
 function undo() { if (current.value.done > 0) update({ done: current.value.done - 1 }); }
 function newTree() {
@@ -64,6 +90,7 @@ function setSize(event) {
 onUnmounted(() => clearTimeout(restTimer));
 
 const showControls = computed(() => !classFacing.value);
+const RAIN = Array.from({ length: 16 }, (_, i) => ({ i, x: 62 + ((i * 37) % 116), y: -10 - ((i * 23) % 40), delay: ((i * 7) % 16) / 10 }));
 // The ground runs the full width of the tool, whatever its shape: the picture widens to fit.
 const stage = ref(null);
 const aspect = ref(1.6);
@@ -131,7 +158,10 @@ const meadow = computed(() => {
     <p v-else class="gt-name">{{ nameOf(current) }}</p>
 
     <div v-if="showTree" class="gt-stage">
-      <div ref="stage" class="gt-picture">
+      <div v-if="!flat" class="gt-picture gt-3d" role="img" :aria-label="t('widgets.growTree.treeLabel', { name: nameOf(current), n: current.done, total: size })">
+        <TreeForest :trees="forest" focus :label="nameOf(current)" @unsupported="flat = true" />
+      </div>
+      <div v-else ref="stage" class="gt-picture">
       <svg class="gt-tree" :viewBox="`${wide.x} 0 ${wide.w} ${TREE_BOX.h}`" preserveAspectRatio="xMidYMax meet" role="img" :aria-label="t('widgets.growTree.treeLabel', { name: nameOf(current), n: current.done, total: size })">
         <g v-if="behind.length" class="gt-behind" aria-hidden="true">
           <path class="meadow" :d="meadow" />
@@ -146,11 +176,18 @@ const meadow = computed(() => {
         <g class="branches"><line v-for="(b, i) in drawn.branches" :key="i" :x1="b.x1" :y1="b.y1" :x2="b.x2" :y2="b.y2" :stroke-width="b.w" /></g>
         <g class="leaves"><ellipse v-for="(l, i) in drawn.leaves" :key="i" :cx="l.x" :cy="l.y" :rx="l.r" :ry="l.r * 0.62" :fill="l.fill" :transform="`rotate(${l.rot} ${l.x} ${l.y})`" /></g>
         <g class="blossoms"><circle v-for="(b, i) in drawn.blossoms" :key="i" :cx="b.x" :cy="b.y" :r="b.r" /></g>
+        <g v-if="raining" class="gt-rain" aria-hidden="true">
+          <path v-for="d in RAIN" :key="d.i" :d="`M${d.x} ${d.y} q-2.2 4.6 0 6.2 q2.2 -1.6 0 -6.2z`" :style="{ animationDelay: d.delay + 's' }" />
+        </g>
       </svg>
       </div>
       <div class="gt-foot">
         <p class="gt-count" aria-hidden="true">{{ complete ? t('widgets.growTree.allDone') : t('widgets.growTree.count', { n: current.done, total: size }) }}</p>
-        <button class="w-btn primary gt-done" :disabled="complete || resting" @click="finished">{{ t('widgets.growTree.finished') }}</button>
+        <button class="w-btn primary gt-done" :disabled="complete || resting" @click="watered">
+          <svg class="can" viewBox="0 0 32 24" aria-hidden="true"><path d="M7 9h13l-1.4 12H8.4z" /><path d="M20 12l8-5.5 1.6 1.6L21 16" /><path d="M10 9a4.5 4 0 0 1 8 0" fill="none" /><circle cx="29.4" cy="6.4" r="1" /></svg>
+          {{ t('widgets.growTree.water') }}
+          <span v-if="resting && !complete" class="gt-wait" :style="{ animationDuration: COOLDOWN + 'ms' }" aria-hidden="true"></span>
+        </button>
         <template v-if="showControls">
           <button class="w-btn" :disabled="!current.done" @click="undo">{{ t('widgets.growTree.undo') }}</button>
           <button class="w-btn" @click="newTree">{{ t('widgets.growTree.newTree') }}</button>
@@ -217,6 +254,14 @@ const meadow = computed(() => {
 .gt-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
 .gt-count { font: 700 clamp(13px, 4.2cqmin, 30px)/1.2 var(--font-head); font-variant-numeric: tabular-nums; margin-right: 4px; }
 .facing .gt-done { font-size: clamp(16px, 6cqmin, 40px); }
+.gt-done { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: .45em; }
+.can { width: 1.45em; height: 1.1em; flex: none; fill: currentColor; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+/* while it rests, a bar fills along the button's foot until it can be tapped again */
+.gt-wait { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: rgba(255, 255, 255, .85); transform-origin: left; animation: gt-wait linear both; }
+@keyframes gt-wait { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.gt-3d { position: relative; }
+.gt-rain path { fill: #7cc3f0; opacity: 0; animation: gt-drop 1.1s ease-in 2 both; }
+@keyframes gt-drop { 0% { transform: translateY(0); opacity: 0; } 12% { opacity: .9; } 100% { transform: translateY(150px); opacity: 0; } }
 /* the field: one strip of soil under every tree, each tree's name on it like a plant marker. A few trees stand
    as tall as the field; as more are planted they share the width, then the field scrolls. */
 .gt-field { flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; display: flex; container-type: size; --band: clamp(40px, 12cqmin, 76px); }
@@ -240,5 +285,5 @@ const meadow = computed(() => {
 .gt-graph meter::-moz-meter-bar { background: #5f8f40; }
 .gt-bar-count { font-variant-numeric: tabular-nums; font-size: 14px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .leaves ellipse, .branches line { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .leaves ellipse, .branches line { transition: none; } .gt-wait { animation: none; transform: none; } .gt-rain { display: none; } }
 </style>

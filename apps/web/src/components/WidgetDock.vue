@@ -1,16 +1,19 @@
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
+// The dock: the board's own tools first (a file or link, the pen, text), then the teacher's tools: the
+// ones they pinned, or else the ones they've put on boards most lately, then All tools.
 import WidgetIcon from './WidgetIcon.vue';
 import { WIDGETS, WIDGET_BY_TYPE } from '../widgets.js';
-import { CLASSROOM_GROUPS, isClassroomTool } from '@classroomstack/catalog';
+import { CLASSROOM_GROUPS, CLASSROOM_TOOLS, isClassroomTool } from '@classroomstack/catalog';
 import { repo } from '../data/repo.js';
 import { act } from '../data/status.js';
 import { useLive } from '../data/live.js';
 import { prefs } from '../data/prefs.js';
 import { toast } from '../data/status.js';
 import { t, tx } from '../kit/i18n.js';
-const props = defineProps({ present: { type: Array, default: () => [] } });
-const emit = defineEmits(['add', 'add-saved', 'resource']);
+// used: what's been put on boards lately ([{ type, createdAt }], newest first), read once when the stack opens
+const props = defineProps({ present: { type: Array, default: () => [] }, drawing: { type: Boolean, default: false }, used: { type: Array, default: () => [] } });
+const emit = defineEmits(['add', 'add-saved', 'resource', 'draw']);
 const expanded = ref(true);
 const moreOpen = ref(false);
 
@@ -37,13 +40,33 @@ watch(moreOpen, (open) => {
 });
 onUnmounted(() => { window.removeEventListener('keydown', onKey, true); window.removeEventListener('pointerdown', onDown, true); });
 
-const USUAL = WIDGETS.map((w) => w.type);
+// Always on the dock, as the board's own: Text (the pen and Add resource are buttons of their own).
+const BOARD_TOOLS = ['text'];
+const TEXT = WIDGET_BY_TYPE.text;
 const MOST = 16;
-const docked = computed(() => {
-  if (!Array.isArray(prefs.dock)) return USUAL;
-  const pins = prefs.dock.filter(isClassroomTool);
-  return prefs.dock.length && !pins.length ? USUAL : pins;
+// Before a teacher has used any, the dock offers the tools most teachers reach for first.
+const STARTERS = ['timer', 'name-picker', 'random-number', 'letter-grid', 'teaching-clock', 'participation'];
+const SHOWN = 6;
+// The tools used most lately, from what the board view read when the stack opened: the dock keeps that order
+// while the stack is open (a tool doesn't move under the teacher's hand mid-lesson), and reads it again next time.
+const usual = computed(() => {
+  const now = Date.now(), score = {};
+  for (const u of props.used) {
+    if (!isClassroomTool(u.type) || BOARD_TOOLS.includes(u.type)) continue;
+    const days = Math.max(0, (now - Date.parse(u.createdAt)) / 864e5) || 0;
+    score[u.type] = (score[u.type] || 0) + Math.pow(0.5, days / 14); // a tool used two weeks ago counts half
+  }
+  const ranked = Object.keys(score).sort((a, b) => score[b] - score[a]);
+  const chosen = [...ranked, ...STARTERS.filter((type) => !ranked.includes(type))].slice(0, SHOWN);
+  // in the catalogue's order, so a tool doesn't jump about as the counts change
+  return CLASSROOM_TOOLS.map((tool) => tool.type).filter((type) => chosen.includes(type));
 });
+const docked = computed(() => {
+  if (!Array.isArray(prefs.dock)) return usual.value;
+  const pins = prefs.dock.filter((type) => isClassroomTool(type) && !BOARD_TOOLS.includes(type));
+  return prefs.dock.length && !pins.length ? usual.value : pins;
+});
+const add = (wd) => emit('add', wd);
 const mainWidgets = computed(() => docked.value.map((type) => WIDGET_BY_TYPE[type]));
 // Tools keep their names on the dock while the names fit; when they don't (a narrow board, longer French
 // names), the dock shows icons, with the names as tooltips, until there's room again.
@@ -52,7 +75,7 @@ const crowded = ref(false);
 let namedWidth = 0;
 function fitNames() {
   const row = rowEl.value;
-  if (!row || mainWidgets.value.length <= 4) { crowded.value = false; return; }
+  if (!row) { crowded.value = false; return; }
   if (!crowded.value) {
     namedWidth = row.scrollWidth;
     if (row.scrollWidth > row.clientWidth + 1) crowded.value = true;
@@ -85,7 +108,7 @@ function togglePin(wd) {
   }
   setDock(list);
 }
-function pick(wd) { moreOpen.value = false; query.value = ''; emit('add', wd); }
+function pick(wd) { moreOpen.value = false; query.value = ''; add(wd); }
 const query = ref('');
 const groups = computed(() => {
   const q = query.value.trim().toLowerCase();
@@ -116,12 +139,20 @@ async function removeSaved(sw) {
   </button>
 
   <!-- toolbar version -->
-  <div v-else class="dock" :class="{ 'short-dock': mainWidgets.length <= 4, 'named-dock': mainWidgets.length > 4, crowded }">
+  <div v-else class="dock named-dock" :class="{ crowded }">
     <div ref="rowEl" class="dock-row">
       <button class="dock-tile dock-resource" :title="t('stack.addResource')" @click="emit('resource')">
         <WidgetIcon name="Briefcase" :size="22" /><span>{{ t('stack.addResource') }}</span>
       </button>
-      <button v-for="wd in mainWidgets" :key="wd.type" class="dock-tile" :class="{ present: isPresent(wd.type) }" :title="tx(wd.name)" :aria-label="t('dock.add', { name: tx(wd.name) })" @click="emit('add', wd)">
+      <button class="dock-tile dock-board dock-draw" :aria-pressed="drawing" :title="t('dock.drawHint')" @click="emit('draw')">
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M13.5 7.5l3 3"/><path d="M14 20h6" opacity=".55"/></svg>
+        <span>{{ t('stack.ink.draw') }}</span>
+      </button>
+      <button class="dock-tile dock-board" :class="{ present: isPresent('text') }" :title="tx(TEXT.description)" :aria-label="t('dock.add', { name: tx(TEXT.name) })" @click="add(TEXT)">
+        <WidgetIcon :name="TEXT.icon" :size="24" /><span>{{ tx(TEXT.name) }}</span>
+      </button>
+      <span class="dock-sep" aria-hidden="true"></span>
+      <button v-for="wd in mainWidgets" :key="wd.type" class="dock-tile" :class="{ present: isPresent(wd.type) }" :title="tx(wd.name)" :aria-label="t('dock.add', { name: tx(wd.name) })" @click="add(wd)">
         <WidgetIcon :name="wd.icon" :size="24" />
         <span>{{ tx(wd.name) }}</span>
       </button>

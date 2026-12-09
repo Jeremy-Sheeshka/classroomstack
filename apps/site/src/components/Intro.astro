@@ -1,26 +1,64 @@
 ---
-// The intro from Classroom Stack 1.0, with today's tools in its list and the elapsed-time lesson in place of
-// the old morning-meeting screen. The styles are in global.css (.intro-*).
-import { icon } from '../../../web/src/icons.js';
+// The intro from Classroom Stack 1.0, with today's tools in its list, then four short clips of the app in a
+// lesson (recorded from the app by npm run shots -- site-demos, with our own materials and made-up names).
+// The clips play only while they're on screen, muted, and each has a Pause button; with reduced motion
+// they wait for a press. The styles are in global.css (.intro-*, .demo-*).
+const DEMOS = [
+  { id: 'science', title: 'A video beside the notes', text: 'The video plays next to the notes sheet, and the pen fills it in as the class watches. Ink on a PDF stays on its page for next time.', alt: 'A stack presented on the board: a heating-matter video beside a notes sheet, with particles drawn into the sheet’s boxes with the pen.' },
+  { id: 'words', title: 'A word game against the clock', text: 'Students swipe words across the letters. At time’s up, the board shows how many words the class found, and the class best.', alt: 'The letter grid on the board: words swiped across the letters join the list, then time runs out and a new class best shows.' },
+  { id: 'tree', title: 'Water the tree', text: 'When a student finishes, they tap the button. It rains on the class’s tree and it grows a little. No names are kept.', alt: 'Grow a tree on the board: the class’s tree, with earlier trees behind it, gets rained on and grows.' },
+  { id: 'map', title: 'A map quiz for the class', text: 'Spin the name picker, and that student finds the province on the board. The map keeps score for the round.', alt: 'The Map of Canada quiz beside the name picker: the wheel picks a student, and the province asked for is found on the map.' },
+];
 ---
 <section class="intro" data-od-id="intro">
   <div class="container">
     <p class="intro-copy">
       Classroom Stack is the single screen your whole lesson runs on.
-      Teaching clock, number line, letter grid, dice, timer: every tool in one place,
+      Your handout, a video, the timer, the name picker, a map: every tool in one place,
       projected for the class. Set it up in minutes, teach without tab-juggling.
       It runs in your browser and keeps working offline.
     </p>
-    <div class="intro-shot reveal">
-      <img src="/clock-lesson.webp" width="1280" height="720" alt="The Teaching clock showing 3:10 beside a teacher’s question about a bus leaving twenty minutes after 2:50." loading="lazy" decoding="async" />
-      <div class="intro-card tl" aria-hidden="true">
-        <Fragment set:html={icon('Clock Face', 24)} />
-        <span>Teaching clock — 3:10</span>
-      </div>
-      <div class="intro-card br" aria-hidden="true">
-        <Fragment set:html={icon('Document', 24)} />
-        <span>Handout — At the bus stop</span>
-      </div>
+    <div class="demo-grid">
+      {DEMOS.map((d) => (
+        <figure class="demo reveal">
+          <div class="demo-frame">
+            <video src={`/demos/${d.id}.mp4`} poster={`/demos/${d.id}.webp`} width="1280" height="720" muted loop playsinline preload="none" aria-label={d.alt}></video>
+            <button class="demo-toggle" type="button" aria-pressed="false" data-play={`Play: ${d.title}`} data-pause={`Pause: ${d.title}`} aria-label={`Play: ${d.title}`}>
+              <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+              <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>
+            </button>
+          </div>
+          <figcaption><strong>{d.title}</strong> {d.text}</figcaption>
+        </figure>
+      ))}
     </div>
   </div>
 </section>
+
+<script>
+  // Each clip plays while it's on screen (and stops when it isn't), unless the visitor paused it or asks
+  // for less motion; the button plays and pauses it either way.
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const figure of document.querySelectorAll('.demo')) {
+    const video = figure.querySelector('video');
+    const button = figure.querySelector('.demo-toggle');
+    let held = calm; // paused by the visitor (or waiting for a press)
+    const show = (playing) => {
+      button.setAttribute('aria-pressed', String(playing));
+      button.setAttribute('aria-label', playing ? button.dataset.pause : button.dataset.play);
+      figure.classList.toggle('playing', playing);
+    };
+    video.addEventListener('play', () => show(true));
+    video.addEventListener('pause', () => show(false));
+    button.addEventListener('click', () => {
+      if (video.paused) { held = false; video.play().catch(() => {}); }
+      else { held = true; video.pause(); }
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting && !held) video.play().catch(() => {});
+        else if (!entry.isIntersecting && !video.paused) video.pause();
+      }, { threshold: 0.45 }).observe(video);
+    }
+  }
+</script>

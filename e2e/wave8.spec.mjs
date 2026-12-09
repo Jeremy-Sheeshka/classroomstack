@@ -173,11 +173,11 @@ test('Get to know you: speed friends with a minute each, emoji introductions, th
 test('Your own dock: take a tool off, it stays off after a reload, and go back to the usual ones', async ({ page }) => {
   await openSavedWidgetStack(page);
   const dock = page.locator('.dock-row');
-  // the usual dock is the four reviewed tools
+  // the usual dock: the tools used most lately, filled out with the ones most teachers reach for first
   for (const name of ['Random number', 'Teaching clock', 'Letter grid', 'Participation tracker']) await expect(dock.getByRole('button', { name: 'Add ' + name })).toBeVisible();
   await page.getByRole('button', { name: 'All tools' }).click();
   const all = page.getByRole('dialog', { name: 'All tools' });
-  await expect(all).toContainText('Pin the tools you use every day');
+  await expect(all).toContainText('The dock shows the tools you’ve used most lately');
   await all.getByRole('button', { name: 'Take Letter grid off the dock' }).click();
   await expect(dock.getByRole('button', { name: 'Add Letter grid' })).toHaveCount(0);
   await reopen(page);

@@ -1,26 +1,28 @@
 // Teacher workflows from the classroom tool review, starting at the public launcher.
 import { test, expect } from '@playwright/test';
 import { drag, restoreWorkspaceBackup, settle, widget } from './helpers.mjs';
+import { CLASSROOM_GROUPS } from '@classroomstack/catalog';
 
-const groups = { Games: ['random-number', 'dice', 'letter-grid'], Math: ['teaching-clock', 'number-line', 'fraction-strips', 'base-ten'], 'Your class': ['timer', 'participation', 'grow-tree'] };
+// the offered tools, by the heading of their group on the home screen
+const groups = Object.fromEntries(CLASSROOM_GROUPS.map((g) => [g.label, g.types]));
 const types = Object.values(groups).flat();
 async function launch(page, name) {
   await page.goto('/');
   await page.getByRole('link', { name, exact: true }).click();
 }
 
-test('the home screen offers the reviewed tools in three groups, on a phone and in French', async ({ page }) => {
+test('the home screen offers the reviewed tools in their groups, on a phone and in French', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto('/');
   const cards = page.locator('main a[href*="solo="]');
-  await expect(cards).toHaveCount(10);
+  await expect(cards).toHaveCount(types.length);
   for (const [name, expected] of Object.entries(groups)) {
     const group = page.getByRole('region', { name });
     expect(await group.locator('a[href*="solo="]').evaluateAll(links => links.map(a => new URL(a.href).searchParams.get('solo')))).toEqual(expected);
   }
   // every tool shows a picture of itself, and the pictures load (they load as they scroll into view)
   for (const img of await page.locator('main img').all()) await img.scrollIntoViewIfNeeded();
-  await expect.poll(() => page.locator('main img').evaluateAll(imgs => imgs.filter(i => i.complete && i.naturalWidth > 0).length), { timeout: 10000 }).toBe(10);
+  await expect.poll(() => page.locator('main img').evaluateAll(imgs => imgs.filter(i => i.complete && i.naturalWidth > 0).length), { timeout: 10000 }).toBe(types.length);
   await expect(page.locator('main input, main textarea, [role="dialog"]')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   await page.getByRole('button', { name: 'Français' }).click();
@@ -169,7 +171,7 @@ test('a saved agenda opens while discovery and new stacks offer only the reviewe
   await restoreWorkspaceBackup(page, async repo => {
     const { stack, screen } = await repo.stacks.create({ title: 'Friday reading' });
     await repo.widgets.add({ stackId: stack.id, screenId: screen.id, type: 'agenda', w: 480, h: 400, data: { title: 'Book buddies' } });
-    await repo.settings.update({ prefs: { dock: ['agenda', 'word-guess'] } });
+    await repo.settings.update({ prefs: { dock: ['agenda', 'crossword'] } });
   });
   await page.goto('/');
   await page.getByRole('link', { name: 'Saved stacks' }).click();
@@ -184,7 +186,7 @@ test('a saved agenda opens while discovery and new stacks offer only the reviewe
   expect((await buttons.evaluateAll(nodes => nodes.map(n => n.dataset.toolType))).sort()).toEqual([...types].sort());
   await page.keyboard.press('Escape');
   await page.keyboard.press('Control+k');
-  await page.getByRole('combobox').fill('Word guess');
+  await page.getByRole('combobox').fill('Crossword');
   await expect(page.getByRole('option')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Templates', exact: true }).first().click();
@@ -273,23 +275,26 @@ test('a teacher can reach New stack on a narrow phone without scrolling sideways
 });
 
 test('Grow a tree: the class finishes one by one, the tree blossoms, and the forest keeps it', async ({ page }) => {
+  test.setTimeout(75_000); // the button rests six seconds after each watering
   await launch(page, 'Grow a tree');
   const w = widget(page, 'grow-tree');
   await w.getByLabel('Class size').fill('3');
   await w.getByLabel('Class size').press('Tab');
   await w.getByLabel('What the class is growing').fill('Spelling, week 12');
   await w.getByLabel('What the class is growing').press('Tab');
-  const done = w.getByRole('button', { name: 'I’ve finished' });
+  const done = w.getByRole('button', { name: 'Water the tree' });
   await done.click();
   await expect(w.getByRole('status')).toHaveText('1 of 3 finished');
-  await expect(done).toBeDisabled(); // a double tap counts once
-  await expect(done).toBeEnabled();
+  await expect(done).toBeDisabled(); // it rests while the tree grows, so one pupil can't water it twice
+  await page.waitForTimeout(3000);
+  await expect(done).toBeDisabled();
+  await expect(done).toBeEnabled({ timeout: 6000 });
   await done.click();
-  await expect(done).toBeEnabled();
+  await expect(done).toBeEnabled({ timeout: 9000 });
   await done.click();
   await expect(w.locator('.gt-count')).toHaveText('The whole class finished!');
   await expect(done).toBeDisabled();
-  await expect(w.locator('.blossoms circle').first()).toBeAttached();
+  await expect(w.locator('.blossoms circle').first()).toBeAttached({ timeout: 9000 }); // once it has grown
   // a new tree; the first stays in the field, and no names are kept anywhere
   await w.getByRole('button', { name: 'New tree' }).click();
   await w.getByRole('button', { name: 'Forest' }).click();
@@ -301,12 +306,45 @@ test('Grow a tree: the class finishes one by one, the tree blossoms, and the for
   // projected: the class only grows its tree, whichever view the teacher left open; no forest, no controls
   await page.locator('.solo-bar').getByRole('button', { name: /full screen/i }).click();
   const board = widget(page, 'grow-tree');
-  await expect(board.getByRole('button', { name: 'I’ve finished' })).toBeVisible();
+  await expect(board.getByRole('button', { name: 'Water the tree' })).toBeVisible();
   await expect(board.locator('.gt-plot')).toHaveCount(0);
   await expect(board.getByRole('button', { name: 'New tree' })).toHaveCount(0);
   await expect(board.getByRole('button', { name: 'Forest' })).toHaveCount(0);
   await expect(board.getByLabel('Class size')).toHaveCount(0);
   await page.evaluate(() => document.exitFullscreen());
+});
+
+test('the letter grid: a round of the length chosen, then the count, and the class best kept for that length', async ({ page }) => {
+  await page.clock.install();
+  await restoreWorkspaceBackup(page, async repo => {
+    const { stack, screen } = await repo.stacks.create({ title: 'Word hunt' });
+    await repo.widgets.add({ stackId: stack.id, screenId: screen.id, type: 'letter-grid', w: 900, h: 560,
+      data: { letters: ['R', 'O', 'P', 'E', 'A', 'Qu', 'I', 'N', 'T', 'S', 'L', 'D', 'M', 'E', 'C', 'K'] } });
+  });
+  await page.getByRole('button', { name: 'My stacks', exact: true }).first().click();
+  await page.locator('.deck-card').first().click();
+  const w = widget(page, 'letter-grid');
+  const word = w.getByRole('textbox', { name: 'A word the class found' });
+  await w.locator('.round select').selectOption('1');
+  await w.getByRole('button', { name: 'Start 1-minute timer' }).click();
+  for (const x of ['squid', 'pine']) { await word.fill(x); await word.press('Enter'); }
+  await page.clock.fastForward('01:02');
+  await expect(w.locator('.result')).toContainText('Time’s up! The class found 2 words.');
+  await expect(w.locator('.result')).toContainText('A new class best!');
+  // another round with fewer words: the best stays, and says so
+  await w.getByRole('button', { name: 'Remove PINE' }).click();
+  await w.getByRole('button', { name: 'Remove SQUID' }).click();
+  await w.getByRole('button', { name: 'Start 1-minute timer' }).click();
+  await expect(w.locator('.result')).toHaveCount(0);
+  await word.fill('rope');
+  await word.press('Enter');
+  await page.clock.fastForward('01:02');
+  await expect(w.locator('.result')).toContainText('Time’s up! The class found 1 word.');
+  await expect(w.locator('.result')).toContainText('Class best for 1 min: 2 words');
+  // a different length of round has a best of its own
+  await w.locator('.round select').selectOption('3');
+  await expect(w.locator('.best-line')).toHaveCount(0);
+  await expect(w.getByRole('button', { name: 'Start 3-minute timer' })).toBeVisible();
 });
 
 test('the letter grid lists the words the class finds, each checked against the grid', async ({ page }) => {

@@ -356,7 +356,6 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
 .hero-tile > svg, .hero-snip-logo > svg{ position: relative; z-index: 1; width: 62%; height: 62%; color: #fff; overflow: visible; }
 .hero-tile > svg [fill]:not([fill="none"]):not([fill="currentColor"]),
 .hero-snip-logo > svg [fill]:not([fill="none"]):not([fill="currentColor"]){ fill: rgba(255,255,255,0.3); }
-.intro-card > svg{ flex: none; width: 24px; height: 24px; color: var(--ink); overflow: visible; }
 
 /* Vivid palette — balanced warm/cool set */
 .hero-tile--blue{ --tile:#2B5CE6; }
@@ -461,24 +460,19 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
   color: var(--ink);
 }
 .intro-copy b{ font-weight: 500; }
-.intro-shot{
-  position: relative; max-width: 1000px; margin: 48px auto 0;
-}
-.intro-shot img{
-  width: 100%; height: auto; border-radius: 26px; border: 1px solid var(--border);
-  box-shadow: 0 30px 80px -30px rgba(17,17,17,0.28);
-}
-.intro-card{
-  position: absolute; z-index: 2;
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 18px; padding: 14px 18px;
-  display: flex; align-items: center; gap: 10px;
-  box-shadow: 0 2px 6px rgba(17,17,17,0.05), 0 16px 40px rgba(17,17,17,0.12);
-  font-size: 14px; font-weight: 500;
-}
-.intro-card img{ width: 24px; height: 24px; box-shadow: none; border: none; border-radius: 0; }
-.intro-card.tl{ top: 26px; left: -24px; }
-.intro-card.br{ bottom: 30px; right: -18px; }
+/* the clips of the app in a lesson, two by two */
+.demo-grid{ max-width: 1040px; margin: 48px auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px 24px; }
+.demo{ margin: 0; display: grid; gap: 12px; align-content: start; }
+.demo-frame{ position: relative; border-radius: 20px; overflow: hidden; border: 1px solid var(--border); background: #e9ecef; box-shadow: 0 30px 80px -34px rgba(17,17,17,0.3); }
+.demo video{ display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.demo-toggle{ position: absolute; right: 12px; bottom: 12px; width: 42px; height: 42px; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgba(17,17,17,0.72); color: #fff; cursor: pointer; }
+.demo-toggle:hover{ background: rgba(17,17,17,0.88); }
+.demo-toggle:focus-visible{ outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px var(--ink); }
+.demo-toggle svg{ width: 18px; height: 18px; fill: currentColor; }
+.demo-toggle .i-pause, .demo.playing .demo-toggle .i-play{ display: none; }
+.demo.playing .demo-toggle .i-pause{ display: block; }
+.demo figcaption{ font-size: 15.5px; line-height: 1.5; color: var(--muted); max-width: 62ch; }
+.demo figcaption strong{ display: block; color: var(--ink); font: 600 1.1rem/1.3 var(--font-head); letter-spacing: -0.01em; margin-bottom: 2px; }
 
 /* ---------- meet the stack (widgets) ---------- */
 .meet-stack{ padding: 88px 0; }
@@ -752,7 +746,6 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
   }
   .nav-inner.open .nav-links a{ color: var(--ink); font-size: 16px; padding: 10px 14px; border-radius: 12px; }
   .nav-inner.open .nav-links .nav-links-signin{ display: block; }
-  .intro-card{ display: none; }
 }
 @media (min-width: 768px){
   .hero-overlay{ display: block; }
@@ -766,7 +759,7 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
 @media (max-width: 640px){
   .widget-grid{ grid-template-columns: repeat(2, 1fr); }
   .footer-line{ flex-direction: column; align-items: flex-start; }
-  .intro-shot{ margin: 32px auto 0; }
+  .demo-grid{ grid-template-columns: 1fr; margin: 32px auto 0; }
 }
 
 /* The tools' icons (from the app's glyphs): outlines in the text colour over a soft fill. */

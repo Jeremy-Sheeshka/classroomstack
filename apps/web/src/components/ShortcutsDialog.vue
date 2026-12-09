@@ -8,8 +8,8 @@ useDialogFocus(dialogCard);
 const emit = defineEmits(['close']);
 const GROUPS = [
   { title: t('shortcuts.everywhere'), keys: [[`${mod} + K  or  /`, t('shortcuts.find')], [`${mod} + Z`, t('shortcuts.undo')], [`${mod} + Shift + Z`, t('shortcuts.redo')], ['?', t('shortcuts.help')]] },
-  { title: t('shortcuts.onScreen'), keys: [['Delete', t('shortcuts.deleteWidget')], [`${mod} + D`, t('shortcuts.duplicateWidget')], [t('shortcuts.arrowKeys'), t('shortcuts.nudge')], ['+ / −', t('shortcuts.resize')], ['Esc', t('shortcuts.deselect')]] },
-  { title: t('shortcuts.presenting'), keys: [[t('shortcuts.rightOrSpace'), t('shortcuts.nextScreen')], ['←', t('shortcuts.previousScreen')], ['B', t('shortcuts.chime')], ['S', t('shortcuts.shade')], ['L', t('shortcuts.spotlight')], ['1 – 9', t('shortcuts.quickTimer')], ['0', t('shortcuts.stopTimer')], ['Esc', t('shortcuts.stop')]] },
+  { title: t('shortcuts.onScreen'), keys: [['Delete', t('shortcuts.deleteWidget')], [`${mod} + D`, t('shortcuts.duplicateWidget')], [t('shortcuts.arrowKeys'), t('shortcuts.nudge')], ['+ / −', t('shortcuts.resize')], ['D', t('shortcuts.draw')], ['Esc', t('shortcuts.deselect')]] },
+  { title: t('shortcuts.presenting'), keys: [[t('shortcuts.rightOrSpace'), t('shortcuts.nextScreen')], ['←', t('shortcuts.previousScreen')], ['B', t('shortcuts.chime')], ['D', t('shortcuts.draw')], ['S', t('shortcuts.shade')], ['L', t('shortcuts.spotlight')], ['1 – 9', t('shortcuts.quickTimer')], ['0', t('shortcuts.stopTimer')], ['Esc', t('shortcuts.stop')]] },
 ];
 </script>
 

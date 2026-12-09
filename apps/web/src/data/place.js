@@ -35,6 +35,16 @@ export async function resolveTeachingScreen(saved, source = repo) {
   return screen ? { stack, screen, isFirst: screen.id === screens[0].id } : null;
 }
 
+const isVideoLink = (url) => /^https?:\/\/([\w-]+\.)*(youtube\.com\/(watch\?|embed\/|shorts\/)|youtu\.be\/|vimeo\.com\/(video\/)?\d)/i.test(url || '');
+
+/** A short name for a link in the Library: its site and path (www. dropped), e.g. "youtube.com/watch". */
+export function linkName(url) {
+  try {
+    const u = new URL(url);
+    return (u.hostname.replace(/^www\./, '') + (u.pathname.length > 1 ? decodeURI(u.pathname).replace(/\/$/, '') : '')).slice(0, 120);
+  } catch { return String(url).slice(0, 120); }
+}
+
 /** The widget (type and data) that shows a file, or null if it can only be opened. */
 export async function widgetFor(doc) {
   const kind = kindOf(doc);
@@ -43,7 +53,10 @@ export async function widgetFor(doc) {
   if (kind === 'pdf') return { type: 'pdf', data: { fileId: doc.id } };
   if (kind === 'audio') return { type: 'music', data: { files: [doc.id], source: 'files' } };
   if (kind === 'video') return { type: 'video', data: { fileId: doc.id, url: '' } };
-  if (kind === 'link') return { type: 'link', data: { url: doc.url, title } };
+  // a YouTube or Vimeo link plays where it's shown, beside the sheet; any other website shows inside
+  // the screen (the Website tool), with a way to open it in a tab of its own if the site won't allow that
+  if (kind === 'link' && isVideoLink(doc.url)) return { type: 'video', data: { url: doc.url } };
+  if (kind === 'link') return { type: 'embed', data: { url: doc.url } };
   if (/\.(url|webloc|desktop|gdoc|gslides|gsheet)$/i.test(doc.name)) {
     const url = parseLinkFile(doc.name, new TextDecoder().decode(await fileBytes(doc)));
     return url ? { type: 'link', data: { url, title } } : null;

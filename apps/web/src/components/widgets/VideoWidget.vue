@@ -1,7 +1,7 @@
 <script setup>
 // Video: YouTube (privacy-enhanced player), Vimeo, a direct video link, or a video file from the Library.
 // More links make a list of videos to go through, one after another.
-import { ref, computed } from 'vue';
+import { ref, computed, inject } from 'vue';
 import { useWidgetState } from '../../kit/widgetState.js';
 import { useFile } from '../../kit/fileUrl.js';
 import { pickFile } from '../../data/ui.js';
@@ -9,6 +9,8 @@ import { reconnect } from '../../data/library.js';
 import LinkPrompt from '../../kit/LinkPrompt.vue';
 import { t } from '../../kit/i18n.js';
 const props = defineProps({ widget: Object });
+// In front of the class the video has the whole widget: the buttons for changing it are for the teacher's desk.
+const classFacing = inject('classFacing', false);
 const s = useWidgetState(props, { url: '', fileId: null, playlist: [], at: 0 });
 const list = computed(() => (s.playlist.length ? s.playlist : s.url ? [s.url] : []));
 const adding = ref(false);
@@ -37,20 +39,20 @@ const embed = computed(() => {
   <div v-else-if="s.fileId" class="vid">
     <video v-if="file.url.value" :src="file.url.value" controls playsinline></video>
     <div v-else-if="file.reconnect.value" class="w-fill on-dark"><span>{{ t('widgets.media.reconnectHelp') }}</span><button class="w-btn primary" @click="doReconnect">{{ t('widgets.media.reconnect') }}</button></div>
-    <button class="w-btn change" @click="s.fileId = null">{{ t('widgets.media.change') }}</button>
+    <button v-if="!classFacing" class="w-btn change" @click="s.fileId = null">{{ t('widgets.media.change') }}</button>
   </div>
   <div v-else class="vid">
     <video v-if="direct" :src="s.url" controls playsinline></video>
     <iframe v-else-if="embed" :src="embed" :title="t('widgets.video.title')" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <div v-else class="w-fill"><div class="w-muted">{{ t('widgets.video.bad') }}</div></div>
-    <button class="w-btn change" @click="startOver">{{ t('widgets.video.change') }}</button>
-    <div class="list-bar">
+    <button v-if="!classFacing" class="w-btn change" @click="startOver">{{ t('widgets.video.change') }}</button>
+    <div v-if="!classFacing || list.length > 1" class="list-bar">
       <template v-if="list.length > 1">
         <button class="w-btn round" :aria-label="t('widgets.video.previous')" @click="go(-1)">‹</button>
         <span class="pos">{{ t('widgets.video.position', { n: s.at + 1, total: list.length }) }}</span>
         <button class="w-btn round" :aria-label="t('widgets.video.next')" @click="go(1)">›</button>
       </template>
-      <button class="w-btn" @click="adding = true">{{ t('widgets.video.addAnother') }}</button>
+      <button v-if="!classFacing" class="w-btn" @click="adding = true">{{ t('widgets.video.addAnother') }}</button>
     </div>
     <div v-if="adding" class="adding">
       <LinkPrompt :label="t('widgets.video.prompt')" :placeholder="t('widgets.video.placeholder')" @save="addLink" />

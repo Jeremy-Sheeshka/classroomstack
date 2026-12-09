@@ -4,7 +4,8 @@
 import { ref, computed, watch } from 'vue';
 import LibraryBrowser from './LibraryBrowser.vue';
 import { ui } from '../data/ui.js';
-import { addFiles } from '../data/library.js';
+import { addFiles, addLink } from '../data/library.js';
+import { linkName } from '../data/place.js';
 import { t } from '../kit/i18n.js';
 import { useDialogFocus } from '../kit/dialogFocus.js';
 
@@ -29,6 +30,28 @@ function toggle(doc) {
   else if (!full.value) chosen.value = [...chosen.value, doc];
 }
 function pick(doc) { if (req.value.multiple) toggle(doc); else done(doc); }
+// A link pasted here (where links are wanted) is kept in the Library too, so it's there to use again:
+// a YouTube or Vimeo link then plays as a video, and any other website shows inside the screen.
+const takesLinks = computed(() => !!req.value?.kinds?.includes('link') && !req.value.multiple);
+const link = ref('');
+async function fromLink() {
+  let url = link.value.trim();
+  if (!url) return;
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) url = 'https://' + url;
+  let name;
+  try {
+    // a web address has no spaces, and a host with a dot in it (or a computer on the school network by its address)
+    if (/\s/.test(url)) throw new Error('spaces');
+    const u = new URL(url);
+    if (!/^https?:$/.test(u.protocol) || !/(\.[a-z0-9-]+$)|^localhost$|^\d{1,3}(\.\d{1,3}){3}$|^\[[0-9a-f:]+\]$/i.test(u.hostname)) throw new Error('not a web address');
+    name = linkName(u.href);
+  } catch { linkBad.value = true; return; }
+  const doc = await addLink(name, url);
+  link.value = '';
+  if (doc) done(doc);
+}
+const linkBad = ref(false);
+watch(link, () => { linkBad.value = false; });
 async function fromComputer(e) {
   const request = req.value;
   const files = [...(e.target.files || [])];
@@ -52,6 +75,12 @@ async function fromComputer(e) {
         </div>
         <input ref="input" type="file" hidden :accept="accept" :multiple="req.multiple" :aria-label="t('library.fromComputer')" @change="fromComputer" />
       </div>
+      <form v-if="takesLinks" class="link-form" @submit.prevent="fromLink">
+        <label for="picker-link">{{ t('library.pasteLink') }}</label>
+        <input id="picker-link" v-model="link" class="w-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" :aria-invalid="linkBad" :aria-describedby="linkBad ? 'picker-link-bad' : undefined" />
+        <button class="btn-ghost" type="submit" :disabled="!link.trim()">{{ t('library.useLink') }}</button>
+        <span v-if="linkBad" id="picker-link-bad" class="link-bad" role="alert">{{ t('library.linkBad') }}</span>
+      </form>
       <div class="tc-modal-body">
         <LibraryBrowser :kinds="req.kinds" :exts="req.exts" :selected="req.multiple ? chosen.map((d) => d.id) : null" picking @pick="pick" />
       </div>
@@ -68,6 +97,10 @@ async function fromComputer(e) {
 .picker-card { max-width: 980px; width: 100%; height: min(720px, calc(100vh - 40px)); height: min(720px, calc(100dvh - 40px)); }
 .picker-card .tc-modal-body { flex: 1; min-height: 0; overflow: auto; }
 .head-actions { display: flex; align-items: center; gap: 10px; }
+.link-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+.link-form label { font-weight: 650; font-size: 14px; }
+.link-form .w-input { flex: 1 1 260px; min-width: 0; font-size: 14px; padding: 8px 10px; }
+.link-bad { flex-basis: 100%; color: var(--red-ink, #B42318); font-size: 13px; }
 .picker-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--line); }
 .picker-foot .w-muted { margin-right: auto; font-size: 14px; }
 </style>

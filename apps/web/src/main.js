@@ -43,7 +43,10 @@ window.addEventListener('error', (e) => {
 });
 // After a new version goes live, a page opened before it can ask for a part of the app that the new
 // version replaced. Load the page once more so it picks up the new version (once per tab).
+// Offline, a reload can't fetch anything (it would end on the browser's offline page): the tool that couldn't
+// load says so instead, and everything already open keeps working.
 window.addEventListener('vite:preloadError', (event) => {
+  if (navigator.onLine === false) return;
   const key = 'classroomstack.reloadedForNewVersion';
   try {
     if (sessionStorage.getItem(key)) return; // already tried in this tab: let the error show

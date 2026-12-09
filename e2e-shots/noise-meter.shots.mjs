@@ -20,4 +20,5 @@ test('noise meter site-tools', async ({ page }) => {
   await page.mouse.move(1, 1);
   await page.waitForTimeout(12_000); // a stretch of graph
   writeFileSync('apps/site/public/tools/noise-meter.webp', await siteWebp(page));
+  writeFileSync('apps/web/public/tools/noise-meter.webp', await siteWebp(page, { width: 480, height: 300, quality: 0.78 }));
 });
