@@ -81,7 +81,9 @@ The owner's direction for this round (8 December): usability first. Offer only t
   - The board gets See our forest and Back to our tree buttons.
 - **`skills/build-a-tool/SKILL.md` and `AGENTS.md`:** steps a teacher's own AI assistant can follow in their copy, to build a tool that fits, change one, bring in another teacher's tool or share theirs. The README and `docs/build-a-tool.md` point to them.
 - **Words updated to match:** the README, the design principles, the catalogue descriptions (English and French), the home page's one-liners, and the site's Why, compare and Grow a tree sections.
-- **Checks:** `verify:quick` green, and the full laptop e2e suite run before pushing.
+- **Checks:** `verify:quick` green. The full laptop e2e suite ran before pushing, and the seven failures it found are fixed: tests that expected the turns view with names, and the letter grid's new size beside a PDF, so 680 × 500. The overflow shots pass in English and French, and the budgets pass: three.js is the largest chunk at 138 KB gzip, and the offline copy is 2.2 of 2.5 MB.
+- **`f2b6670`:** only one done list is open at a time. The desk's closes while the tracker is presented, because two copies of the list each saved over the other's taps, and reading the data directly lost a tap in quick succession.
+- **Deployed by Claude at the owner's request** ("deploy when green"; `f2b6670`, CI passing first): staging, then production. The live checks passed: 19 site pages, the free app, the headers and the browser. A live browser check of the new word list, done list and 3D forest found no errors.
 
 ## Current work · 7 December 2026
 
@@ -150,7 +152,7 @@ The entries below record earlier design and launch decisions for provenance. Use
 - **Parity** (`node scripts/check-parity.mjs --list`, 2026-12-08): 236/236 competitor features (ClassroomScreen, TeacherStack, Lesson Launchpad, Gynzy and TeacherScreen) covered by stable work.
 - **Partly done:**
   - K06: `useWidgetState` saves after 120 ms, flushes when the page hides, copies with `plain()`, ignores saved values of the wrong kind (`kit/conform.js`), and brings older saved data up to date with versioned migrations (W5-14).
-- **Next up (2026-12-08, evening):** nothing that doesn't need the owner; the launch check is 20/20 and the live site and app run `4b15e30` with no errors in the browser. The owner records the course presentation (the kit's `HANDOFF.md`, outside the repo). After the course: a pilot with colleagues (O13), the French review (O15), O16, and the hosted service (O03, O04, O06, O07, O17).
+- **Next up (2026-12-08, late evening):** nothing that doesn't need the owner. The live site and app run `f2b6670`, with no errors in the browser. The owner records the course presentation (the kit's `HANDOFF.md`, outside the repo). After the course: a pilot with colleagues (O13), the French review (O15), O16, and the hosted service (O03, O04, O06, O07, O17).
 - **Blocked on owner:** none yet (see **Owner actions**).
 - **Gotchas for a fresh session:**
   - Build the web app with `npm run build -w apps/web`. `npx vite build apps/web` from the root fails, because Rollup inputs are relative to the current folder.
