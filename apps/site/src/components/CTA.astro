@@ -100,7 +100,7 @@ const far   = ring(12, 'far',    34, 7, COLOR_OFF.far, 24);
 
   <div class="orbit-center">
     <h3 class="orbit-title">Start your classroom stack</h3>
-    <a class="btn btn-primary orbit-start" href={APP} data-od-id="cta-galaxy">Start free</a>
+    <a class="btn btn-primary orbit-start" href={APP} data-od-id="cta-galaxy">Open classroom tools</a>
     <p class="orbit-note">No account needed. Your work stays in your browser.</p>
   </div>
 
@@ -109,6 +109,8 @@ const far   = ring(12, 'far',    34, 7, COLOR_OFF.far, 24);
 </section>
 
 <style>
+  /* Room above the band, so the rings' upper half spills over open space, not the tools' descriptions. */
+  .people-orbit { margin-top: clamp(96px, 16vw, 240px); }
   .orbit-start { margin-top: 18px; }
   .orbit-note { margin-top: 12px; color: var(--muted); font-size: 14px; }
 </style>

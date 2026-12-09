@@ -58,6 +58,13 @@ The owner's direction for this round (8 December): usability first. Offer only t
 - **Live now:** both deploys passed the live checks. A browser sweep found no errors on any page in the sitemap, the ten tools, the tools page, the workspace or the join page.
 - **Owner action, optional:** purge Cloudflare's cache once (Caching → Configuration → Purge Everything) to clear the unused bad copy. Nothing depends on it.
 
+**The site's home page (8 December, evening, asked for by the owner):**
+- The owner preferred the 1.0 home page's look (the tools floating in around "Classroom Stack" as the page loads) and most of its wording, and wanted to keep the newer call to action, the simple nav and the tools page.
+- **Back from 1.0:** the floating hero (the same positions, timings and fly-in; its styles had stayed in `global.css`), "Plan. Stack. Teach.", the intro ("the single screen your whole lesson runs on", now with today's tools and the elapsed-time lesson picture), "A stack of tools, not a pile of tabs." over the tool pictures, and the closing orbit band ("Start your classroom stack").
+- **Kept from 8 December:** the nav, the hero's buttons (Open my stacks, Try the teaching clock), How a lesson comes together, What's different, Grow a tree and the tool pictures. The band's button reads Open classroom tools.
+- **Changed so it stays true:** the floating tiles show the ten tools (their own app icons, drawn white) and a teacher's files (PDF, picture, document), with no Pro or School plans, Morning meeting or 135 tools. "Your day runs on" became "your lessons run on".
+- **Checks:** `check-site` PASS (20 pages), `verify:quick` green, no console errors at 1440, 1024 and 390 px; with reduced motion everything shows in place.
+
 ## Current work · 7 December 2026
 
 The ETEC 534 video is ready to record (studio at `~/Desktop/ubc/etec-534/final-project/video`, port 8534; its three demo clips were recorded from this working tree by `video/demo-tools/record-demo.cjs`). Changes made for it, each tested in a browser:

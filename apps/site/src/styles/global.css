@@ -352,6 +352,11 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
 .hero-tile::before{ content:''; position:absolute; inset:0; border-radius:inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22), inset 0 -10px 20px rgba(17,17,17,0.10); }
 .hero-tile img{ width: 100%; height: 100%; object-fit: contain; position:relative; z-index:1; }
 .hero-tile::after{ content:''; position:absolute; inset:0; border-radius:inherit; background: radial-gradient(120% 120% at 30% 20%, rgba(255,255,255,0.22) 0, rgba(255,255,255,0) 55%); z-index:0; }
+/* Today's tools on the floating tiles and card logos: the app's own icons, drawn white like the glyph icons. */
+.hero-tile > svg, .hero-snip-logo > svg{ position: relative; z-index: 1; width: 62%; height: 62%; color: #fff; overflow: visible; }
+.hero-tile > svg [fill]:not([fill="none"]):not([fill="currentColor"]),
+.hero-snip-logo > svg [fill]:not([fill="none"]):not([fill="currentColor"]){ fill: rgba(255,255,255,0.3); }
+.intro-card > svg{ flex: none; width: 24px; height: 24px; color: var(--ink); overflow: visible; }
 
 /* Vivid palette — balanced warm/cool set */
 .hero-tile--blue{ --tile:#2B5CE6; }

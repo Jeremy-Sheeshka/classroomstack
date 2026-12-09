@@ -1,0 +1,26 @@
+---
+// The intro from Classroom Stack 1.0, with today's tools in its list and the elapsed-time lesson in place of
+// the old morning-meeting screen. The styles are in global.css (.intro-*).
+import { icon } from '../../../web/src/icons.js';
+---
+<section class="intro" data-od-id="intro">
+  <div class="container">
+    <p class="intro-copy">
+      Classroom Stack is the single screen your whole lesson runs on.
+      Teaching clock, number line, letter grid, dice, timer: every tool in one place,
+      projected for the class. Set it up in minutes, teach without tab-juggling.
+      It runs in your browser and keeps working offline.
+    </p>
+    <div class="intro-shot reveal">
+      <img src="/clock-lesson.webp" width="1280" height="720" alt="The Teaching clock showing 3:10 beside a teacher’s question about a bus leaving twenty minutes after 2:50." loading="lazy" decoding="async" />
+      <div class="intro-card tl" aria-hidden="true">
+        <Fragment set:html={icon('Clock Face', 24)} />
+        <span>Teaching clock — 3:10</span>
+      </div>
+      <div class="intro-card br" aria-hidden="true">
+        <Fragment set:html={icon('Document', 24)} />
+        <span>Handout — At the bus stop</span>
+      </div>
+    </div>
+  </div>
+</section>

@@ -6,7 +6,12 @@ import { toolPicture, openTool } from '../site.js';
 <section class="meet-stack" id="features" data-od-id="meet-the-stack">
   <div class="container">
     <div class="section-label reveal">
-      <h2>Choose a tool</h2>
+      <span class="eyebrow">Meet the stack</span>
+      <h2>A stack of tools, not a pile of tabs.</h2>
+      <p class="lede">
+        Every tool lives on one screen. Project it, tap what you need, and teach.
+        No juggling five different apps or a wall of browser tabs.
+      </p>
     </div>
     {CLASSROOM_GROUPS.map((group) => (
       <div class="tool-group reveal">
@@ -24,11 +29,13 @@ import { toolPicture, openTool } from '../site.js';
         </ul>
       </div>
     ))}
+    <p class="see-all reveal"><a href="/tools/" class="btn btn-secondary">See every tool</a></p>
   </div>
 </section>
 
 <style>
   .tool-group + .tool-group { margin-top: 36px; }
+  .see-all { text-align: center; margin-top: 40px; }
   .tool-group h3 { font: 600 19px/1.2 var(--font-head); color: var(--ink); margin: 0 0 14px; }
   .tool-pictures { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 26px 22px; }
   .tool-pictures a { display: grid; gap: 8px; color: var(--ink); text-decoration: none; border-radius: 10px; }
