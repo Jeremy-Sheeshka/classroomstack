@@ -64,6 +64,7 @@ The owner's direction for this round (8 December): usability first. Offer only t
 - **Kept from 8 December:** the nav, the hero's buttons (Open my stacks, Try the teaching clock), How a lesson comes together, What's different, Grow a tree and the tool pictures. The band's button reads Open classroom tools.
 - **Changed so it stays true:** the floating tiles show the ten tools (their own app icons, drawn white) and a teacher's files (PDF, picture, document), with no Pro or School plans, Morning meeting or 135 tools. "Your day runs on" became "your lessons run on".
 - **Checks:** `check-site` PASS (20 pages), `verify:quick` green, no console errors at 1440, 1024 and 390 px; with reduced motion everything shows in place.
+- **Deployed by Claude at the owner's request** (`2c2a62f`, CI passing first): staging, then production; the live checks passed (19 site pages, the free app, the headers, the browser), Lighthouse 90/100/100/100. The app is unchanged since `4b15e30`.
 
 ## Current work · 7 December 2026
 
