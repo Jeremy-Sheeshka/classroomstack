@@ -1,7 +1,7 @@
 <script setup>
 // Two views at the desk. The done list: who has finished today's work, by name, which the class also sees and
 // taps (parts/DoneList.vue). Turns: invitations and contributions the teacher records, which stay at the desk.
-import { ref, computed, watch, onUnmounted } from 'vue';
+import { ref, computed, watch, onActivated, onDeactivated, onUnmounted } from 'vue';
 import { useWidgetState } from '../../kit/widgetState.js';
 import { openClassListEditor } from '../../kit/classList.js';
 import { fairPool, tallyRows, trimHistory } from '../../kit/data/participation.js';
@@ -16,6 +16,11 @@ const props = defineProps({ widget: Object });
 const s = useWidgetState(props, { counts: {}, day: null, showCounts: false, history: {}, last: null, onlyNotYet: false, rosterMode: 'auto', listId: '', seatCount: 24, view: '' }, PARTICIPATION_VERSION);
 const { roster, namesMode, choices, named, seatCount, students, view } = useParticipationRoster(props, s);
 const seats = seatsFor;
+// While the tracker is presented this view is kept, but asleep: its done list closes, so the board's is the only
+// one open (two copies of the same list could each save over the other's taps).
+const awake = ref(true);
+onActivated(() => { awake.value = true; });
+onDeactivated(() => { awake.value = false; });
 function setSeats(event) {
   const n = event.target.valueAsNumber;
   if (Number.isFinite(n)) s.seatCount = Math.max(1, Math.min(100, Math.round(n)));
@@ -115,7 +120,9 @@ function exportCsv() {
         <button class="w-btn primary" @click="s.listId = ''; openClassListEditor(roster.info.value.classId, roster.info.value.className)">{{ t('widgets.common.addStudents') }}</button>
       </div>
     </template>
-    <DoneList v-else-if="view === 'list'" :widget="widget" :students="students" :today="day" />
+    <template v-else-if="view === 'list'">
+      <DoneList v-if="awake" :widget="widget" :students="students" :today="day" />
+    </template>
     <template v-else>
       <div class="pt-head">
         <span class="pt-title">{{ t('widgets.participation.title') }}</span>

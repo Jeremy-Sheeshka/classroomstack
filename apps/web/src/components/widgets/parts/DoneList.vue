@@ -3,11 +3,10 @@
 // participation tracker the class sees: each student taps their own name on the board when they're done, the way
 // they'd write it on the whiteboard, and nothing else about them shows. At the desk the teacher names the list,
 // looks back at another day or downloads it. Lists are kept by day and name in the tracker's saved data.
-// The desk and the board each show a done list at once (the desk's stays alive while presenting), so neither
-// keeps a copy: both read the tracker's saved data and write straight to it.
+// Only one done list is open at a time: the desk's closes while the tracker is presented, and opens again
+// with the board's taps when the teacher comes back.
 import { computed, ref, watch } from 'vue';
-import { plain } from '@classroomstack/core';
-import { saveWidgetDataSoon } from '../../../data/widgetData.js';
+import { useWidgetState } from '../../../kit/widgetState.js';
 import { t } from '../../../kit/i18n.js';
 import { csv, download } from '../../../data/classroom.js';
 import { playSound } from '../../../kit/audio.js';
@@ -18,10 +17,10 @@ const props = defineProps({
   today: { type: String, required: true },
   board: Boolean, // on the board: the list and its names only
 });
-const data = computed(() => props.widget?.data || {});
-const taskChecks = computed(() => (Array.isArray(data.value.taskChecks) ? data.value.taskChecks : []));
-const listTitle = computed(() => (typeof data.value.listTitle === 'string' ? data.value.listTitle : ''));
-const write = (patch) => { if (props.widget) saveWidgetDataSoon(props.widget, plain(patch)); };
+const state = useWidgetState(props, { taskChecks: [], listTitle: '' });
+const taskChecks = computed(() => state.taskChecks);
+const listTitle = computed(() => state.listTitle);
+const write = (patch) => Object.assign(state, patch);
 const date = ref(props.today);
 watch(() => props.today, (next, previous) => { if (date.value === previous) date.value = next; });
 const day = computed(() => (props.board ? props.today : date.value));
