@@ -2,9 +2,9 @@
 // loadWidgetText() in kit/i18n.js), so the first screen stays small. Same rules as en-CA.js.
 export default {
   letterGrid: {
-    board: 'Letter grid', play: 'Find words by joining neighbouring letters. Use each tile once per word.',
+    board: 'Letter grid', play: 'Swipe across neighbouring letters to make a word. Use each tile once per word.',
     shuffle: 'Shuffle letters', start: 'Start 3-minute timer', pause: 'Pause timer', resume: 'Resume timer',
-    wordLabel: 'A word the class found', wordPlaceholder: 'Type a word the class found', addWord: 'Add',
+    wordLabel: 'A word the class found', wordPlaceholder: 'Or type a word', addWord: 'Add',
     found: 'Words found', foundCount: { one: '{n} word', other: '{n} words' }, none: 'Words the class finds go here.',
     tooShort: 'Words need at least 3 letters.', notOnGrid: '{word} isn’t on the grid.', already: '{word} is already on the list.',
     removeWord: 'Remove {word}',
@@ -856,7 +856,6 @@ export default {
   growTree: {
     treeN: 'Tree {n}', titleLabel: 'What the class is growing', titlePlaceholder: 'What are we growing? (Spelling, week 12)',
     views: 'Show', view: { tree: 'Tree', field: 'Forest', graph: 'Graph' }, classSize: 'Class size',
-    seeForest: 'See our forest', backToTree: 'Back to our tree',
     finished: 'I’ve finished', undo: 'Undo', newTree: 'New tree',
     count: '{n} of {total} finished', short: '{n} of {total}', allDone: 'The whole class finished!',
     treeLabel: '{name}: {n} of {total} finished',

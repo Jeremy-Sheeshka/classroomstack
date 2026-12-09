@@ -1,9 +1,9 @@
 // Français (Canada). Reviewed by: (not yet; see progress.md W3-23). Keys mirror en-CA.js.
 export default {
  "letterGrid": {
-  "board": "Grille de lettres", "play": "Trouvez des mots en reliant des lettres voisines. Utilisez chaque case une seule fois par mot.",
+  "board": "Grille de lettres", "play": "Glissez d’une lettre voisine à l’autre pour former un mot. Utilisez chaque case une seule fois par mot.",
   "shuffle": "Mélanger les lettres", "start": "Démarrer le minuteur de 3 minutes", "pause": "Mettre en pause", "resume": "Reprendre le minuteur",
-  "wordLabel": "Un mot trouvé par la classe", "wordPlaceholder": "Tapez un mot trouvé par la classe", "addWord": "Ajouter",
+  "wordLabel": "Un mot trouvé par la classe", "wordPlaceholder": "Ou tapez un mot", "addWord": "Ajouter",
   "found": "Mots trouvés", "foundCount": { "one": "{n} mot", "other": "{n} mots" }, "none": "Les mots trouvés par la classe s’affichent ici.",
   "tooShort": "Un mot doit avoir au moins 3 lettres.", "notOnGrid": "{word} n’est pas dans la grille.", "already": "{word} est déjà dans la liste.",
   "removeWord": "Retirer {word}"
@@ -1398,7 +1398,6 @@ export default {
  "growTree": {
   "treeN": "Arbre {n}", "titleLabel": "Ce que la classe fait pousser", "titlePlaceholder": "Que fait-on pousser? (Orthographe, semaine 12)",
   "views": "Afficher", "view": { "tree": "Arbre", "field": "Forêt", "graph": "Graphique" }, "classSize": "Taille de la classe",
-  "seeForest": "Voir notre forêt", "backToTree": "Revenir à notre arbre",
   "finished": "J’ai fini", "undo": "Annuler", "newTree": "Nouvel arbre",
   "count": "{n} sur {total} ont fini", "short": "{n} sur {total}", "allDone": "Toute la classe a fini!",
   "treeLabel": "{name} : {n} sur {total} ont fini"

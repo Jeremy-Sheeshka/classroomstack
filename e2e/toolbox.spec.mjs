@@ -298,19 +298,14 @@ test('Grow a tree: the class finishes one by one, the tree blossoms, and the for
   await settle(page);
   await page.reload();
   await expect(widget(page, 'grow-tree').locator('.gt-plot')).toHaveCount(2);
-  // projected: the forest the teacher left open, then the tree and its button, not the teacher's controls
+  // projected: the class only grows its tree, whichever view the teacher left open; no forest, no controls
   await page.locator('.solo-bar').getByRole('button', { name: /full screen/i }).click();
   const board = widget(page, 'grow-tree');
-  await expect(board.locator('.gt-plot')).toHaveCount(2);
-  await board.getByRole('button', { name: 'Back to our tree' }).click();
   await expect(board.getByRole('button', { name: 'I’ve finished' })).toBeVisible();
+  await expect(board.locator('.gt-plot')).toHaveCount(0);
   await expect(board.getByRole('button', { name: 'New tree' })).toHaveCount(0);
+  await expect(board.getByRole('button', { name: 'Forest' })).toHaveCount(0);
   await expect(board.getByLabel('Class size')).toHaveCount(0);
-  // the class can open the forest from the board, and come back to their tree
-  await board.getByRole('button', { name: 'See our forest' }).click();
-  await expect(board.locator('.gt-plot')).toHaveCount(2);
-  await board.getByRole('button', { name: 'Back to our tree' }).click();
-  await expect(board.getByRole('button', { name: 'I’ve finished' })).toBeVisible();
   await page.evaluate(() => document.exitFullscreen());
 });
 
@@ -343,6 +338,15 @@ test('the letter grid lists the words the class finds, each checked against the 
   await page.reload();
   await page.locator('.deck-card').first().click();
   await expect(w.locator('.found li')).toHaveText(['SQUID']);
+  // swiped, letter to neighbouring letter: O, P, E, N, then let go
+  const centre = async (i) => { const b = await w.locator('.letters li').nth(i).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const [o, p, e, n] = [await centre(1), await centre(2), await centre(3), await centre(7)];
+  await page.mouse.move(o.x, o.y);
+  await page.mouse.down();
+  for (const to of [p, e, n]) await page.mouse.move(to.x, to.y, { steps: 6 });
+  await expect(w.locator('.swiping')).toHaveText('OPEN');
+  await page.mouse.up();
+  await expect(w.locator('.found li')).toHaveText(['OPEN', 'SQUID']);
   await w.getByRole('button', { name: 'Shuffle letters' }).click(); // a new grid starts a new list
   await expect(w.locator('.found li')).toHaveCount(0);
 });

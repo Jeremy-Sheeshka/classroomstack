@@ -1,6 +1,7 @@
 <script setup>
-// A word hunt on a 4 × 4 grid. As the class calls out words, the teacher types them in: each one is checked
-// against the grid, its tiles light up in order, and it joins the list beside the grid for everyone to see.
+// A word hunt on a 4 × 4 grid. A student (or the teacher) swipes a word across the grid, from letter to
+// neighbouring letter, on the board or with a mouse; when they let go, the word joins the list beside the grid
+// for everyone to see. A word can also be typed in, and is then checked against the grid the same way.
 import { computed, onUnmounted, ref, watch } from 'vue';
 import { useWidgetState } from '../../kit/widgetState.js';
 import { useCountdown, formatMs } from '../../kit/countdown.js';
@@ -33,24 +34,77 @@ function light(path) {
 onUnmounted(() => clearTimeout(unlight));
 const step = (i) => lit.value.indexOf(i);
 
+// A word found by a swipe or by typing: on the list once, with its tiles lit in turn.
+function accept(word, path) {
+  if (word.length < 3) { note.value = t('widgets.letterGrid.tooShort'); return; }
+  if (s.found.includes(word)) note.value = t('widgets.letterGrid.already', { word });
+  else {
+    s.found = [word, ...s.found];
+    note.value = '';
+  }
+  light(path);
+}
 function addWord() {
   const word = gridWord(entry.value);
   if (!word) return;
   if (word.length < 3) { note.value = t('widgets.letterGrid.tooShort'); return; }
   const path = findOnGrid(s.letters, word);
-  if (s.found.includes(word)) {
-    note.value = t('widgets.letterGrid.already', { word });
-    if (path) light(path);
-    entry.value = '';
-    return;
-  }
   if (!path) { note.value = t('widgets.letterGrid.notOnGrid', { word }); return; }
-  s.found = [word, ...s.found];
-  note.value = '';
+  accept(word, path);
   entry.value = '';
-  light(path);
 }
 function removeWord(word) { s.found = s.found.filter((w) => w !== word); }
+
+// ---- swiping: press on a letter, slide through its neighbours, let go to add the word
+const gridEl = ref(null);
+const path = ref([]); // the tiles swiped so far, in order
+let centres = []; // each tile's centre and size, measured when a swipe starts
+let swiping = null; // the pointer that's swiping
+const swipeWord = computed(() => path.value.map((i) => s.letters[i]).join('').toUpperCase());
+const neighbours = (a, b) => a !== b && Math.abs((a >> 2) - (b >> 2)) <= 1 && Math.abs((a & 3) - (b & 3)) <= 1;
+// The tile under the pointer, once it's well inside it, so a diagonal swipe doesn't catch the tiles beside.
+function tileAt(x, y) {
+  let best = -1, bestD = Infinity;
+  centres.forEach((c, i) => { const d = Math.hypot(x - c.x, y - c.y); if (d < bestD) { bestD = d; best = i; } });
+  return best >= 0 && bestD <= centres[best].size * 0.42 ? best : -1;
+}
+function swipeStart(e) {
+  if (e.button > 0 || !gridEl.value) return;
+  centres = [...gridEl.value.querySelectorAll('li')].map((li) => {
+    const r = li.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, size: Math.min(r.width, r.height) };
+  });
+  const first = tileAt(e.clientX, e.clientY);
+  if (first < 0) return;
+  swiping = e.pointerId;
+  gridEl.value.setPointerCapture?.(e.pointerId);
+  path.value = [first];
+  note.value = '';
+  e.preventDefault();
+}
+function swipeMove(e) {
+  if (e.pointerId !== swiping) return;
+  const i = tileAt(e.clientX, e.clientY);
+  const p = path.value;
+  if (i < 0 || i === p.at(-1)) return;
+  if (i === p.at(-2)) path.value = p.slice(0, -1); // back the way it came
+  else if (!p.includes(i) && neighbours(p.at(-1), i)) path.value = [...p, i];
+}
+function swipeEnd(e) {
+  if (e.pointerId !== swiping) return;
+  swiping = null;
+  const tiles = path.value;
+  path.value = [];
+  if (tiles.length > 1) accept(gridWord(tiles.map((i) => s.letters[i]).join('')), tiles);
+}
+function swipeCancel(e) { if (e.pointerId === swiping) { swiping = null; path.value = []; } }
+const swiped = (i) => path.value.includes(i);
+// The line joining the swiped tiles' centres, in the grid's own 0–100 space.
+const trail = computed(() => {
+  if (path.value.length < 2 || !gridEl.value) return '';
+  const r = gridEl.value.getBoundingClientRect();
+  return path.value.map((i) => `${(((centres[i].x - r.left) / r.width) * 100).toFixed(2)},${(((centres[i].y - r.top) / r.height) * 100).toFixed(2)}`).join(' ');
+});
 </script>
 
 <template>
@@ -58,16 +112,16 @@ function removeWord(word) { s.found = s.found.filter((w) => w !== word); }
     <p class="instructions">{{ t('widgets.letterGrid.play') }}</p>
     <div class="play">
       <div class="board-space">
-        <ol class="letters" :aria-label="t('widgets.letterGrid.board')">
-          <li v-for="(letter, i) in s.letters" :key="i" :class="{ lit: step(i) >= 0 }" :style="step(i) >= 0 ? { '--step': step(i) } : null">{{ letter }}</li>
-        </ol>
+        <div ref="gridEl" class="grid" data-no-drag @pointerdown="swipeStart" @pointermove="swipeMove" @pointerup="swipeEnd" @pointercancel="swipeCancel">
+          <ol class="letters" :aria-label="t('widgets.letterGrid.board')">
+            <li v-for="(letter, i) in s.letters" :key="i" :class="{ lit: step(i) >= 0, swiped: swiped(i) }" :style="step(i) >= 0 ? { '--step': step(i) } : null">{{ letter }}</li>
+          </ol>
+          <svg v-if="trail" class="trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline :points="trail" /></svg>
+        </div>
       </div>
       <section class="words" :aria-label="t('widgets.letterGrid.found')">
-        <form class="entry" @submit.prevent="addWord">
-          <input v-model="entry" v-keep-typing class="w-input" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" :aria-label="t('widgets.letterGrid.wordLabel')" :placeholder="t('widgets.letterGrid.wordPlaceholder')" />
-          <button class="w-btn" :disabled="!entry.trim()">{{ t('widgets.letterGrid.addWord') }}</button>
-        </form>
-        <p class="note" role="status">{{ note }}</p>
+        <p v-if="path.length" class="swiping" aria-hidden="true">{{ swipeWord }}</p>
+        <p v-else class="note" role="status">{{ note }}</p>
         <h3 class="found-head">{{ t('widgets.letterGrid.found') }} <span class="found-n">{{ t('widgets.letterGrid.foundCount', { n: s.found.length }) }}</span></h3>
         <ol v-if="s.found.length" class="found">
           <li v-for="word in s.found" :key="word" :class="{ fresh: word === s.found[0] && lit.length }">
@@ -78,6 +132,10 @@ function removeWord(word) { s.found = s.found.filter((w) => w !== word); }
           </li>
         </ol>
         <p v-else class="none">{{ t('widgets.letterGrid.none') }}</p>
+        <form class="entry" @submit.prevent="addWord">
+          <input v-model="entry" v-keep-typing class="w-input" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" :aria-label="t('widgets.letterGrid.wordLabel')" :placeholder="t('widgets.letterGrid.wordPlaceholder')" />
+          <button class="w-btn" :disabled="!entry.trim()">{{ t('widgets.letterGrid.addWord') }}</button>
+        </form>
       </section>
     </div>
     <div class="controls">
@@ -95,16 +153,18 @@ function removeWord(word) { s.found = s.found.filter((w) => w !== word); }
 .play { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; gap: 2.4cqmin; }
 @container (min-aspect-ratio: 6/5) { .play { flex-direction: row; } .words { flex: 0 0 38%; } }
 .board-space { flex: 1; width: 100%; min-height: 0; min-width: 0; container-type: size; display: grid; place-items: center; }
-.letters { list-style: none; width: min(100cqw,100cqh); aspect-ratio: 1; display: grid; grid-template-columns: repeat(4,1fr); grid-template-rows: repeat(4,1fr); gap: 2%; padding: min(2.5cqw,2.5cqh); background: #745183; border-radius: 4%; }
-.letters li { display: grid; place-items: center; background: #fffdf6; border-radius: 13%; font: 800 clamp(16px,13cqmin,110px)/1 var(--font-head); transition: background-color .25s, color .25s; }
+/* swiping happens here: no scrolling, zooming or text selection while a finger or pen moves across it */
+.grid { position: relative; width: min(100cqw,100cqh); aspect-ratio: 1; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.letters { list-style: none; width: 100%; height: 100%; display: grid; grid-template-columns: repeat(4,1fr); grid-template-rows: repeat(4,1fr); gap: 2%; padding: min(2.5cqw,2.5cqh); background: #745183; border-radius: 4%; }
+.letters li { display: grid; place-items: center; background: #fffdf6; border-radius: 13%; font: 800 clamp(16px,13cqmin,110px)/1 var(--font-head); transition: background-color .25s, color .25s, scale .15s ease-out; }
+.letters li.swiped { background: #f6d36b; color: #4a2f00; scale: 1.04; }
 .letters li.lit { background: #f6d36b; color: #4a2f00; animation: lit .45s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--step) * 90ms); }
 @keyframes lit { from { background: #fffdf6; } }
+.trail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.trail polyline { fill: none; stroke: rgba(176, 116, 0, .55); stroke-width: clamp(6px, 2.4cqmin, 18px); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .words { flex: 0 0 auto; max-height: 42%; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 1.2cqmin; }
 @container (min-aspect-ratio: 6/5) { .words { max-height: none; } }
-.entry { display: flex; gap: 6px; }
-.entry .w-input { flex: 1; min-width: 0; font-size: clamp(12px,3.4cqmin,22px); text-transform: uppercase; }
-.entry .w-input::placeholder { text-transform: none; }
-.entry .w-btn { font-size: clamp(12px,3.4cqmin,22px); }
+.swiping { min-height: 1.25em; margin: 0; font: 800 clamp(14px,4.6cqmin,34px)/1.15 var(--font-head); letter-spacing: .04em; color: #8a5a00; }
 .note { min-height: 1.25em; margin: 0; color: #7c3a55; font: 600 clamp(11px,2.9cqmin,18px)/1.25 var(--font); }
 .found-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0; font: 800 clamp(13px,4.2cqmin,30px)/1.15 var(--font-head); }
 .found-n { font: 600 clamp(11px,3cqmin,20px) var(--font); color: #6d5476; font-variant-numeric: tabular-nums; }
@@ -116,7 +176,12 @@ function removeWord(word) { s.found = s.found.filter((w) => w !== word); }
 .remove:focus-visible { outline: 2px solid var(--signal); outline-offset: 1px; }
 .remove svg { width: .8em; height: .8em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .none { margin: 0; color: #6d5476; font-size: clamp(11px,3cqmin,19px); }
+/* typing a word is the quieter way in, under the list */
+.entry { display: flex; gap: 6px; margin-top: auto; }
+.entry .w-input { flex: 1; min-width: 0; font-size: clamp(11px,3cqmin,18px); text-transform: uppercase; }
+.entry .w-input::placeholder { text-transform: none; }
+.entry .w-btn { font-size: clamp(11px,3cqmin,18px); }
 .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
 .time { font: 700 clamp(14px,4cqmin,30px) var(--font-head); font-variant-numeric: tabular-nums; }
-@media (prefers-reduced-motion: reduce) { .letters li { transition: none; } .letters li.lit { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .letters li { transition: none; scale: none; } .letters li.lit { animation: none; } }
 </style>

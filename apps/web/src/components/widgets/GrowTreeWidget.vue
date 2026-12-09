@@ -1,8 +1,9 @@
 <script setup>
 // Grow a tree: the class grows a tree together. Each pupil taps "I've finished" when their work is done, and
 // the tree grows a little; when the whole class has finished, it blossoms. Every tree stays in the forest, so
-// the class can look back over a unit: the latest stand faintly behind today's tree, and the Forest view shows
-// them all. Nobody's name is kept: it counts finishers, not who they were.
+// the class can look back over a unit: the latest stand faintly behind today's tree, and the teacher's Forest
+// view shows them all. On the board the class only grows the tree. Nobody's name is kept: it counts finishers,
+// not who they were.
 import { computed, inject, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useWidgetState } from '../../kit/widgetState.js';
 import { growTree, treeAt, newSeed, TREE_BOX } from '../../kit/tree.js';
@@ -98,8 +99,9 @@ const forest = computed(() => {
     };
   });
 });
-const showForest = computed(() => s.view === 'field');
-const showTree = computed(() => s.view === 'tree' || (classFacing.value && s.view !== 'field'));
+// On the board the class sees its tree and its button, whichever view the teacher left open at the desk.
+const showForest = computed(() => s.view === 'field' && !classFacing.value);
+const showTree = computed(() => s.view === 'tree' || classFacing.value);
 
 // Behind today's tree, faintly, the latest ones before it, on a meadow that runs off into the distance:
 // the newest nearest the middle. Their bases sit on the far edge of the meadow, so they read as further away.
@@ -153,7 +155,6 @@ const meadow = computed(() => {
           <button class="w-btn" :disabled="!current.done" @click="undo">{{ t('widgets.growTree.undo') }}</button>
           <button class="w-btn" @click="newTree">{{ t('widgets.growTree.newTree') }}</button>
         </template>
-        <button v-else-if="s.trees.length > 1" class="w-btn" @click="s.view = 'field'">{{ t('widgets.growTree.seeForest') }}</button>
       </div>
       <p class="visually-hidden" role="status">{{ said }}</p>
     </div>
@@ -165,7 +166,7 @@ const meadow = computed(() => {
     <div v-else-if="showForest" class="gt-field">
       <ol class="gt-row" :style="{ '--n': field.length }" :aria-label="t('widgets.growTree.view.field')">
         <li v-for="{ tree, drawn: d } in field" :key="tree.id">
-          <button class="gt-plot" :aria-current="tree.id === current.id ? 'true' : undefined" :aria-label="t('widgets.growTree.treeLabel', { name: nameOf(tree), n: Math.min(tree.done, size), total: size })" @click="showControls && choose(tree)">
+          <button class="gt-plot" :aria-current="tree.id === current.id ? 'true' : undefined" :aria-label="t('widgets.growTree.treeLabel', { name: nameOf(tree), n: Math.min(tree.done, size), total: size })" @click="choose(tree)">
             <svg :viewBox="`0 0 ${TREE_BOX.w} ${TREE_BOX.ground}`" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
               <g class="branches"><line v-for="(b, i) in d.branches" :key="i" :x1="b.x1" :y1="b.y1" :x2="b.x2" :y2="b.y2" :stroke-width="b.w" /></g>
               <g class="leaves"><ellipse v-for="(l, i) in d.leaves" :key="i" :cx="l.x" :cy="l.y" :rx="l.r" :ry="l.r * 0.62" :fill="l.fill" :transform="`rotate(${l.rot} ${l.x} ${l.y})`" /></g>
@@ -187,7 +188,6 @@ const meadow = computed(() => {
         <span class="gt-bar-count">{{ t('widgets.growTree.short', { n: Math.min(tree.done, size), total: size }) }}</span>
       </li>
     </ol>
-    <button v-if="classFacing && showForest" class="w-btn gt-back" @click="s.view = 'tree'">{{ t('widgets.growTree.backToTree') }}</button>
   </div>
 </template>
 
@@ -231,7 +231,6 @@ const meadow = computed(() => {
 .gt-plot[aria-current="true"] .gt-plot-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .gt-plot-meta { font-size: clamp(10px, 3cqmin, 18px); opacity: .9; }
 .gt-forest { flex: 1; min-height: 0; position: relative; }
-.gt-back { position: absolute; right: 4cqmin; bottom: 4cqmin; z-index: 1001; font-size: clamp(13px, 3.6cqmin, 26px); box-shadow: var(--shadow-md); }
 .gt-graph { list-style: none; flex: 1; min-height: 0; overflow: auto; display: grid; gap: 8px; align-content: start; }
 .gt-graph li { display: grid; grid-template-columns: minmax(80px, 30%) 1fr auto; align-items: center; gap: 10px; }
 .gt-bar-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
