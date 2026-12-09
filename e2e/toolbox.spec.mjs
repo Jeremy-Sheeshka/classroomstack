@@ -149,6 +149,9 @@ test('a teacher can tally seated pupils immediately or reuse an existing class l
   await w.getByRole('button', { name: 'Seat 3 shared', exact: true }).click();
   await w.getByRole('button', { name: 'Class list', exact: true }).click();
   await expect(w.getByRole('combobox', { name: 'Saved class list' }).locator('option:checked')).toHaveText('Division 4');
+  // with names, the tracker opens on the done list; turns are one tap away
+  await expect(w.getByRole('button', { name: 'Done list', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await w.getByRole('button', { name: 'Turns', exact: true }).click();
   await w.getByRole('button', { name: 'River shared' }).click();
   await expect(w.locator('.pt-sum')).toHaveText('Contributions recorded for 1 of 2');
   await settle(page);
@@ -211,38 +214,50 @@ test('an older number round keeps its repeat setting and last draw', async ({ pa
   await expect(w.locator('.past li')).toHaveCount(3);
 });
 
-test('daily spelling checks reopen by date and stay distinct from participation and the class display', async ({ page }) => {
+test('the done list: students tap their own names on the board, by list and by day, apart from turns', async ({ page }) => {
   await launch(page, 'Participation tracker');
   const tracker = widget(page, 'participation');
-  const daily = tracker.getByRole('button', { name: 'Daily tasks' });
-  await tracker.getByRole('button', { name: 'Seat 2 shared', exact: true }).click();
-  await daily.click();
-  await tracker.getByRole('textbox', { name: 'Task name' }).fill('Spelling');
-  await tracker.getByRole('button', { name: 'Add task' }).click();
-  await tracker.getByRole('checkbox', { name: 'Seat 3', exact: true }).check();
-  await tracker.getByRole('textbox', { name: 'Task name' }).fill('Maths');
-  await tracker.getByRole('button', { name: 'Add task' }).click();
-  const seat = tracker.getByRole('checkbox', { name: 'Seat 3', exact: true });
-  await expect(seat).not.toBeChecked();
+  await tracker.getByRole('button', { name: 'Seat 2 shared', exact: true }).click(); // a turn, kept apart
+  await tracker.getByRole('button', { name: 'Done list', exact: true }).click();
+  await expect(tracker.locator('.dl-title')).toHaveText('Who’s finished?');
+  const seat = (n) => tracker.getByRole('button', { name: `Seat ${n}`, exact: true });
+  await seat(3).click(); // the first tap starts today's list
+  await expect(seat(3)).toHaveAttribute('aria-pressed', 'true');
+  await expect(tracker.getByRole('status')).toHaveText('1 of 24 finished');
+  const listName = tracker.getByRole('textbox', { name: 'List name' });
+  await listName.fill('Spelling');
+  await tracker.getByRole('button', { name: 'Name this list' }).click(); // names the list the class started
+  await expect(tracker.locator('.dl-title')).toHaveText('Spelling');
+  await listName.fill('Journals');
+  await tracker.getByRole('button', { name: 'Start list' }).click();
+  await expect(tracker.locator('.dl-title')).toHaveText('Journals');
+  await expect(seat(3)).toHaveAttribute('aria-pressed', 'false');
+  await tracker.getByRole('button', { name: 'Spelling', exact: true }).click();
+  await expect(seat(3)).toHaveAttribute('aria-pressed', 'true');
+  // another day has its own lists
   const day = tracker.getByLabel('Date', { exact: true });
   const originalDay = await day.inputValue();
   await day.fill('2020-01-01');
-  await expect(seat).toHaveCount(0);
+  await expect(tracker.locator('.dl-title')).toHaveText('Who’s finished?');
+  await expect(seat(3)).toHaveAttribute('aria-pressed', 'false');
   await day.fill(originalDay);
-  await tracker.getByRole('combobox', { name: 'Task', exact: true }).selectOption('Spelling');
-  await expect(seat).toBeChecked();
+  await expect(seat(3)).toHaveAttribute('aria-pressed', 'true');
   await settle(page);
   await page.reload();
-  await tracker.getByRole('combobox', { name: 'Task', exact: true }).selectOption('Spelling');
-  await expect(seat).toBeChecked();
+  await expect(tracker.locator('.dl-title')).toHaveText('Spelling');
+  await expect(seat(3)).toHaveAttribute('aria-pressed', 'true');
   const download = page.waitForEvent('download');
-  await tracker.getByRole('button', { name: 'Download task CSV' }).click();
-  expect((await download).suggestedFilename()).toMatch(/^task-.*\.csv$/);
+  await tracker.getByRole('button', { name: 'Download list (CSV)' }).click();
+  expect((await download).suggestedFilename()).toMatch(/^done-.*\.csv$/);
+  // on the board: the list and its names only, and a student can tap their own
   await page.locator('.solo-bar').getByRole('button', { name: /full screen/i }).click();
-  await expect(tracker.locator('.participation-prompt')).toBeVisible();
-  await expect(seat).toHaveCount(0);
+  await expect(tracker.locator('.dl-title')).toHaveText('Spelling');
+  await expect(tracker.getByRole('button', { name: 'Download list (CSV)' })).toHaveCount(0);
+  await expect(tracker.getByRole('textbox', { name: 'List name' })).toHaveCount(0);
+  await seat(5).click();
+  await expect(tracker.getByRole('status')).toHaveText('2 of 24 finished');
   await page.evaluate(() => document.exitFullscreen());
-  await daily.click();
+  await tracker.getByRole('button', { name: 'Turns', exact: true }).click();
   await expect(tracker.locator('.pt-sum')).toHaveText('Contributions recorded for 1 of 24');
   await expect(tracker.getByRole('button', { name: 'Seat 3 shared', exact: true })).not.toHaveClass(/had/);
 });
@@ -257,7 +272,7 @@ test('a teacher can reach New stack on a narrow phone without scrolling sideways
   await expect(page.getByRole('button', { name: 'Add resource' })).toBeVisible();
 });
 
-test('Grow a tree: the class finishes one by one, the tree blossoms, and the field keeps it', async ({ page }) => {
+test('Grow a tree: the class finishes one by one, the tree blossoms, and the forest keeps it', async ({ page }) => {
   await launch(page, 'Grow a tree');
   const w = widget(page, 'grow-tree');
   await w.getByLabel('Class size').fill('3');
@@ -277,16 +292,57 @@ test('Grow a tree: the class finishes one by one, the tree blossoms, and the fie
   await expect(w.locator('.blossoms circle').first()).toBeAttached();
   // a new tree; the first stays in the field, and no names are kept anywhere
   await w.getByRole('button', { name: 'New tree' }).click();
-  await w.getByRole('button', { name: 'Field' }).click();
+  await w.getByRole('button', { name: 'Forest' }).click();
   await expect(w.locator('.gt-plot')).toHaveCount(2);
   await expect(w.getByRole('button', { name: 'Spelling, week 12: 3 of 3 finished' })).toBeVisible();
   await settle(page);
   await page.reload();
   await expect(widget(page, 'grow-tree').locator('.gt-plot')).toHaveCount(2);
-  // projected: the class sees the tree and its button, not the teacher's controls
+  // projected: the forest the teacher left open, then the tree and its button, not the teacher's controls
   await page.locator('.solo-bar').getByRole('button', { name: /full screen/i }).click();
-  await expect(widget(page, 'grow-tree').getByRole('button', { name: 'I’ve finished' })).toBeVisible();
-  await expect(widget(page, 'grow-tree').getByRole('button', { name: 'New tree' })).toHaveCount(0);
-  await expect(widget(page, 'grow-tree').getByLabel('Class size')).toHaveCount(0);
+  const board = widget(page, 'grow-tree');
+  await expect(board.locator('.gt-plot')).toHaveCount(2);
+  await board.getByRole('button', { name: 'Back to our tree' }).click();
+  await expect(board.getByRole('button', { name: 'I’ve finished' })).toBeVisible();
+  await expect(board.getByRole('button', { name: 'New tree' })).toHaveCount(0);
+  await expect(board.getByLabel('Class size')).toHaveCount(0);
+  // the class can open the forest from the board, and come back to their tree
+  await board.getByRole('button', { name: 'See our forest' }).click();
+  await expect(board.locator('.gt-plot')).toHaveCount(2);
+  await board.getByRole('button', { name: 'Back to our tree' }).click();
+  await expect(board.getByRole('button', { name: 'I’ve finished' })).toBeVisible();
   await page.evaluate(() => document.exitFullscreen());
+});
+
+test('the letter grid lists the words the class finds, each checked against the grid', async ({ page }) => {
+  await restoreWorkspaceBackup(page, async repo => {
+    const { stack, screen } = await repo.stacks.create({ title: 'Word hunt' });
+    await repo.widgets.add({ stackId: stack.id, screenId: screen.id, type: 'letter-grid', w: 900, h: 560,
+      data: { letters: ['R', 'O', 'P', 'E', 'A', 'Qu', 'I', 'N', 'T', 'S', 'L', 'D', 'M', 'E', 'C', 'K'] } });
+  });
+  await page.getByRole('button', { name: 'My stacks', exact: true }).first().click();
+  await page.locator('.deck-card').first().click();
+  const w = widget(page, 'letter-grid');
+  const word = w.getByRole('textbox', { name: 'A word the class found' });
+  await word.fill('squid');
+  await word.press('Enter');
+  await expect(w.locator('.found li')).toHaveText(['SQUID']);
+  await expect(w.locator('.letters li.lit')).toHaveCount(4); // S, Qu, I, D light up in turn
+  await word.fill('rock');
+  await word.press('Enter');
+  await expect(w.getByRole('status')).toHaveText('ROCK isn’t on the grid.');
+  await word.fill('Pine');
+  await w.getByRole('button', { name: 'Add', exact: true }).click();
+  await word.fill('SQUID');
+  await word.press('Enter');
+  await expect(w.getByRole('status')).toHaveText('SQUID is already on the list.');
+  await expect(w.locator('.found li')).toHaveText(['PINE', 'SQUID']);
+  await w.getByRole('button', { name: 'Remove PINE' }).click();
+  await expect(w.locator('.found li')).toHaveText(['SQUID']);
+  await settle(page);
+  await page.reload();
+  await page.locator('.deck-card').first().click();
+  await expect(w.locator('.found li')).toHaveText(['SQUID']);
+  await w.getByRole('button', { name: 'Shuffle letters' }).click(); // a new grid starts a new list
+  await expect(w.locator('.found li')).toHaveCount(0);
 });

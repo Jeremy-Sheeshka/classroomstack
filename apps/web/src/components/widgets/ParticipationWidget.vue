@@ -1,40 +1,21 @@
 <script setup>
-// Invitations live only in this view. The teacher explicitly records an observed contribution.
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+// Two views at the desk. The done list: who has finished today's work, by name, which the class also sees and
+// taps (parts/DoneList.vue). Turns: invitations and contributions the teacher records, which stay at the desk.
+import { ref, computed, watch, onUnmounted } from 'vue';
 import { useWidgetState } from '../../kit/widgetState.js';
-import { useClassList, openClassListEditor } from '../../kit/classList.js';
+import { openClassListEditor } from '../../kit/classList.js';
 import { fairPool, tallyRows, trimHistory } from '../../kit/data/participation.js';
 import { csv, download } from '../../data/classroom.js';
 import { playSound } from '../../kit/audio.js';
 import { today } from '../../kit/day.js';
 import { t } from '../../kit/i18n.js';
-import { savedClassLists } from '../../data/repo.js';
-import { useLive } from '../../data/live.js';
-import DailyTaskChecks from './parts/DailyTaskChecks.vue';
+import DoneList from './parts/DoneList.vue';
+import { PARTICIPATION_VERSION, seatsFor, useParticipationRoster } from './parts/participationRoster.js';
 
 const props = defineProps({ widget: Object });
-const s = useWidgetState(props, { counts: {}, day: null, showCounts: false, history: {}, last: null, onlyNotYet: false, rosterMode: 'auto', listId: '', seatCount: 24, dailyTasksOpen: false });
-const roster = useClassList(props);
-const namesMode = computed(() => s.rosterMode === 'names' || (s.rosterMode === 'auto' && !!roster.all.value.length));
-const lists = useLive(() => namesMode.value ? savedClassLists() : [], ['classLists']);
-function refreshLists() { if (namesMode.value) lists.refresh(); }
-onMounted(() => window.addEventListener('focus', refreshLists));
-onUnmounted(() => window.removeEventListener('focus', refreshLists));
-const choices = computed(() => (lists.value.value || []).filter(list => list.id !== roster.info.value.list?.id && list.students.length));
-watch([namesMode, roster.loading], async ([usingNames, loadingRoster]) => {
-  if (!usingNames || loadingRoster) return;
-  await lists.refresh();
-  if (namesMode.value && !s.listId && !roster.all.value.length && choices.value.length === 1) {
-    s.listId = choices.value[0].id;
-  }
-});
-const named = computed(() => {
-  if (!s.listId || s.listId === roster.info.value.list?.id) return roster.all.value;
-  return choices.value.find(list => list.id === s.listId)?.students || [];
-});
-const seats = n => Array.from({ length: n }, (_, i) => ({ id: 'seat:' + (i + 1), name: t('widgets.participation.seat', { n: i + 1 }) }));
-const seatCount = computed(() => Math.max(1, Math.min(100, Math.round(s.seatCount))));
-const students = computed(() => namesMode.value ? named.value.filter(p => !p.hidden) : seats(seatCount.value));
+const s = useWidgetState(props, { counts: {}, day: null, showCounts: false, history: {}, last: null, onlyNotYet: false, rosterMode: 'auto', listId: '', seatCount: 24, view: '' }, PARTICIPATION_VERSION);
+const { roster, namesMode, choices, named, seatCount, students, view } = useParticipationRoster(props, s);
+const seats = seatsFor;
 function setSeats(event) {
   const n = event.target.valueAsNumber;
   if (Number.isFinite(n)) s.seatCount = Math.max(1, Math.min(100, Math.round(n)));
@@ -112,15 +93,20 @@ function exportCsv() {
 <template>
   <div class="pt">
     <div class="pt-modes">
-      <button class="w-btn" :aria-pressed="!namesMode" @click="s.rosterMode = 'seats'">{{ t('widgets.participation.numberedSeats') }}</button>
-      <button class="w-btn" :aria-pressed="namesMode" @click="s.rosterMode = 'names'">{{ t('widgets.participation.namesMode') }}</button>
-      <label v-if="!namesMode">{{ t('widgets.participation.seatCount') }} <input class="w-input" type="number" min="1" max="100" :value="seatCount" v-keep-typing @change="setSeats" /></label>
-      <select v-else-if="choices.length || s.listId" v-model="s.listId" class="w-input" :aria-label="t('widgets.participation.savedList')">
-        <option value="">{{ roster.info.value.list?.title || t('widgets.participation.localList') }}</option>
-        <option v-for="list in choices" :key="list.id" :value="list.id">{{ list.title }}</option>
-      </select>
-      <button v-if="namesMode && !s.listId && roster.all.value.length" class="w-btn" @click="openClassListEditor(roster.info.value.classId, roster.info.value.className)">{{ t('settings.editStudents') }}</button>
-      <button class="w-btn" :aria-pressed="s.dailyTasksOpen" @click="s.dailyTasksOpen = !s.dailyTasksOpen">{{ t('widgets.participation.dailyTasks') }}</button>
+      <div class="pt-views" role="group" :aria-label="t('widgets.participation.views')">
+        <button class="w-btn" :aria-pressed="view === 'list'" @click="s.view = 'list'">{{ t('widgets.participation.doneList') }}</button>
+        <button class="w-btn" :aria-pressed="view === 'turns'" @click="s.view = 'turns'">{{ t('widgets.participation.turns') }}</button>
+      </div>
+      <div class="pt-roster">
+        <button class="w-btn" :aria-pressed="!namesMode" @click="s.rosterMode = 'seats'">{{ t('widgets.participation.numberedSeats') }}</button>
+        <button class="w-btn" :aria-pressed="namesMode" @click="s.rosterMode = 'names'">{{ t('widgets.participation.namesMode') }}</button>
+        <label v-if="!namesMode">{{ t('widgets.participation.seatCount') }} <input class="w-input" type="number" min="1" max="100" :value="seatCount" v-keep-typing @change="setSeats" /></label>
+        <select v-else-if="choices.length || s.listId" v-model="s.listId" class="w-input" :aria-label="t('widgets.participation.savedList')">
+          <option value="">{{ roster.info.value.list?.title || t('widgets.participation.localList') }}</option>
+          <option v-for="list in choices" :key="list.id" :value="list.id">{{ list.title }}</option>
+        </select>
+        <button v-if="namesMode && !s.listId && roster.all.value.length" class="w-btn" @click="openClassListEditor(roster.info.value.classId, roster.info.value.className)">{{ t('settings.editStudents') }}</button>
+      </div>
     </div>
     <template v-if="!students.length">
       <div class="w-fill">
@@ -129,7 +115,7 @@ function exportCsv() {
         <button class="w-btn primary" @click="s.listId = ''; openClassListEditor(roster.info.value.classId, roster.info.value.className)">{{ t('widgets.common.addStudents') }}</button>
       </div>
     </template>
-    <DailyTaskChecks v-else-if="s.dailyTasksOpen" :widget="widget" :students="students" :today="day" />
+    <DoneList v-else-if="view === 'list'" :widget="widget" :students="students" :today="day" />
     <template v-else>
       <div class="pt-head">
         <span class="pt-title">{{ t('widgets.participation.title') }}</span>
@@ -167,7 +153,8 @@ function exportCsv() {
 </template>
 
 <style scoped>
-.pt-modes { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pt-modes { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; }
+.pt-views, .pt-roster { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .pt-modes .w-input { max-width: 100%; }
 .pt-modes input { width: 4.5em; }
 .pt-modes [aria-pressed=true] { background: var(--signal-soft); color: var(--signal-ink); }

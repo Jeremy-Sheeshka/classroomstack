@@ -83,6 +83,10 @@ A tool in the catalogue can be added to old boards and backups, but teachers onl
 - **In the browser:** an end-to-end test of how a teacher uses it, in `e2e/toolbox.spec.mjs`. The accessibility audit (`e2e/a11y.spec.mjs`) picks up every offered tool by itself.
 - **Before you push:** `npm run verify:quick`, and `npx playwright test --project laptop` for the browser tests.
 
+## With an AI assistant
+
+If you use an AI coding assistant, point it at [skills/build-a-tool/SKILL.md](../skills/build-a-tool/SKILL.md). It can be one in the cloud, or one that runs a model on your own computer. The file walks it through this guide from your side of things: it starts from the moment in your lesson and checks what's already here. Then it builds the tool the way the others are built, and helps you bring in a tool another teacher made or send yours back. Assistants that read skill folders can use the file as it is. You can also tell yours to read it first. [AGENTS.md](../AGENTS.md) points any assistant to it.
+
 ## Sharing it
 
 Classroom Stack is AGPL-3.0-only. You can run a changed copy for your own class or school. If you offer it to others as a service, share your changes. To send a tool back to the project, open a pull request on [GitHub](https://github.com/Jeremy-Sheeshka/classroomstack).

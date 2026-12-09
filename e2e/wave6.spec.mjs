@@ -77,6 +77,7 @@ test('Participation tracker: tap names, who is next, counts hidden until shown, 
   await addTool(page, 'Participation tracker');
   const w = widget(page, 'participation');
   await addStudents(page, w);
+  await w.getByRole('button', { name: 'Turns', exact: true }).click(); // with names it opens on the done list
   await w.getByRole('button', { name: 'Ava shared' }).click();
   await w.getByRole('button', { name: 'Ava shared' }).click();
   await expect(w).toContainText('Contributions recorded for 1 of 4');
@@ -112,6 +113,7 @@ test('participation stays on the desk during projection and a downloaded blank e
   const prompt = 'You can share an idea, show your work, listen or pass.';
   await expect(wall).toHaveText(prompt);
   await addStudents(page, desk);
+  await desk.getByRole('button', { name: 'Turns', exact: true }).click(); // turns stay at the desk; the done list is for the board
   await desk.getByRole('button', { name: 'Ava shared' }).click();
   await desk.getByRole('button', { name: 'New lesson' }).click();
   await desk.getByRole('button', { name: 'Ava shared' }).click();
@@ -157,6 +159,7 @@ test('the standalone tracker projects its French prompt and downloads an explain
   await desk.getByRole('button', { name: 'Ajouter des élèves' }).click();
   await page.getByLabel('Noms des élèves, un par ligne').fill('Sacha\nLou');
   await page.getByRole('button', { name: 'Enregistrer les élèves' }).click();
+  await desk.getByRole('button', { name: 'Tours de parole', exact: true }).click();
   await desk.getByRole('button', { name: 'Sacha a participé' }).click();
   await page.getByRole('button', { name: 'Plein écran' }).click();
   await expect(desk).toHaveText('Tu peux partager une idée, montrer ton travail, écouter ou passer ton tour.');

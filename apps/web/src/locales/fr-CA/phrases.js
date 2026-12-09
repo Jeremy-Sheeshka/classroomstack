@@ -2,7 +2,7 @@
 // descriptions, categories, widget-settings labels and choices, template names, palette and import labels.
 export default {
  "Letter grid": "Grille de lettres",
- "Shuffle sixteen letters and find words on paper. Start a three-minute round whenever you like.": "Mélangez seize lettres et trouvez des mots sur papier. Lancez une manche de trois minutes si vous le souhaitez.",
+ "Shuffle sixteen letters and list the words the class finds, each one checked against the grid. Start a three-minute round whenever you like.": "Mélangez seize lettres et dressez la liste des mots trouvés par la classe, chacun vérifié dans la grille. Lancez une manche de trois minutes si vous le souhaitez.",
  "Paper bridge inquiry": "Enquête sur un pont de papier",
  "Build with one sheet, sketch a prediction and revisit an idea together.": "Construire avec une feuille, dessiner une prédiction et revoir une idée ensemble.",
  "Gather two books, a sheet of paper and a few light counters. Use the same gap for each test. Let the group decide what to try next.": "Rassemblez deux livres, une feuille de papier et quelques jetons légers. Gardez le même écart à chaque essai. Laissez le groupe choisir la suite.",
@@ -103,9 +103,9 @@ export default {
  "Agenda": "Programme du jour",
  "Today's steps with their minutes: check them off, see what's on now, start each step's timer. Or show today's planner.": "Les étapes du jour et leurs minutes : cochez-les, voyez ce qui se passe maintenant, lancez la minuterie de chaque étape. Ou affichez la planification du jour.",
  "Grow a tree": "Faire pousser un arbre",
- "The class grows a tree together: each pupil taps when their work is done, and no names are kept. Finished trees stay in a field to look back on.": "La classe fait pousser un arbre ensemble : chaque élève touche le bouton quand son travail est fini, et aucun nom n’est gardé. Les arbres terminés restent dans un champ pour y revenir.",
+ "The class grows a tree together: each pupil taps when their work is done, and no names are kept. Finished trees stand in the class’s forest to look back on.": "La classe fait pousser un arbre ensemble : chaque élève touche le bouton quand son travail est fini, et aucun nom n’est gardé. Les arbres terminés restent dans la forêt de la classe pour y revenir.",
  "Participation tracker": "Suivi de la participation",
- "Tap a seat or name when a pupil shares. Use Daily tasks to check off finished work by date.": "Touchez un siège ou un nom quand un élève prend la parole. Utilisez Travaux du jour pour cocher le travail terminé par date.",
+ "A done list each student taps with their first name when they finish, and turns you record at your desk.": "Une liste « Qui a fini » où chaque élève touche son prénom quand il a fini, et les tours de parole que vous notez à votre bureau.",
  "Do now": "Mise en route",
  "The day's warm-up: one for each weekday, or the next from your list each school day, with a timer and an answer to reveal.": "La mise en route du jour : une pour chaque jour de la semaine, ou la suivante de votre liste chaque jour d'école, avec une minuterie et une réponse à dévoiler.",
  "Soundboard": "Table de sons",

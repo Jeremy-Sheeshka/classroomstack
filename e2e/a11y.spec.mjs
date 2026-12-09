@@ -105,6 +105,11 @@ test('@a11y participation class list and roster editor', async ({ page }) => {
   await page.getByLabel('Student names, one per line').fill('Ava\nBen\nChloé');
   await audit(page, 'class list editor');
   await page.getByRole('button', { name: 'Save students' }).click();
+  // with names, it opens on the done list
+  await expect(page.getByRole('button', { name: 'Ben', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Ben', exact: true }).click();
+  await audit(page, 'done list with names');
+  await page.getByRole('button', { name: 'Turns', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Ben shared' })).toBeVisible();
   await audit(page, 'participation with names');
 });

@@ -11,7 +11,7 @@
 
 /** @type {Tool[]} */
 export const TOOLS = [
-  { type: 'letter-grid', name: 'Letter grid', icon: 'Letter', w: 520, h: 540, category: 'words', description: 'Shuffle sixteen letters and find words on paper. Start a three-minute round whenever you like.', status: 'stable', launch: true },
+  { type: 'letter-grid', name: 'Letter grid', icon: 'Letter', w: 680, h: 500, category: 'words', description: 'Shuffle sixteen letters and list the words the class finds, each one checked against the grid. Start a three-minute round whenever you like.', status: 'stable', launch: true },
   // Time
   { type: 'clock', name: 'Clock', icon: 'Clock Face', w: 300, h: 200, category: 'time', description: 'The time, big enough to read from the back of the room.', status: 'stable', launch: true, dock: true, parity: ['cs:clock', 'gz:analog-clock', 'gz:digital-clock', 'tsc:clock'] },
   { type: 'timer', name: 'Timer', icon: 'Hourglass', w: 340, h: 260, category: 'time', description: 'Count down an activity or transition, with a sound at the end.', status: 'stable', launch: true, dock: true, parity: ['cs:timer', 'ts:timer', 'gz:timer', 'gz:study-timer', 'tsc:timer', 'tsc:countdown-bomb'] },
@@ -27,8 +27,8 @@ export const TOOLS = [
   // People
   { type: 'name-picker', name: 'Name picker', icon: 'Random Name', w: 340, h: 420, category: 'people', description: 'Pick a student at random, without repeats until everyone has had a turn.', status: 'stable', launch: true, dock: true, parity: ['cs:randomizer', 'ts:random', 'gz:name-picker', 'gz:spin-wheel', 'tsc:random-picker', 'tsc:trivia-wheel'] },
   { type: 'group-maker', name: 'Groups', icon: 'Group Maker', w: 560, h: 420, category: 'people', description: 'Random groups in one tap, or groups by hand: move names between groups, name them, and keep sets like reading groups.', status: 'stable', launch: true, parity: ['cs:group-maker', 'gz:buddy-picker', 'gz:group-maker', 'tsc:groups'] },
-  { type: 'grow-tree', name: 'Grow a tree', icon: 'Tree', w: 620, h: 620, category: 'people', description: 'The class grows a tree together: each pupil taps when their work is done, and no names are kept. Finished trees stay in a field to look back on.', status: 'stable', launch: true },
-  { type: 'participation', name: 'Participation tracker', icon: 'Group Maker', w: 560, h: 420, category: 'people', description: "Tap a seat or name when a pupil shares. Use Daily tasks to check off finished work by date.", status: 'stable', launch: true, parity: ['ll:participation'] },
+  { type: 'grow-tree', name: 'Grow a tree', icon: 'Tree', w: 620, h: 620, category: 'people', description: 'The class grows a tree together: each pupil taps when their work is done, and no names are kept. Finished trees stand in the class’s forest to look back on.', status: 'stable', launch: true },
+  { type: 'participation', name: 'Participation tracker', icon: 'Group Maker', w: 560, h: 420, category: 'people', description: "A done list each student taps with their first name when they finish, and turns you record at your desk.", status: 'stable', launch: true, parity: ['ll:participation'] },
   { type: 'dismissal', name: 'Dismissal', icon: 'Home', w: 820, h: 520, category: 'people', description: "Home time sorted: buses, walkers and pick-ups, students ticked off as they go, and a group called when its ride is here.", status: 'stable', launch: true, parity: ['tsc:dismissal'] },
   { type: 'hall-pass', name: 'Hall pass', icon: 'Door', w: 620, h: 460, category: 'people', description: "Who's out of the room (the washroom, water, the office) and for how long; one, two or three at a time.", status: 'stable', launch: true, parity: ['tsc:hall-pass'] },
   { type: 'class-list', name: 'Class list', icon: 'Group Maker', w: 420, h: 420, category: 'people', description: 'Your class at a glance; tick off who has finished.', status: 'stable', launch: true },

@@ -66,6 +66,23 @@ The owner's direction for this round (8 December): usability first. Offer only t
 - **Checks:** `check-site` PASS (20 pages), `verify:quick` green, no console errors at 1440, 1024 and 390 px; with reduced motion everything shows in place.
 - **Deployed by Claude at the owner's request** (`2c2a62f`, CI passing first): staging, then production; the live checks passed (19 site pages, the free app, the headers, the browser), Lighthouse 90/100/100/100. The app is unchanged since `4b15e30`.
 
+**Three tools changed, a forest and a skill file (8 December, late evening, asked for by the owner):**
+- **The participation tracker's done list** (the owner: numbered seats were hard to use, they'd rather have names in a list the students tap, "i always forget to write their names though when it gets busy"):
+  - What it does: a list of first names, by day and by name ("Finished spelling"), that each student taps on the board. It's built on the old Daily tasks data (`taskChecks`), which still opens.
+  - Where it shows: the done list is the one part of the tracker on the projected screen. Turns stay at the desk.
+  - The code: `parts/DoneList.vue` and `parts/participationRoster.js`, shared by the desk and the board. Widget data version 2 picks the first view.
+  - The default view: a class with names opens on the done list, and numbered seats open on turns. So S4 and S5 keep their budgets (S5 now uses the done list).
+- **The letter grid's word list:** words typed in as the class calls them out are checked against the grid (neighbouring tiles, each tile once, Qu as two letters: `findOnGrid` in `kit/data/letterGrid.js`). They light up in turn and join the list beside the grid, which a new grid clears. The default size is now 680 × 500, which still fits beside a PDF.
+- **Grow a tree's forest** (the owner's idea, "a place to see all the trees that have been grown"):
+  - The Field view is now **Forest**: every tree in three dimensions, the current one in front, at the stage each reached, with its plant marker. Distant cedar and spruce and the coast mountains stand behind them.
+  - The code: three.js 0.187 (MIT), loaded only with the forest, in `kit/forest3d.js`, with plain shapes in `kit/tree3d.js` (unit tests).
+  - Without a graphics chip (software WebGL, as in headless CI), it shows the flat field. Software rendering draws about one picture a second.
+  - The tree view draws the latest earlier trees faintly behind today's.
+  - The board gets See our forest and Back to our tree buttons.
+- **`skills/build-a-tool/SKILL.md` and `AGENTS.md`:** steps a teacher's own AI assistant can follow in their copy, to build a tool that fits, change one, bring in another teacher's tool or share theirs. The README and `docs/build-a-tool.md` point to them.
+- **Words updated to match:** the README, the design principles, the catalogue descriptions (English and French), the home page's one-liners, and the site's Why, compare and Grow a tree sections.
+- **Checks:** `verify:quick` green, and the full laptop e2e suite run before pushing.
+
 ## Current work · 7 December 2026
 
 The ETEC 534 video is ready to record (studio at `~/Desktop/ubc/etec-534/final-project/video`, port 8534; its three demo clips were recorded from this working tree by `video/demo-tools/record-demo.cjs`). Changes made for it, each tested in a browser:
@@ -225,7 +242,7 @@ Rewritten 7 December 2026 for the four reviewed tools (the earlier set timed too
 | S2 | Next day, from the home page → open the last stack and present | ≤ 2 |
 | S3 | Telling time → a random time on the teaching clock, answer hidden | ≤ 2 |
 | S4 | Number talk → record a contribution | ≤ 2 |
-| S5 | Daily tasks → check off one pupil's finished spelling | ≤ 5 |
+| S5 | Done list → check off one pupil's finished spelling | ≤ 5 |
 | S6 | Find a PDF in the Teaching folder and show it on screen | ≤ 4 |
 | S7 | Present a stack with the keyboard (→/←, Esc), no mouse | keyboard only |
 | S8 | Word game → the letters up and a three-minute round started | ≤ 2 |

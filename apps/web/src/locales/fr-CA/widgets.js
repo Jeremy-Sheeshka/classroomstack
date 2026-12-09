@@ -2,7 +2,11 @@
 export default {
  "letterGrid": {
   "board": "Grille de lettres", "play": "Trouvez des mots en reliant des lettres voisines. Utilisez chaque case une seule fois par mot.",
-  "shuffle": "Mélanger les lettres", "start": "Démarrer le minuteur de 3 minutes", "pause": "Mettre en pause", "resume": "Reprendre le minuteur"
+  "shuffle": "Mélanger les lettres", "start": "Démarrer le minuteur de 3 minutes", "pause": "Mettre en pause", "resume": "Reprendre le minuteur",
+  "wordLabel": "Un mot trouvé par la classe", "wordPlaceholder": "Tapez un mot trouvé par la classe", "addWord": "Ajouter",
+  "found": "Mots trouvés", "foundCount": { "one": "{n} mot", "other": "{n} mots" }, "none": "Les mots trouvés par la classe s’affichent ici.",
+  "tooShort": "Un mot doit avoir au moins 3 lettres.", "notOnGrid": "{word} n’est pas dans la grille.", "already": "{word} est déjà dans la liste.",
+  "removeWord": "Retirer {word}"
  },
  "common": {
   "cancel": "Annuler",
@@ -1393,15 +1397,19 @@ export default {
  },
  "growTree": {
   "treeN": "Arbre {n}", "titleLabel": "Ce que la classe fait pousser", "titlePlaceholder": "Que fait-on pousser? (Orthographe, semaine 12)",
-  "views": "Afficher", "view": { "tree": "Arbre", "field": "Champ", "graph": "Graphique" }, "classSize": "Taille de la classe",
+  "views": "Afficher", "view": { "tree": "Arbre", "field": "Forêt", "graph": "Graphique" }, "classSize": "Taille de la classe",
+  "seeForest": "Voir notre forêt", "backToTree": "Revenir à notre arbre",
   "finished": "J’ai fini", "undo": "Annuler", "newTree": "Nouvel arbre",
   "count": "{n} sur {total} ont fini", "short": "{n} sur {total}", "allDone": "Toute la classe a fini!",
   "treeLabel": "{name} : {n} sur {total} ont fini"
  },
  "participation": {
-  "dailyTasks": "Travaux du jour", "taskDate": "Date", "task": "Travail", "taskName": "Nom du travail", "addTask": "Ajouter un travail",
-  "taskSum": "Travail vérifié pour {n} élèves sur {total}", "taskRoster": "Nom ou siège", "taskExport": "Télécharger le CSV du travail",
-  "taskLegend": "Une coche indique que j’ai vu le travail terminé. Une case vide signifie que je ne l’ai pas encore coché.",
+  "views": "Afficher", "doneList": "Qui a fini", "turns": "Tours de parole",
+  "whoFinished": "Qui a fini?", "lists": "Listes du jour", "listName": "Nom de la liste", "listPlaceholder": "Nouvelle liste : Journal, Orthographe…",
+  "addList": "Commencer la liste", "nameList": "Nommer la liste", "tapYourName": "Touche ton nom quand tu as fini",
+  "doneSum": { "one": "{n} sur {total} a fini", "other": "{n} sur {total} ont fini" },
+  "doneLegend": "Une coche signifie que le nom a été touché dans la liste « Qui a fini ».",
+  "taskDate": "Date", "taskRoster": "Nom ou siège", "taskExport": "Télécharger la liste (CSV)",
   "numberedSeats": "Sièges numérotés", "namesMode": "Liste de classe", "seatCount": "Sièges", "seat": "Siège {n}",
   "chooseSaved": "Choisissez une liste de classe ci-dessus ou ajoutez des noms ici.", "savedList": "Liste de classe enregistrée", "localList": "Liste de cette classe",
   "title": "Contributions consignées par le personnel enseignant",

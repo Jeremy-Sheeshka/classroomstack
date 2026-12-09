@@ -13,8 +13,8 @@ export default {
   "fraction-strips": "Comparez des fractions avec des bandes, des demis aux douzièmes.",
   "base-ten": "Formez des nombres avec des unités, des dizaines, des centaines et des milliers.",
   "timer": "Faites le décompte d’un temps de travail, avec un son à la fin.",
-  "letter-grid": "Mélangez les lettres et trouvez des mots sur papier.",
-  "participation": "Notez les interventions ou cochez les élèves qui ont terminé le travail du jour.",
+  "letter-grid": "Mélangez les lettres et notez les mots trouvés par la classe.",
+  "participation": "Une liste « Qui a fini » que les élèves touchent, et les tours de parole que vous notez.",
   "grow-tree": "La classe fait pousser un arbre à mesure que chaque élève finit. Aucun nom n’est gardé."
  },
  "join": {

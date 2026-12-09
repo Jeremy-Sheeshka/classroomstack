@@ -26,7 +26,7 @@ test('one tool on its own keeps its round separate from the saved workspace', as
   await tally.getByRole('button', { name: 'Add students' }).click();
   await page.getByLabel('Student names, one per line').fill('Ava\nBen\nChloé');
   await page.getByRole('button', { name: 'Save students' }).click();
-  await expect(tally.getByRole('button', { name: 'Chloé shared' })).toBeVisible();
+  await expect(tally.getByRole('button', { name: 'Chloé', exact: true })).toBeVisible(); // the done list, by name
   await page.goto('/?solo=random-number&lang=fr-CA');
   await expect(page.getByRole('link', { name: "L'ajouter à une pile" })).toBeVisible();
   await page.goto('/?solo=no-such-tool');

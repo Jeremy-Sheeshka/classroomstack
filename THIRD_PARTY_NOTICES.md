@@ -67,14 +67,15 @@ Each is served from the app or the website itself (packaged by Fontsource), neve
 | pdfjs-dist | 6.3.289 | Apache-2.0 | https://github.com/mozilla/pdf.js |
 | picocolors | 1.1.1 | ISC | alexeyraspopov/picocolors |
 | pngjs | 5.0.0 | MIT | git://github.com/lukeapage/pngjs |
-| postcss | 8.5.30 | MIT | postcss/postcss |
+| postcss | 8.5.34 | MIT | postcss/postcss |
 | qrcode | 1.5.4 | MIT | git://github.com/soldair/node-qrcode |
 | require-directory | 2.1.1 | MIT | git://github.com/troygoode/node-require-directory |
 | require-main-filename | 2.0.0 | ISC | ssh://git@github.com/yargs/require-main-filename |
 | set-blocking | 2.0.0 | ISC | https://github.com/yargs/set-blocking |
-| source-map-js | 1.2.2 | BSD-3-Clause | 7rulnik/source-map-js |
+| source-map-js | 1.3.0 | BSD-3-Clause | 7rulnik/source-map-js |
 | string-width | 4.2.3 | MIT | sindresorhus/string-width |
 | strip-ansi | 6.0.1 | MIT | chalk/strip-ansi |
+| three | 0.187.0 | MIT | https://github.com/mrdoob/three.js |
 | vue | 3.5.44 | MIT | https://github.com/vuejs/core |
 | which-module | 2.0.1 | ISC | https://github.com/nexdrew/which-module |
 | wrap-ansi | 6.2.0 | MIT | chalk/wrap-ansi |

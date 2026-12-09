@@ -20,3 +20,35 @@ export function makeLetterGrid(locale) {
   const remaining = shuffle([...vowels, ...consonants]);
   return board.map(letter => letter || remaining.pop());
 }
+
+/** A word as the grid spells it: capital letters only, accents and anything else taken off ("Été" → "ETE"). */
+export const gridWord = (word) => String(word).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
+
+/** The tiles a word takes on a 4 × 4 grid, in order: each one beside the last (across, up and down or
+ *  corner to corner), and no tile twice. A Qu tile is the two letters QU. Null when the word isn't there. */
+export function findOnGrid(letters, word, size = 4) {
+  const target = gridWord(word);
+  if (!target) return null;
+  const tiles = letters.map((letter) => String(letter).toUpperCase());
+  const used = tiles.map(() => false);
+  const path = [];
+  function from(i, at) {
+    if (used[i] || !target.startsWith(tiles[i], at)) return false;
+    used[i] = true;
+    path.push(i);
+    const next = at + tiles[i].length;
+    if (next === target.length) return true;
+    const row = Math.floor(i / size), col = i % size;
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        const r = row + dr, c = col + dc;
+        if ((dr || dc) && r >= 0 && c >= 0 && r < size && c < size && from(r * size + c, next)) return true;
+      }
+    }
+    used[i] = false;
+    path.pop();
+    return false;
+  }
+  for (let i = 0; i < tiles.length; i++) if (from(i, 0)) return path;
+  return null;
+}

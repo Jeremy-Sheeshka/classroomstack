@@ -55,16 +55,16 @@ test('@scenario S4 number talk: record a contribution in at most 2 interactions'
   expect(c.count).toBeLessThanOrEqual(2);
 });
 
-test('@scenario S5 daily tasks: check off finished spelling work in at most 5 interactions', async ({ page }) => {
+test('@scenario S5 done list: check off finished spelling work in at most 5 interactions', async ({ page }) => {
   await page.goto('/');
   const c = counter();
   await c.tap(tool(page, 'Participation tracker'));
   const tracker = widget(page, 'participation');
-  await c.tap(tracker.getByRole('button', { name: 'Daily tasks', exact: true }));
-  await c.type(tracker.getByRole('textbox', { name: 'Task name' }), 'Spelling');
-  await c.tap(tracker.getByRole('button', { name: 'Add task', exact: true }));
-  await c.tap(tracker.getByRole('checkbox', { name: 'Seat 3', exact: true }));
-  await expect(tracker.getByRole('status')).toHaveText(/^Work checked for 1 of \d+$/);
+  await c.tap(tracker.getByRole('button', { name: 'Done list', exact: true }));
+  await c.type(tracker.getByRole('textbox', { name: 'List name' }), 'Spelling');
+  await c.tap(tracker.getByRole('button', { name: 'Start list', exact: true }));
+  await c.tap(tracker.getByRole('button', { name: 'Seat 3', exact: true }));
+  await expect(tracker.getByRole('status')).toHaveText(/^1 of \d+ finished$/);
   expect(c.count).toBeLessThanOrEqual(5);
 });
 

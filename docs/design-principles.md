@@ -14,7 +14,7 @@ Latour (1992; Johnson, 1988) shows how much ordinary work we hand to things: a d
 
 **In practice:**
 - The bingo caller keeps the numbers, so the teacher can watch the room.
-- The participation tracker records who has shared, but keeps the record on the teacher's desk. When it's projected, the class sees an invitation to share, never a ranking of who has spoken least.
+- The participation tracker records who has shared, but keeps the record on the teacher's desk. When it's projected, the class sees an invitation to share, never a ranking of who has spoken least. Its done list is the one part with names on the board: first names, ticked by the students themselves when they finish, the way a teacher writes the list on the whiteboard (and forgets to when it gets busy). It shows only today's list.
 - Grow a tree counts who has finished without keeping any names. The class works towards one tree together; no pupil appears on a leaderboard.
 
 ## 3. The tool's tetrad

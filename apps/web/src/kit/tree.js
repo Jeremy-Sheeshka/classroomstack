@@ -6,7 +6,7 @@
 export const TREE_BOX = { w: 240, h: 240, ground: 224 };
 
 // A small, fast, seeded random number generator (mulberry32).
-function random(seed) {
+export function random(seed) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;

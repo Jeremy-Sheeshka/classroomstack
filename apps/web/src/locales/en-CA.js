@@ -15,8 +15,8 @@ export default {
     'fraction-strips': 'Compare fractions with strips from halves to twelfths.',
     'base-ten': 'Build numbers with ones, tens, hundreds and thousands.',
     timer: 'Count down work time, with a sound at the end.',
-    'letter-grid': 'Shuffle the letters. Find words on paper.',
-    participation: 'Record contributions or check who finished today’s work.',
+    'letter-grid': 'Shuffle the letters and list the words the class finds.',
+    participation: 'A done list students tap when they finish, and turns you record.',
     'grow-tree': 'The class grows a tree as each pupil finishes. No names are kept.',
   },
   nav: {

@@ -1,12 +1,14 @@
 <script setup>
 // Grow a tree: the class grows a tree together. Each pupil taps "I've finished" when their work is done, and
-// the tree grows a little; when the whole class has finished, it blossoms. Every tree stays in the field, so
-// the class can look back over a unit. Nobody's name is kept: it counts finishers, not who they were.
+// the tree grows a little; when the whole class has finished, it blossoms. Every tree stays in the forest, so
+// the class can look back over a unit: the latest stand faintly behind today's tree, and the Forest view shows
+// them all. Nobody's name is kept: it counts finishers, not who they were.
 import { computed, inject, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useWidgetState } from '../../kit/widgetState.js';
 import { growTree, treeAt, newSeed, TREE_BOX } from '../../kit/tree.js';
 import { readableDay, today } from '../../kit/day.js';
 import { t } from '../../kit/i18n.js';
+import TreeForest from './parts/TreeForest.vue';
 
 const props = defineProps({ widget: Object });
 const s = useWidgetState(props, { classSize: 24, trees: [], currentId: '', view: 'tree' });
@@ -52,6 +54,7 @@ function newTree() {
   s.view = 'tree';
 }
 function choose(tree) { s.currentId = tree.id; s.view = 'tree'; }
+const chooseById = (treeId) => { const tree = s.trees.find((x) => x.id === treeId); if (tree) choose(tree); };
 function setSize(event) {
   const n = event.target.valueAsNumber;
   if (Number.isFinite(n)) s.classSize = Math.max(1, Math.min(60, Math.round(n)));
@@ -80,6 +83,38 @@ const wide = computed(() => {
 // year's trees stays quick to draw on an older classroom computer.
 const thin = (d) => ({ ...d, leaves: d.leaves.filter((_, i) => i % 3 === 0).map((l) => ({ ...l, r: l.r * 1.45 })), blossoms: d.blossoms.filter((_, i) => i % 2 === 0).map((b) => ({ ...b, r: b.r * 1.3 })) });
 const field = computed(() => s.trees.map((tree) => ({ tree, drawn: thin(treeAt(shapeOf(tree.seed), stageOf(tree))) })));
+
+// The forest, in three dimensions: the tree on the board at the front, the others behind it, the newest nearest.
+// A computer without WebGL gets the flat field instead.
+const flat = ref(false);
+const forest = computed(() => {
+  const others = s.trees.filter((x) => x.id !== current.value.id).reverse();
+  return [current.value, ...others].map((tree) => {
+    const n = Math.min(tree.done, size.value);
+    return {
+      id: tree.id, seed: tree.seed, stage: stageOf(tree), current: tree.id === current.value.id, name: nameOf(tree),
+      meta: t('widgets.growTree.short', { n, total: size.value }) + ' · ' + readableDay(tree.planted, { short: true }),
+      label: t('widgets.growTree.treeLabel', { name: nameOf(tree), n, total: size.value }),
+    };
+  });
+});
+const showForest = computed(() => s.view === 'field');
+const showTree = computed(() => s.view === 'tree' || (classFacing.value && s.view !== 'field'));
+
+// Behind today's tree, faintly, the latest ones before it, on a meadow that runs off into the distance:
+// the newest nearest the middle. Their bases sit on the far edge of the meadow, so they read as further away.
+const HORIZON = 209;
+const SLOTS = [{ dx: -64, k: 0.34 }, { dx: 70, k: 0.32 }, { dx: -128, k: 0.3 }, { dx: 134, k: 0.29 }, { dx: -190, k: 0.27 }, { dx: 196, k: 0.26 }];
+const behind = computed(() => s.trees.filter((x) => x.id !== current.value.id).slice(-SLOTS.length).reverse().map((tree, i) => {
+  const { dx, k } = SLOTS[i];
+  return { id: tree.id, drawn: thin(treeAt(shapeOf(tree.seed), stageOf(tree))), place: `translate(${(120 + dx - 120 * k).toFixed(1)} ${(HORIZON - TREE_BOX.ground * k).toFixed(1)}) scale(${k})` };
+}));
+const meadow = computed(() => {
+  const { x, w } = wide.value;
+  const points = [];
+  for (let px = x; px <= x + w + 12; px += 12) points.push(`${px.toFixed(1)} ${(HORIZON - 3 + 2.6 * Math.sin(px * 0.045)).toFixed(1)}`);
+  return `M ${x} ${TREE_BOX.ground} L ${points.join(' L ')} L ${x + w + 12} ${TREE_BOX.ground} Z`;
+});
 </script>
 
 <template>
@@ -93,9 +128,17 @@ const field = computed(() => s.trees.map((tree) => ({ tree, drawn: thin(treeAt(s
     </header>
     <p v-else class="gt-name">{{ nameOf(current) }}</p>
 
-    <div v-if="s.view === 'tree' || classFacing" class="gt-stage">
+    <div v-if="showTree" class="gt-stage">
       <div ref="stage" class="gt-picture">
       <svg class="gt-tree" :viewBox="`${wide.x} 0 ${wide.w} ${TREE_BOX.h}`" preserveAspectRatio="xMidYMax meet" role="img" :aria-label="t('widgets.growTree.treeLabel', { name: nameOf(current), n: current.done, total: size })">
+        <g v-if="behind.length" class="gt-behind" aria-hidden="true">
+          <path class="meadow" :d="meadow" />
+          <g v-for="b in behind" :key="b.id" :transform="b.place">
+            <g class="branches"><line v-for="(l, i) in b.drawn.branches" :key="i" :x1="l.x1" :y1="l.y1" :x2="l.x2" :y2="l.y2" :stroke-width="l.w" /></g>
+            <g class="leaves"><ellipse v-for="(l, i) in b.drawn.leaves" :key="i" :cx="l.x" :cy="l.y" :rx="l.r" :ry="l.r * 0.62" :fill="l.fill" :transform="`rotate(${l.rot} ${l.x} ${l.y})`" /></g>
+            <g class="blossoms"><circle v-for="(l, i) in b.drawn.blossoms" :key="i" :cx="l.x" :cy="l.y" :r="l.r" /></g>
+          </g>
+        </g>
         <rect class="ground" :x="wide.x" :y="TREE_BOX.ground" :width="wide.w" :height="TREE_BOX.h - TREE_BOX.ground" />
         <rect class="grass" :x="wide.x" :y="TREE_BOX.ground - 1.5" :width="wide.w" height="3" />
         <g class="branches"><line v-for="(b, i) in drawn.branches" :key="i" :x1="b.x1" :y1="b.y1" :x2="b.x2" :y2="b.y2" :stroke-width="b.w" /></g>
@@ -110,14 +153,19 @@ const field = computed(() => s.trees.map((tree) => ({ tree, drawn: thin(treeAt(s
           <button class="w-btn" :disabled="!current.done" @click="undo">{{ t('widgets.growTree.undo') }}</button>
           <button class="w-btn" @click="newTree">{{ t('widgets.growTree.newTree') }}</button>
         </template>
+        <button v-else-if="s.trees.length > 1" class="w-btn" @click="s.view = 'field'">{{ t('widgets.growTree.seeForest') }}</button>
       </div>
       <p class="visually-hidden" role="status">{{ said }}</p>
     </div>
 
-    <div v-else-if="s.view === 'field'" class="gt-field">
+    <div v-else-if="showForest && !flat" class="gt-forest">
+      <TreeForest :trees="forest" :interactive="showControls" :label="t('widgets.growTree.view.field')" @choose="chooseById" @unsupported="flat = true" />
+    </div>
+
+    <div v-else-if="showForest" class="gt-field">
       <ol class="gt-row" :style="{ '--n': field.length }" :aria-label="t('widgets.growTree.view.field')">
         <li v-for="{ tree, drawn: d } in field" :key="tree.id">
-          <button class="gt-plot" :aria-current="tree.id === current.id ? 'true' : undefined" :aria-label="t('widgets.growTree.treeLabel', { name: nameOf(tree), n: Math.min(tree.done, size), total: size })" @click="choose(tree)">
+          <button class="gt-plot" :aria-current="tree.id === current.id ? 'true' : undefined" :aria-label="t('widgets.growTree.treeLabel', { name: nameOf(tree), n: Math.min(tree.done, size), total: size })" @click="showControls && choose(tree)">
             <svg :viewBox="`0 0 ${TREE_BOX.w} ${TREE_BOX.ground}`" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
               <g class="branches"><line v-for="(b, i) in d.branches" :key="i" :x1="b.x1" :y1="b.y1" :x2="b.x2" :y2="b.y2" :stroke-width="b.w" /></g>
               <g class="leaves"><ellipse v-for="(l, i) in d.leaves" :key="i" :cx="l.x" :cy="l.y" :rx="l.r" :ry="l.r * 0.62" :fill="l.fill" :transform="`rotate(${l.rot} ${l.x} ${l.y})`" /></g>
@@ -139,11 +187,12 @@ const field = computed(() => s.trees.map((tree) => ({ tree, drawn: thin(treeAt(s
         <span class="gt-bar-count">{{ t('widgets.growTree.short', { n: Math.min(tree.done, size), total: size }) }}</span>
       </li>
     </ol>
+    <button v-if="classFacing && showForest" class="w-btn gt-back" @click="s.view = 'tree'">{{ t('widgets.growTree.backToTree') }}</button>
   </div>
 </template>
 
 <style scoped>
-.grow-tree { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 1.6cqmin; padding: 2.6cqmin; background: #fbfcf8; color: #2f3a27; container-type: size; }
+.grow-tree { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; gap: 1.6cqmin; padding: 2.6cqmin; background: #fbfcf8; color: #2f3a27; container-type: size; }
 /* the teacher's controls stay quieter than the tree and the class's button */
 .gt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: clamp(11px, 3.6cqmin, 18px); }
 .gt-bar .w-btn, .gt-bar .w-input { font-size: inherit; }
@@ -158,6 +207,9 @@ const field = computed(() => s.trees.map((tree) => ({ tree, drawn: thin(treeAt(s
 .gt-picture { flex: 1; min-height: 0; width: 100%; }
 .gt-tree { display: block; width: 100%; height: 100%; }
 .ground { fill: #8b6e4e; }
+/* the trees before today's, faint on a meadow that fades into the distance */
+.gt-behind { opacity: .42; }
+.meadow { fill: #dfe7cb; }
 .grass { fill: #6f8f45; }
 .branches line { stroke: #5e4630; stroke-linecap: round; }
 .blossoms circle { fill: #f4d7da; stroke: #d98d99; stroke-width: .6; }
@@ -178,6 +230,8 @@ const field = computed(() => s.trees.map((tree) => ({ tree, drawn: thin(treeAt(s
 .gt-plot-name { font-weight: 650; font-size: clamp(11px, 3.6cqmin, 22px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gt-plot[aria-current="true"] .gt-plot-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .gt-plot-meta { font-size: clamp(10px, 3cqmin, 18px); opacity: .9; }
+.gt-forest { flex: 1; min-height: 0; position: relative; }
+.gt-back { position: absolute; right: 4cqmin; bottom: 4cqmin; z-index: 1001; font-size: clamp(13px, 3.6cqmin, 26px); box-shadow: var(--shadow-md); }
 .gt-graph { list-style: none; flex: 1; min-height: 0; overflow: auto; display: grid; gap: 8px; align-content: start; }
 .gt-graph li { display: grid; grid-template-columns: minmax(80px, 30%) 1fr auto; align-items: center; gap: 10px; }
 .gt-bar-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

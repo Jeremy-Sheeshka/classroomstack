@@ -4,9 +4,9 @@ Classroom tools you can reach for partway through a lesson, beside your own file
 
 - **Ten tools that work the moment they open,** with nothing to type in first. Games: Random number (a 1–100 bingo caller), Dice and Letter grid. Math: Teaching clock, Number line, Fraction strips and Base-ten blocks. Your class: Timer, Participation tracker and Grow a tree.
 - **Your own files beside them.** In **Open my stacks → New stack**, choose **Add resource** to place a handout or picture, then put a tool beside it. Add or reorder screens, present them, and reopen the stack the next day. Stacks save automatically in your browser.
-- **Records stay at your desk.** The participation tracker keeps contributions and dated daily tasks off the projected screen. **Grow a tree** lets the class grow a tree together as each pupil finishes, without keeping any names.
+- **Records stay at your desk.** The participation tracker's done list puts first names on the board, so each student can tap their own when they finish, the way you'd write the list up on the whiteboard. The turns you record stay off the projected screen. **Grow a tree** lets the class grow a tree together as each pupil finishes, without keeping any names, and every tree stays in the class's forest.
 
-A tool opened from the home page keeps its own separate storage; **Add it to a stack** brings it into a lesson as you left it. Why it's built this way: [design principles](docs/design-principles.md). To add a tool of your own: [Build a tool](docs/build-a-tool.md).
+A tool opened from the home page keeps its own separate storage; **Add it to a stack** brings it into a lesson as you left it. Why it's built this way: [design principles](docs/design-principles.md). To add a tool of your own: [Build a tool](docs/build-a-tool.md), or ask your own AI assistant to, with [its skill file](skills/build-a-tool/SKILL.md).
 
 **New here?** [Run it yourself](docs/run-it-yourself.md) goes step by step: on your own computer, with
 students' devices, on your own hardware (no domain name needed), and making your own changes.
@@ -66,6 +66,7 @@ Read [docs/architecture.md](docs/architecture.md) for how the pieces fit, and
 
 - [Run it yourself](docs/run-it-yourself.md): step by step, from trying it on your computer to your own server.
 - [Build a tool](docs/build-a-tool.md): add a classroom tool of your own.
+- [The build-a-tool skill](skills/build-a-tool/SKILL.md): steps an AI coding assistant can follow in your copy, to build a tool that fits with the others, bring in one another teacher made, or share yours.
 - [Design principles](docs/design-principles.md): what a tool has to do to earn its place, and the readings behind that.
 - [Self-hosting](docs/self-host.md): run it on your own server.
 - [Running the hosted service](docs/admin-runbook.md): deploy, back up, restore, and what to do when something goes wrong.

@@ -16,7 +16,26 @@ test('site-tools', async ({ page }) => {
       for (let i = 0; i < 16; i++) await draw.click();
     }
     if (tool.type === 'participation') {
-      for (const seat of [2, 4, 7]) await body.getByRole('button', { name: `Seat ${seat} shared`, exact: true }).click();
+      // the done list, with a made-up class: a list for spelling, four students finished
+      await body.getByRole('button', { name: 'Class list', exact: true }).click();
+      await body.getByRole('button', { name: 'Add students' }).click();
+      await page.getByLabel('Student names, one per line').fill(['Ava', 'Ben', 'Chloé', 'Dev', 'Eli', 'Farah', 'Gus', 'Hana', 'Isla', 'Jonah', 'Kai', 'Leah', 'Mateo', 'Nora', 'Owen', 'Priya'].join('\n'));
+      await page.getByRole('button', { name: 'Save students' }).click();
+      await body.getByRole('textbox', { name: 'List name' }).fill('Finished spelling');
+      await body.getByRole('button', { name: 'Start list' }).click();
+      for (const name of ['Ben', 'Eli', 'Hana', 'Owen']) await body.getByRole('button', { name, exact: true }).click();
+    }
+    if (tool.type === 'letter-grid') {
+      // the words the class found: each planted everyday word that's on this grid
+      const word = body.getByRole('textbox', { name: 'A word the class found' });
+      for (const w of ['leaf', 'frog', 'nest', 'rain', 'fish', 'mint', 'sand', 'rope', 'wind', 'camp', 'bark', 'tide']) {
+        await word.fill(w);
+        await word.press('Enter');
+      }
+      await expect(body.locator('.found li').first()).toBeVisible();
+      await word.fill('a'); // a word that wasn't on the grid stays to be corrected: clear it and its message
+      await word.fill('');
+      await page.waitForTimeout(2400); // the last word's tiles go back to plain
     }
     if (tool.type === 'grow-tree') {
       // a class of eight who have all finished: the tree in blossom
