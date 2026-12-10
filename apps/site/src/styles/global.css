@@ -3,8 +3,12 @@
    Fonts: Inter Tight (display) + Geist (body), both SIL OFL 1.1
    ============================================================ */
 
-/* Page-level overflow clamp: the hero's floating pieces fly in from past the screen's edges, and
-   mustn't widen the page while they do. */
+/* Page-level overflow clamp. Everything lives inside .page-clip, so any widget that
+   rotates past the screen width (horizontally) or past the bottom of the document
+   gets HIDDEN here — it never widens the screen and never lengthens the page. Within
+   the page, widgets still bleed over the sections above/below (the clip is only at the
+   document's own edges), so the footer orbit keeps rotating into the adjacent sections without
+   a hard cut line. */
 .page-clip{ overflow: clip; }
 
 /* The site's two typefaces, self-hosted so nothing is fetched from a font service: Inter Tight for
@@ -352,7 +356,7 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
 .hero-tile > svg, .hero-snip-logo > svg{ position: relative; z-index: 1; width: 62%; height: 62%; color: #fff; overflow: visible; }
 .hero-tile > svg [fill]:not([fill="none"]):not([fill="currentColor"]),
 .hero-snip-logo > svg [fill]:not([fill="none"]):not([fill="currentColor"]){ fill: rgba(255,255,255,0.3); }
-.hero-tile > svg [stroke]:not([stroke="none"]), .hero-snip-logo > svg [stroke]:not([stroke="none"]){ stroke: currentColor; }
+.hero-tile > svg [stroke]:not([stroke="none"]), .hero-snip-logo > svg [stroke]:not([stroke="none"]), .orbit-widget-tile > svg [stroke]:not([stroke="none"]){ stroke: currentColor; }
 
 /* Vivid palette — balanced warm/cool set */
 .hero-tile--blue{ --tile:#2B5CE6; }
@@ -544,6 +548,170 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
 .product-feats svg{ width: 16px; height: 16px; flex: none; margin-top: 3px; color: var(--ink); }
 .product-card .btn{ margin-top: auto; align-self: flex-start; }
 
+/* ---------- galaxy CTA (people-orbit port) ---------- */
+.people-orbit{
+  --orbit-outer: 170vw;
+  --orbit-middle: calc(var(--orbit-outer) * 0.7);
+  --orbit-inner: calc(var(--orbit-outer) * 0.52);
+  --orbit-far: calc(var(--orbit-outer) * 1.08);
+  --orbit-viewport-height: min(88vh, 900px);
+  --orbit-widget-inner: 30px;
+  --orbit-widget-middle: 42px;
+  --orbit-widget-outer: 60px;
+  --orbit-widget-far: 78px;
+  --orbit-fade-color: #FDFDFC;
+  position: relative;
+  /* Full-bleed as a direct child of <main> without relying on 100vw (which includes the
+     scrollbar and would widen the page). The widget rings keep rotating and bleed over the
+     section above and the footer below, because vertical overflow is VISIBLE — the
+     rings never hard-clip. Horizontal overflow is clipped so the page never widens. The fixed
+     section height plus visible vertical overflow means the bleed paints over neighbours
+     without lengthening the page (same trusted pattern as the hero). */
+  width: 100%; max-width: none;
+  overflow-x: clip;
+  overflow-y: visible;
+  height: var(--orbit-viewport-height); max-height: var(--orbit-viewport-height);
+  z-index: 2;
+}
+@media (min-width: 640px){
+  .people-orbit{
+    --orbit-outer: min(calc(100vw - 4rem), 1320px);
+    --orbit-middle: calc(var(--orbit-outer) * 0.7);
+    --orbit-inner: calc(var(--orbit-outer) * 0.52);
+    --orbit-far: calc(var(--orbit-outer) * 1.08);
+    --orbit-widget-inner: 40px;
+    --orbit-widget-middle: 60px;
+    --orbit-widget-outer: 88px;
+    --orbit-widget-far: 128px;
+  }
+}
+@media (min-width: 1024px){
+  .people-orbit{
+    --orbit-outer: min(calc(100vw - 16rem), 1320px);
+    --orbit-viewport-height: min(90vh, 900px);
+    --orbit-widget-inner: 52px;
+    --orbit-widget-middle: 80px;
+    --orbit-widget-outer: 120px;
+    --orbit-widget-far: 150px;
+  }
+}
+.orbit-ring{
+  pointer-events: none;
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+}
+.orbit-ring .ring{ position: relative; height: 100%; width: 100%; }
+.orbit-ring-far{ width: var(--orbit-far); height: var(--orbit-far); animation: orbit-spin-cw 120s linear -37.5s infinite; }
+.orbit-ring-outer{ width: var(--orbit-outer); height: var(--orbit-outer); animation: orbit-spin-cw 100s linear -61.2s infinite; }
+.orbit-ring-middle{ width: var(--orbit-middle); height: var(--orbit-middle); animation: orbit-spin-cw 90.9091s linear -22.4s infinite; }
+.orbit-ring-inner{ width: var(--orbit-inner); height: var(--orbit-inner); animation: orbit-spin-cw 83.3333s linear -49.8s infinite; }
+@keyframes orbit-spin-cw{
+  from{ transform: translate(-50%, -50%) rotate(0deg); }
+  to{ transform: translate(-50%, -50%) rotate(360deg); }
+}
+.orbit-item{
+  position: absolute; top: 50%; left: 50%;
+  width: var(--s, 52px); height: var(--s, 52px);
+  margin: calc(var(--s, 52px) / -2) 0 0 calc(var(--s, 52px) / -2);
+  transform: rotate(var(--a, 0deg)) translateX(calc(var(--r, 0px) / 2)) rotate(calc(var(--a, 0deg) * -1));
+}
+/* colourful app tile behind each footer widget (autogram-like blobs) */
+.orbit-widget-tile{
+  --ot: #2B5CE6;
+  position: relative;
+  width: 100%; height: 100%;
+  display: grid; place-items: center;
+  background: var(--ot);
+  border-radius: 28%;
+  box-shadow: 0 2px 6px rgba(17,17,17,0.10), 0 14px 32px rgba(17,17,17,0.20);
+  overflow: hidden;
+}
+.orbit-widget-tile::after{
+  content:''; position:absolute; inset:0;
+  background: radial-gradient(120% 120% at 30% 20%, rgba(255,255,255,0.20) 0, rgba(255,255,255,0) 55%);
+  z-index:0;
+}
+/* the app's own tool icons, drawn white, as on the hero's tiles */
+.orbit-widget-tile > svg{ position: relative; z-index: 1; width: 62%; height: 62%; color: #fff; overflow: visible; }
+.orbit-widget-tile > svg [fill]:not([fill="none"]):not([fill="currentColor"]){ fill: rgba(255,255,255,0.3); }
+.orbit-tile--blue{ --ot:#2B5CE6; }    .orbit-tile--indigo{ --ot:#5B4BE0; }
+.orbit-tile--green{ --ot:#12A05A; }   .orbit-tile--teal{ --ot:#0E9E9A; }
+.orbit-tile--pink{ --ot:#E13A8A; }    .orbit-tile--purple{ --ot:#8A3FE0; }
+.orbit-tile--orange{ --ot:#E8611B; }  .orbit-tile--amber{ --ot:#E0A106; }
+.orbit-tile--red{ --ot:#E23B2E; }     .orbit-tile--cyan{ --ot:#1B7FE0; }
+/* gemini icon-pack icons rendered directly (colourful, standalone) */
+/* per-ring: inner crisp, then progressively larger + softer + blurred outward */
+.orbit-ring-inner .orbit-widget-tile{ opacity: 1; filter: blur(0) saturate(1.5); }
+.orbit-ring-middle .orbit-widget-tile{ opacity: 1; filter: saturate(1.6); }
+.orbit-ring-outer .orbit-widget-tile{ opacity: 0.92; filter: blur(0.8px) saturate(1.8); }
+.orbit-ring-far .orbit-widget-tile{ opacity: 0.5; filter: blur(6px) saturate(2); }
+.orbit-center{
+  position: absolute; inset: 0; z-index: 30;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center;                    /* the form is dead-center */
+  padding: 0 16px; pointer-events: none;
+}
+.orbit-center::before{
+  content:''; position:absolute; top:50%; left:50%;
+  width: 46rem; height: 20rem;
+  transform: translate(-50%,-50%);
+  background: radial-gradient(ellipse 50% 50% at 50% 50%,
+    var(--orbit-fade-color,#FDFDFC) 0%,
+    rgba(253,253,252,0.92) 40%,
+    rgba(253,253,252,0.45) 68%,
+    rgba(253,253,252,0) 100%);
+  filter: blur(16px);
+  z-index:-1;
+}
+.orbit-center > *{ pointer-events: auto; }
+.orbit-title{
+  position: absolute;                          /* title does NOT shift the form */
+  top: 50%; left: 50%;
+  transform: translate(-50%, calc(-50% - 84px));
+  font-family: var(--font-head);
+  font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+  line-height: 1.04; font-weight: 500; letter-spacing: -0.04em;
+  color: var(--ink); max-width: none; text-align: center;
+  margin: 0; white-space: nowrap;
+}
+@media (max-width: 640px){
+  .orbit-title{ white-space: normal; max-width: 17rem; }
+}
+.orbit-cta{
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; max-width: 400px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong); border-radius: 999px;
+  padding: 8px 8px 8px 18px;
+  box-shadow: 0 2px 4px rgba(17,17,17,0.06), 0 16px 40px rgba(17,17,17,0.10);
+}
+.orbit-cta input{
+  flex: 1; min-width: 0; border: none; background: transparent;
+  font-size: 16px; color: var(--ink); outline: none; font-family: var(--font-body);
+}
+.orbit-cta input::placeholder{ color: var(--faint); }
+.orbit-cta button{
+  border: none; border-radius: 999px;
+  background: var(--accent); color: #fff;
+  padding: 12px 20px; font-size: 15px; font-weight: 500;
+  cursor: pointer; white-space: nowrap;
+}
+.orbit-fade-left{
+  pointer-events: none; z-index: 20; position: absolute; top: 0; bottom: 0; left: -12vw;
+  width: 34vw; inset-block: 0;
+  background: linear-gradient(to right, var(--orbit-fade-color) 0, rgba(253,253,252,0.85) 45%, transparent 100%);
+}
+.orbit-fade-right{
+  pointer-events: none; z-index: 20; position: absolute; top: 0; bottom: 0; right: -12vw;
+  width: 34vw; inset-block: 0;
+  background: linear-gradient(to left, var(--orbit-fade-color) 0, rgba(253,253,252,0.85) 45%, transparent 100%);
+}
+
+.orbit-fade-left, .orbit-fade-right{ /* no hard line where the icons pass the section's top and bottom */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 160px, #000 calc(100% - 160px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 160px, #000 calc(100% - 160px), transparent);
+}
+
 /* ---------- footer ---------- */
 .site-footer{ position: relative; z-index: 5; padding: 0 0 28px; }
 .footer-line{
@@ -570,6 +738,7 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
   html{ scroll-behavior: auto; }
   .hero-overlay-item{ filter: none; opacity: 1; transform: none; }
   .hero-title, .hero-tagline, .hero-sub, .hero-ctas{ opacity: 1; transform: none; filter: none; }
+  .orbit-ring-inner, .orbit-ring-middle, .orbit-ring-outer{ animation: none; }
 }
 
 /* ---------- responsive ---------- */
