@@ -72,7 +72,7 @@ The same app with its server, on a spare computer, a Raspberry Pi 4 or 5 (64-bit
    In the folder, make a file named `.env` with one line, `JOIN_URL=http://192.168.1.20:4173` (with your address), and run `docker compose -f docker-compose.local.yml up -d` again. Join codes and QR codes now show that address.
 5. Stop it with `docker compose -f docker-compose.local.yml down`. Your work stays until you start it again.
 
-On other computers, teachers can use `http://192.168.1.20:4173` too, but the camera, the microphone (the noise meter) and the offline copy need HTTPS. For those, use a domain name.
+On other computers, teachers can use `http://192.168.1.20:4173` too, but linked folders and the offline copy need HTTPS. For those, use a domain name.
 
 ### With a domain name and HTTPS: a whole school
 

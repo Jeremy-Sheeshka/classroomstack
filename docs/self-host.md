@@ -11,7 +11,7 @@ You can run Classroom Stack on your own server, for yourself or a whole school. 
 - **A server:** any computer or small server running Linux, with about 1 GB of memory and Docker with Compose.
 - **A domain name:** an address such as `classroom.myschool.ca`, pointing at that server. Ports 80 and 443 must be open to it.
 
-HTTPS is required. Browsers only allow the camera, microphone and folder access on secure pages. The included Caddy setup gets and renews the certificate for you.
+HTTPS is required. Browsers only allow linked folders and the offline copy on secure pages. The included Caddy setup gets and renews the certificate for you.
 
 No domain name? For one classroom, a home server or trying it out, `docker compose -f docker-compose.local.yml up -d` runs it at `http://localhost:4173` on that computer, without HTTPS. See [Run it yourself](run-it-yourself.md#3-on-your-own-hardware-for-others).
 
@@ -161,7 +161,7 @@ npm run classroom -- --network
 
 It runs the full server on the laptop and prints the address students use (`http://<the laptop's
 address>:4173/join/`) and a QR code. Join links and QR codes on polls and exit tickets show that address
-(`JOIN_URL`), while the teacher keeps using `http://localhost:4173`, which the camera, linked folders and
+(`JOIN_URL`), while the teacher keeps using `http://localhost:4173`, which linked folders and
 the offline copy need. That is the same address as `npm run classroom` without `--network`, so a browser
 keeps the same stacks in both: the first time, the laptop's own server asks for an owner account and
 takes in the work already in the browser.

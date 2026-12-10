@@ -16,6 +16,8 @@ export const tools = CLASSROOM_TOOLS;
 export const categories = TOOL_CATEGORIES.filter(c => tools.some(t => t.category === c.id))
   .map(c => ({ ...c, tools: tools.filter(t => t.category === c.id) }));
 export const toolIcon = (t, size = 40) => icon(t.icon, size);
+/** The icon the app's Library gives a kind of file, such as 'PDF'. */
+export const fileIcon = (name, size = 40) => icon(name, size);
 export const toolPicture = t => `/tools/${t.type}.webp`;
 /** Opens one tool on its own, full screen, without touching the teacher's saved stacks. */
 export const openTool = (t) => `${APP}?solo=${t.type}`;

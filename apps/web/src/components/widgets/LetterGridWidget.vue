@@ -11,6 +11,7 @@ import { celebrate } from '../../kit/celebrate.js';
 import { today } from '../../kit/day.js';
 import { currentLocale, t } from '../../kit/i18n.js';
 import { findOnGrid, gridWord, makeLetterGrid } from '../../kit/data/letterGrid.js';
+import { useGridSwipe } from '../../kit/gridSwipe.js';
 
 const props = defineProps({ widget: Object });
 // best: the class's best round for each length, { '3': { words, day } }; result: how the last round ended
@@ -88,56 +89,12 @@ function addWord() {
 }
 function removeWord(word) { s.found = s.found.filter((w) => w !== word); }
 
-// ---- swiping: press on a letter, slide through its neighbours, let go to add the word
+// ---- swiping: press on a letter, slide through its neighbours, let go to add the word (kit/gridSwipe.js)
 const gridEl = ref(null);
-const path = ref([]); // the tiles swiped so far, in order
-let centres = []; // each tile's centre and size, measured when a swipe starts
-let swiping = null; // the pointer that's swiping
+const swipe = useGridSwipe(gridEl, (tiles) => accept(gridWord(tiles.map((i) => s.letters[i]).join('')), tiles));
+const { path, move: swipeMove, end: swipeEnd, cancel: swipeCancel, swiped, trail } = swipe;
 const swipeWord = computed(() => path.value.map((i) => s.letters[i]).join('').toUpperCase());
-const neighbours = (a, b) => a !== b && Math.abs((a >> 2) - (b >> 2)) <= 1 && Math.abs((a & 3) - (b & 3)) <= 1;
-// The tile under the pointer, once it's well inside it, so a diagonal swipe doesn't catch the tiles beside.
-function tileAt(x, y) {
-  let best = -1, bestD = Infinity;
-  centres.forEach((c, i) => { const d = Math.hypot(x - c.x, y - c.y); if (d < bestD) { bestD = d; best = i; } });
-  return best >= 0 && bestD <= centres[best].size * 0.42 ? best : -1;
-}
-function swipeStart(e) {
-  if (e.button > 0 || !gridEl.value) return;
-  centres = [...gridEl.value.querySelectorAll('li')].map((li) => {
-    const r = li.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2, size: Math.min(r.width, r.height) };
-  });
-  const first = tileAt(e.clientX, e.clientY);
-  if (first < 0) return;
-  swiping = e.pointerId;
-  gridEl.value.setPointerCapture?.(e.pointerId);
-  path.value = [first];
-  note.value = '';
-  e.preventDefault();
-}
-function swipeMove(e) {
-  if (e.pointerId !== swiping) return;
-  const i = tileAt(e.clientX, e.clientY);
-  const p = path.value;
-  if (i < 0 || i === p.at(-1)) return;
-  if (i === p.at(-2)) path.value = p.slice(0, -1); // back the way it came
-  else if (!p.includes(i) && neighbours(p.at(-1), i)) path.value = [...p, i];
-}
-function swipeEnd(e) {
-  if (e.pointerId !== swiping) return;
-  swiping = null;
-  const tiles = path.value;
-  path.value = [];
-  if (tiles.length > 1) accept(gridWord(tiles.map((i) => s.letters[i]).join('')), tiles);
-}
-function swipeCancel(e) { if (e.pointerId === swiping) { swiping = null; path.value = []; } }
-const swiped = (i) => path.value.includes(i);
-// The line joining the swiped tiles' centres, in the grid's own 0–100 space.
-const trail = computed(() => {
-  if (path.value.length < 2 || !gridEl.value) return '';
-  const r = gridEl.value.getBoundingClientRect();
-  return path.value.map((i) => `${(((centres[i].x - r.left) / r.width) * 100).toFixed(2)},${(((centres[i].y - r.top) / r.height) * 100).toFixed(2)}`).join(' ');
-});
+function swipeStart(e) { if (swipe.start(e)) note.value = ''; }
 </script>
 
 <template>

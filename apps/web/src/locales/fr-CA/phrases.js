@@ -181,6 +181,8 @@ export default {
  "Link": "Lien",
  "A button that opens a website in a new tab, or goes to another screen of the stack.": "Un bouton qui ouvre un site Web dans un nouvel onglet, ou qui mène à un autre écran de la pile.",
  "Website": "Site Web",
+ "Number grid": "Grille de nombres",
+ "Pick a number to make, then swipe across neighbouring numbers to make it: add, subtract, multiply or divide. Every way the class finds goes on the list as its equation.": "Choisissez un nombre à obtenir, puis glissez sur des nombres voisins pour l’obtenir : additionnez, soustrayez, multipliez ou divisez. Chaque façon trouvée par la classe s’ajoute à la liste avec son équation.",
  "QR code": "Code QR",
  "Turn a link into a code students can scan.": "Transformer un lien en code que les élèves peuvent balayer.",
  "Document": "Document",

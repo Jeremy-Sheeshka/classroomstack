@@ -1,5 +1,18 @@
 // Français (Canada). Reviewed by: (not yet; see progress.md W3-23). Keys mirror en-CA.js.
 export default {
+ "numberGrid": {
+  "make": "Obtenir", "targetLabel": "Le nombre à obtenir",
+  "play": "Glissez sur des nombres voisins pour l’obtenir : additionnez, soustrayez, multipliez ou divisez en chemin. Chaque nombre sert une fois par façon.",
+  "board": "Grille de nombres : obtenir {n}",
+  "found": "Façons d’obtenir {n}", "foundCount": { "one": "{n} façon", "other": "{n} façons" }, "none": "Les façons d’obtenir {n} trouvées par la classe s’affichent ici.",
+  "notTarget": "{numbers} ne donnent pas {n}.", "already": "{way} est déjà dans la liste.", "tooShort": "Il faut au moins deux nombres.",
+  "notOnGrid": "{numbers} ne sont pas voisins dans la grille.", "removeWay": "Retirer {way}",
+  "typeLabel": "Les nombres d’une façon trouvée par la classe, dans l’ordre", "typePlaceholder": "Ou tapez les nombres : 2 1 7", "add": "Ajouter",
+  "deal": "Nouveaux nombres",
+  "timesUp": { "one": "Temps écoulé! La classe a trouvé {n} façon d’obtenir {target}.", "other": "Temps écoulé! La classe a trouvé {n} façons d’obtenir {target}." },
+  "newBest": "Un nouveau record pour la classe!",
+  "best": { "one": "Record de la classe pour {target} en {m} min : {n} façon", "other": "Record de la classe pour {target} en {m} min : {n} façons" }
+ },
  "letterGrid": {
   "board": "Grille de lettres", "play": "Glissez d’une lettre voisine à l’autre pour former un mot. Utilisez chaque case une seule fois par mot.",
   "shuffle": "Mélanger les lettres", "start": "Démarrer le minuteur ({m} min)", "pause": "Mettre en pause", "resume": "Reprendre le minuteur",

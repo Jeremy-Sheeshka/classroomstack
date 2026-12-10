@@ -1,10 +1,10 @@
 ---
-import { APP } from '../site.js';
-// Galaxy orbit CTA — autogram-style footer. Four rings of colourful classroom-stack
-// widget icons spin clockwise around "Start your classroom stack" and its button
-// (dead-centre). Each item gets a unique icon (no repeats), plus per-item radius /
-// angle / size jitter so the rings feel loose and organic rather than perfect
-// concentric circles. Rings use staggered start rotations so they never align.
+import { APP, tools, toolIcon } from '../site.js';
+// Galaxy orbit CTA, autogram-style: four rings of the app's own tool icons spin clockwise around "Start your
+// classroom stack" and its button (dead centre). The icons come from the tool catalogue, so the ring always
+// matches what the app offers. The three rings you can make out show each tool once (6 + 8 + 10); the far one,
+// blurred, goes around again. Each item gets its own radius, angle and size, so the rings feel loose rather than
+// like perfect concentric circles, and each ring starts at its own rotation so they never align.
 
 const VIVID = [
   { name:'blue',    hex:'#2B5CE6' },
@@ -19,24 +19,12 @@ const VIVID = [
   { name:'cyan',    hex:'#1B7FE0' },
 ];
 
-// The full updated classroom-stack widget icon set (37 unique).
-const ICONS = [
-  'background.svg','calendar.svg','clock.svg','dice.svg','document.svg','draw.svg',
-  'embed.svg','event-countdown.svg','group-maker.svg','hyperlink.svg','image.svg',
-  'lock-stack.svg','more-widgets.svg','music-player.svg','pdf-viewer.svg','poll.svg',
-  'qr-code.svg','random-name.svg','randomizer.svg','scoreboard.svg','sound-level.svg',
-  'sticker.svg','stopwatch.svg','text.svg','theme-library.svg','timer.svg','timetable.svg',
-  'traffic-light.svg','video.svg','visual-timer.svg','webcam.svg','work-symbols.svg',
-  'widget-library.svg','sticker-library.svg','pdf-library.svg','image-gallery.svg',
-  'image-library.svg'
-];
-
-// Deterministic-ish shuffle so each item draws a DIFFERENT icon (no repeats).
+// Deterministic-ish shuffle, so neighbours in the catalogue don't sit side by side.
 const shuffled = [];
 {
   let seed = 7;
   const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
-  const pool = ICONS.slice();
+  const pool = tools.slice();
   while (pool.length) { const i = Math.floor(rnd() * pool.length); shuffled.push(pool.splice(i, 1)[0]); }
 }
 
@@ -53,7 +41,7 @@ function ring(count, name, baseOffset, jitter, colorOff, startOffset) {
     const rFactor = 1 + (((i * 17 + 3) % 9) / 9 - 0.5) * 0.22;   // 0.89–1.11
     const sFactor = 1 + (((i * 7 + 1) % 9) / 9 - 0.5) * 0.16;   // 0.92–1.08
     return {
-      src: shuffled[(startOffset + i) % shuffled.length],
+      icon: toolIcon(shuffled[(startOffset + i) % shuffled.length], 64),
       tint: VIVID[(i * COLOR_STEP + colorOff) % VIVID.length].name,
       a: ((baseAngle + j) % 360).toFixed(2),
       rf: rFactor.toFixed(3),
@@ -62,7 +50,6 @@ function ring(count, name, baseOffset, jitter, colorOff, startOffset) {
   });
 }
 
-// inner 6, middle 8, outer 10, far 12 → 36 unique icons (37 available, one spare).
 const inner = ring(6,  'inner',  10, 4, COLOR_OFF.inner, 0);
 const mid   = ring(8,  'middle', 18, 5, COLOR_OFF.middle, 6);
 const outer = ring(10, 'outer',  26, 6, COLOR_OFF.outer, 14);
@@ -72,28 +59,28 @@ const far   = ring(12, 'far',    34, 7, COLOR_OFF.far, 24);
   <div class="orbit-ring orbit-ring-far" aria-hidden="true">
     {far.map((w) => (
       <div class="orbit-item" style={'--a:' + w.a + 'deg;--r:calc(var(--orbit-far) * ' + w.rf + ');--s:calc(var(--orbit-widget-far) * ' + w.sf + ')'}>
-        <div class={'orbit-widget-tile orbit-tile--' + w.tint}><img class="orbit-widget" src={'/widgets-new/' + w.src} alt="" loading="lazy" /></div>
+        <div class={'orbit-widget-tile orbit-tile--' + w.tint} set:html={w.icon} />
       </div>
     ))}
   </div>
   <div class="orbit-ring orbit-ring-outer" aria-hidden="true">
     {outer.map((w) => (
       <div class="orbit-item" style={'--a:' + w.a + 'deg;--r:calc(var(--orbit-outer) * ' + w.rf + ');--s:calc(var(--orbit-widget-outer) * ' + w.sf + ')'}>
-        <div class={'orbit-widget-tile orbit-tile--' + w.tint}><img class="orbit-widget" src={'/widgets-new/' + w.src} alt="" loading="lazy" /></div>
+        <div class={'orbit-widget-tile orbit-tile--' + w.tint} set:html={w.icon} />
       </div>
     ))}
   </div>
   <div class="orbit-ring orbit-ring-middle" aria-hidden="true">
     {mid.map((w) => (
       <div class="orbit-item" style={'--a:' + w.a + 'deg;--r:calc(var(--orbit-middle) * ' + w.rf + ');--s:calc(var(--orbit-widget-middle) * ' + w.sf + ')'}>
-        <div class={'orbit-widget-tile orbit-tile--' + w.tint}><img class="orbit-widget" src={'/widgets-new/' + w.src} alt="" loading="lazy" /></div>
+        <div class={'orbit-widget-tile orbit-tile--' + w.tint} set:html={w.icon} />
       </div>
     ))}
   </div>
   <div class="orbit-ring orbit-ring-inner" aria-hidden="true">
     {inner.map((w) => (
       <div class="orbit-item" style={'--a:' + w.a + 'deg;--r:calc(var(--orbit-inner) * ' + w.rf + ');--s:calc(var(--orbit-widget-inner) * ' + w.sf + ')'}>
-        <div class={'orbit-widget-tile orbit-tile--' + w.tint}><img class="orbit-widget" src={'/widgets-new/' + w.src} alt="" loading="lazy" /></div>
+        <div class={'orbit-widget-tile orbit-tile--' + w.tint} set:html={w.icon} />
       </div>
     ))}
   </div>

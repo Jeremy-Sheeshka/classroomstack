@@ -28,7 +28,9 @@ for (const tool of tools) {
     await expect(w).toBeVisible();
     await expect(w.locator('.wl')).toHaveCount(0); // its code has arrived: the loading dots are gone
     // something real is drawn inside the widget
-    const inner = await w.locator('.widget-body > *').first().boundingBox();
+    const body = w.locator('.widget-body > *').first();
+    await expect(body).toBeVisible();
+    const inner = await body.boundingBox();
     expect(inner && inner.width > 20 && inner.height > 20).toBe(true);
     if (process.env.SHOTS && testInfo.project.name === 'laptop') {
       await page.mouse.move(5, 5);

@@ -5,17 +5,17 @@
 // files beside them, and the stacks they make. No agenda or timetable cards: the app doesn't have them.
 // The styles live in global.css (.hero-*), as they did in 1.0.
 
-import { APP, tools, toolIcon } from '../site.js';
+import { APP, tools, toolIcon, fileIcon } from '../site.js';
 
 const tool = Object.fromEntries(tools.map((t) => [t.type, t]));
-// A tile or logo shows a tool's own icon, or one of the white glyph icons for files.
-const glyph = (it, size) => (it.tool ? toolIcon(tool[it.tool], size) : `<img src="/widgets-new/${it.src}" alt="" loading="eager" decoding="async" />`);
+// A tile or logo shows a tool's own icon, or the app's icon for a kind of file.
+const glyph = (it, size) => (it.tool ? toolIcon(tool[it.tool], size) : fileIcon(it.file, size));
 const LOGO = { blue: '#2B5CE6', pink: '#E13A8A', green: '#12A05A', teal: '#0E9E9A', orange: '#E8611B', purple: '#8A3FE0', amber: '#E0A106' };
 
 // item.kind: 'tile' (a tool's app icon), 'snip' (a small card with a logo), 'article', 'stat'
 const mainItems = [
   { kind: 'tile', tool: 'timer', tint: 'blue', pos: 'left:216px;top:306px;scale:0.94;rotate:-12', delay: 0.912, fx: -188, fy: 2 },
-  { kind: 'snip', label: 'Matter notes.pdf', src: 'pdf-viewer.svg', lg: 'blue', pos: 'left:247px;top:705px;scale:0.78;rotate:7', delay: 1.012, fx: -199, fy: -56 },
+  { kind: 'snip', label: 'Matter notes.pdf', file: 'PDF', lg: 'blue', pos: 'left:247px;top:705px;scale:0.78;rotate:7', delay: 1.012, fx: -199, fy: -56 },
   { kind: 'article', title: 'Science stack', lg: 'orange', meta: 'A video beside the notes', pos: 'left:1060px;top:726px;scale:0.72;rotate:-9', delay: 1.222, fx: 127, fy: -86 },
   { kind: 'tile', tool: 'name-picker', tint: 'green', pos: 'left:150px;top:150px;scale:0.84;rotate:14', delay: 1.032, fx: -145, fy: -105 },
   { kind: 'stat', label: 'Tools', num: String(tools.length), pct: 'free', pos: 'left:951px;top:92px;scale:0.86;rotate:-6', delay: 1.142, fx: 126, fy: -208 },
@@ -37,13 +37,13 @@ const secondaryItems = [
   { kind: 'tile', tool: 'fraction-strips', tint: 'red', pos: 'left:808px;top:168px;scale:0.5;rotate:-11', delay: 1.182, fx: 174, fy: -267 },
   { kind: 'tile', tool: 'embed', tint: 'blue', pos: 'left:669px;top:117px;scale:0.56;rotate:5', delay: 0.972, fx: -103, fy: -303 },
   { kind: 'tile', tool: 'text', tint: 'cyan', pos: 'left:448px;top:248px;scale:0.52;rotate:-15', delay: 1.282, fx: -160, fy: -246 },
-  { kind: 'tile', tool: 'webcam', tint: 'green', pos: 'left:1046px;top:236px;scale:0.52;rotate:-7', delay: 1.132, fx: 281, fy: -219 },
-  { kind: 'tile', tool: 'work-symbols', tint: 'purple', pos: 'left:1039px;top:550px;scale:0.5;rotate:13', delay: 1.142, fx: 253, fy: 61 },
-  { kind: 'tile', src: 'pdf-viewer.svg', tint: 'purple', pos: 'left:288px;top:508px;scale:0.52;rotate:-9', delay: 1.332, fx: -120, fy: 65 },
+  { kind: 'tile', tool: 'number-grid', tint: 'green', pos: 'left:1046px;top:236px;scale:0.52;rotate:-7', delay: 1.132, fx: 281, fy: -219 },
+  { kind: 'tile', tool: 'world-map', tint: 'purple', pos: 'left:1039px;top:550px;scale:0.5;rotate:13', delay: 1.142, fx: 253, fy: 61 },
+  { kind: 'tile', file: 'PDF', tint: 'purple', pos: 'left:288px;top:508px;scale:0.52;rotate:-9', delay: 1.332, fx: -120, fy: 65 },
   { kind: 'snip', label: 'Done list', tool: 'participation', lg: 'green', pos: 'left:612px;top:766px;scale:0.62;rotate:6', delay: 1.252, fx: -64, fy: -76 },
   { kind: 'tile', tool: 'scoreboard', tint: 'amber', pos: 'left:1078px;top:648px;scale:0.5;rotate:-14', delay: 1.042, fx: 132, fy: 14 },
   { kind: 'tile', tool: 'group-maker', tint: 'teal', pos: 'left:648px;top:597px;scale:0.56;rotate:10', delay: 1.062, fx: -114, fy: 42 },
-  { kind: 'tile', tool: 'noise-meter', tint: 'orange', pos: 'left:1224px;top:94px;scale:0.68;rotate:-8', delay: 1.212, fx: 213, fy: -240 },
+  { kind: 'tile', tool: 'poster', tint: 'orange', pos: 'left:1224px;top:94px;scale:0.68;rotate:-8', delay: 1.212, fx: 213, fy: -240 },
   { kind: 'tile', tool: 'hot-potato', tint: 'cyan', pos: 'left:1024px;top:704px;scale:0.66;rotate:15', delay: 1.302, fx: 269, fy: -50 },
   { kind: 'stat', label: 'Stacks', num: '3', pct: 'saved', pos: 'left:803px;top:713px;scale:0.72;rotate:-6', delay: 1.402, fx: 213, fy: -75 },
   { kind: 'tile', tool: 'number-line', tint: 'red', pos: 'left:204px;top:683px;scale:0.56;rotate:12', delay: 0.832, fx: -239, fy: -24 },

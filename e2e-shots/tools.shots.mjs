@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
 import { tools } from '../apps/site/src/site.js';
 import { siteWebp, SITE_STYLE } from './webp.mjs';
+import { allWays } from '../apps/web/src/kit/data/numberGrid.js';
 
 const selected = process.env.TOOLS?.split(',');
 // a made-up class for the tools that use the class list
@@ -80,11 +81,14 @@ test('site-tools', async ({ page }) => {
       for (let i = 0; i < 5; i++) await body.getByRole('button', { name: 'Give a point to Team 2' }).click();
     }
     if (tool.type === 'hundreds-chart') await body.getByLabel('Count by').selectOption('5');
-    if (tool.type === 'webcam') {
-      // the stand-in document camera (playwright.shots.config.mjs), once its picture is playing
-      await body.locator('video.feed').waitFor({ timeout: 15000 });
-      await page.waitForFunction(() => { const v = document.querySelector('video.feed'); return v && v.readyState >= 2 && v.videoWidth > 0; }, null, { timeout: 15000 });
-      await page.waitForTimeout(500);
+    if (tool.type === 'number-grid') {
+      // a few ways to make 10 on the list, the simplest kinds first, as a class would find them
+      const numbers = (await body.locator('.numbers li').allTextContents()).map(Number);
+      const ways = allWays(numbers, 10, 3).sort((a, b) => a.tiles.length - b.tiles.length || /[÷−]/.test(a.text) - /[÷−]/.test(b.text));
+      const typed = body.getByRole('textbox', { name: 'The numbers in a way the class found, in order' });
+      for (const way of ways.slice(0, 4)) { await typed.fill(way.tiles.map((i) => numbers[i]).join(' ')); await typed.press('Enter'); }
+      await typed.blur();
+      await page.waitForTimeout(2400); // the last way's tiles go back to plain
     }
     if (tool.type === 'text') await body.getByLabel('Text').fill('Which garden has more room to plant?');
     if (tool.type === 'base-ten') {

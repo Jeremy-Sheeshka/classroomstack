@@ -347,6 +347,50 @@ test('the letter grid: a round of the length chosen, then the count, and the cla
   await expect(w.getByRole('button', { name: 'Start 3-minute timer' })).toBeVisible();
 });
 
+test('the number grid: swipe neighbouring numbers to make the number, each way once, or type one in', async ({ page }) => {
+  await restoreWorkspaceBackup(page, async repo => {
+    const { stack, screen } = await repo.stacks.create({ title: 'Make ten' });
+    await repo.widgets.add({ stackId: stack.id, screenId: screen.id, type: 'number-grid', w: 900, h: 600,
+      data: { numbers: [5, 5, 1, 1, 2, 2, 7, 1, 3, 4, 6, 8, 9, 9, 9, 9], target: 10 } });
+  });
+  await page.getByRole('button', { name: 'My stacks', exact: true }).first().click();
+  await page.locator('.deck-card').first().click();
+  const w = widget(page, 'number-grid');
+  await expect(w.locator('.target')).toContainText('Make');
+  // across the tiles, from centre to centre (they count across: 5 5 1 1 / 2 2 7 1 / 3 4 6 8 / 9 9 9 9)
+  const swipe = async (tiles) => {
+    const spots = [];
+    for (const i of tiles) { const b = await w.locator('.numbers li').nth(i).boundingBox(); spots.push([b.x + b.width / 2, b.y + b.height / 2]); }
+    await page.mouse.move(...spots[0]);
+    await page.mouse.down();
+    for (const p of spots.slice(1)) await page.mouse.move(...p, { steps: 6 });
+    await page.mouse.up();
+  };
+  const ways = w.locator('.found li span');
+  await swipe([0, 1]); // 5 and 5
+  await expect(ways).toHaveText(['5 + 5 = 10']);
+  await swipe([1, 0]); // the same way, backwards
+  await expect(w.getByRole('status')).toHaveText('5 + 5 = 10 is already on the list.');
+  await swipe([4, 0]); // 2 and 5: multiplied
+  await expect(ways.first()).toHaveText('2 × 5 = 10');
+  await swipe([8, 9]); // 3 and 4 don't make it
+  await expect(w.getByRole('status')).toHaveText('3, 4 don’t make 10.');
+  // the numbers typed in, in order: found on the grid the way a swipe would go
+  const typed = w.getByRole('textbox', { name: 'The numbers in a way the class found, in order' });
+  await typed.fill('2 1 7');
+  await typed.press('Enter');
+  await expect(ways.first()).toHaveText('2 + 1 + 7 = 10');
+  await expect(w.locator('.found-n')).toHaveText('3 ways');
+  await settle(page);
+  await page.reload();
+  await page.locator('.deck-card').first().click();
+  await expect(widget(page, 'number-grid').locator('.found li')).toHaveCount(3);
+  // another number to make deals new numbers, and starts the list again
+  await widget(page, 'number-grid').getByLabel('The number to make').selectOption('16');
+  await expect(widget(page, 'number-grid').locator('.found li')).toHaveCount(0);
+  await expect(widget(page, 'number-grid').locator('.none')).toHaveText('The ways the class finds to make 16 go here.');
+});
+
 test('the letter grid lists the words the class finds, each checked against the grid', async ({ page }) => {
   await restoreWorkspaceBackup(page, async repo => {
     const { stack, screen } = await repo.stacks.create({ title: 'Word hunt' });

@@ -99,6 +99,7 @@ const MetricWidget = lazy(() => import('./components/widgets/MetricWidget.vue'))
 const NumberBondsWidget = lazy(() => import('./components/widgets/NumberBondsWidget.vue'));
 const RandomNumberWidget = lazy(() => import('./components/widgets/RandomNumberWidget.vue'));
 const LetterGridWidget = lazy(() => import('./components/widgets/LetterGridWidget.vue'));
+const NumberGridWidget = lazy(() => import('./components/widgets/NumberGridWidget.vue'));
 const TicTacToeWidget = lazy(() => import('./components/widgets/TicTacToeWidget.vue'));
 const DrumPadWidget = lazy(() => import('./components/widgets/DrumPadWidget.vue'));
 const WebcamWidget = lazy(() => import('./components/widgets/WebcamWidget.vue'));
@@ -157,6 +158,7 @@ const ActivityWidget = lazy(() => import('./components/widgets/ActivityWidget.vu
 // packages/catalog so the app, the marketing site and the parity check all agree.
 const COMPONENTS = {
   'letter-grid': LetterGridWidget,
+  'number-grid': NumberGridWidget,
   clock: ClockWidget,
   timer: TimerWidget,
   dice: DiceWidget,

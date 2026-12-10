@@ -2,11 +2,11 @@
 
 Classroom tools you can reach for partway through a lesson, beside your own files, in lessons you can open again. It's free and open source (AGPL-3.0-only), and runs in a browser or on your own computer.
 
-- **Tools that work the moment they open,** with nothing to type in first, in six groups:
-  - **Your class:** Timer, Name picker, Groups, Participation tracker, Grow a tree, Work symbols and Noise meter.
-  - **Games:** Random number (a 1–100 bingo caller), Dice, Letter grid, Word guess, Scoreboard and Hot potato.
+- **Twenty-four tools, in six groups.** Most work the moment they open, with nothing to type in first:
+  - **Your class:** Timer, Name picker, Groups, Participation tracker and Grow a tree.
+  - **Games:** Random number (a 1–100 bingo caller), Dice, Letter grid, Number grid (swipe neighbouring numbers to make 10, or any number you choose), Word guess, Scoreboard and Hot potato.
   - **Math:** Teaching clock, Number line, Fraction strips, Base-ten blocks and Hundreds chart.
-  - **Show:** Text, Video, Website and Webcam.
+  - **Show:** Text, Video and Website.
   - **Maps:** Map of Canada and World map.
   - **Make and print:** Poster maker and Certificates.
 - **A pen for the board.** Draw over anything, editing or presenting: a pen, a highlighter and an eraser. Ink drawn on a PDF stays on its page, so the notes you fill in with the class are there next time.
@@ -18,7 +18,7 @@ A tool opened from the home page keeps its own separate storage; **Add it to a s
 **New here?** [Run it yourself](docs/run-it-yourself.md) goes step by step: on your own computer, with
 students' devices, on your own hardware (no domain name needed), and making your own changes.
 
-> Status: **v1.0.0** came out on 1 December 2026; the reviewed toolset and Grow a tree followed on 7–8 December, and the wider toolset, the pen and the video and website tools on 9 December.
+> Status: **v1.0.0** came out on 1 December 2026; the reviewed toolset and Grow a tree followed on 7–8 December, and the wider toolset, the number grid, the pen and the video and website tools on 9 December.
 > [progress.md](progress.md) has the plan, the launch criteria and where things stand.
 
 ## On your laptop, for your class

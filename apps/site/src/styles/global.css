@@ -356,6 +356,7 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
 .hero-tile > svg, .hero-snip-logo > svg{ position: relative; z-index: 1; width: 62%; height: 62%; color: #fff; overflow: visible; }
 .hero-tile > svg [fill]:not([fill="none"]):not([fill="currentColor"]),
 .hero-snip-logo > svg [fill]:not([fill="none"]):not([fill="currentColor"]){ fill: rgba(255,255,255,0.3); }
+.hero-tile > svg [stroke]:not([stroke="none"]), .hero-snip-logo > svg [stroke]:not([stroke="none"]), .orbit-widget-tile > svg [stroke]:not([stroke="none"]){ stroke: currentColor; }
 
 /* Vivid palette — balanced warm/cool set */
 .hero-tile--blue{ --tile:#2B5CE6; }
@@ -610,7 +611,6 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
   margin: calc(var(--s, 52px) / -2) 0 0 calc(var(--s, 52px) / -2);
   transform: rotate(var(--a, 0deg)) translateX(calc(var(--r, 0px) / 2)) rotate(calc(var(--a, 0deg) * -1));
 }
-.orbit-widget{ width: 100%; height: 100%; }
 /* colourful app tile behind each footer widget (autogram-like blobs) */
 .orbit-widget-tile{
   --ot: #2B5CE6;
@@ -627,7 +627,9 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
   background: radial-gradient(120% 120% at 30% 20%, rgba(255,255,255,0.20) 0, rgba(255,255,255,0) 55%);
   z-index:0;
 }
-.orbit-widget-tile img{ width: 100%; height: 100%; object-fit: contain; position:relative; z-index:1; }
+/* the app's own tool icons, drawn white, as on the hero's tiles */
+.orbit-widget-tile > svg{ position: relative; z-index: 1; width: 62%; height: 62%; color: #fff; overflow: visible; }
+.orbit-widget-tile > svg [fill]:not([fill="none"]):not([fill="currentColor"]){ fill: rgba(255,255,255,0.3); }
 .orbit-tile--blue{ --ot:#2B5CE6; }    .orbit-tile--indigo{ --ot:#5B4BE0; }
 .orbit-tile--green{ --ot:#12A05A; }   .orbit-tile--teal{ --ot:#0E9E9A; }
 .orbit-tile--pink{ --ot:#E13A8A; }    .orbit-tile--purple{ --ot:#8A3FE0; }
