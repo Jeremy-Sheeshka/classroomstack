@@ -61,7 +61,10 @@ function turn(ev) {
     if (delta < -30) delta += 60; // crossed it going forwards: the hour moves on
     moveBy(delta);
   } else {
-    s.minutes = (Math.round((a * 2) / snap) * snap) % 720;
+    let delta = ((Math.round((a * 2) / snap) * snap) % 720) - m.value;
+    if (delta > 360) delta -= 720; // crossed the 12 going backwards
+    if (delta < -360) delta += 720; // crossed it going forwards: morning turns into afternoon
+    moveBy(delta);
   }
 }
 function moveBy(delta) {

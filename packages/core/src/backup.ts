@@ -93,7 +93,7 @@ export function readBackup(bytes: Uint8Array): { manifest: BackupManifest; docs:
 }
 
 /**
- * merge (default): add what's missing; replace a document only when the backup's copy is newer.
+ * merge (default): add what's missing; replace a document only when the backup's copy changed later.
  * replace: make this store exactly match the backup.
  * Everything is checked before anything is written; on any problem nothing changes.
  */
@@ -113,7 +113,7 @@ export async function importBackup(store: Store, bytes: Uint8Array, opts: { mode
       for (const doc of list) {
         const cur = mode === 'replace' ? undefined : await tx.get(coll, doc.id);
         if (!cur) { await tx.put(coll, doc as never); result.added++; }
-        else if (doc.version > cur.version) { await tx.put(coll, doc as never); result.updated++; }
+        else if (Date.parse(doc.updatedAt) > Date.parse(cur.updatedAt)) { await tx.put(coll, doc as never); result.updated++; } // as sync does: a save count isn't a clock
         else result.skipped++;
       }
     }

@@ -36,6 +36,20 @@ describe('backup', () => {
     expect((await repo.stacks.get(stackId))!.title).toBe('Changed after backup');
   });
 
+  it('merging takes the copy that changed last, even when the other was saved more often', async () => {
+    // a lesson moved to school by backup, used there in class (three saves), then changed once at home that evening
+    const { store: home, stackId } = await filled();
+    const school = createMemoryStore();
+    await importBackup(school, await exportBackup(home));
+    for (const [title, now] of [['In class', '2030-01-07T09:00:00.000Z'], ['Still in class', '2030-01-07T09:20:00.000Z'], ['After class', '2030-01-07T10:00:00.000Z']]) {
+      await school.patch('stacks', stackId, { title }, { now });
+    }
+    await home.patch('stacks', stackId, { title: 'Planned that evening' }, { now: '2030-01-07T19:00:00.000Z' });
+    const r = await importBackup(school, await exportBackup(home), { mode: 'merge' });
+    expect(r.updated).toBe(1);
+    expect((await school.get('stacks', stackId))!.title).toBe('Planned that evening');
+  });
+
   it('replace puts the store back exactly to the backup', async () => {
     const { store, repo } = await filled();
     const zip = await exportBackup(store);

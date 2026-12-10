@@ -117,6 +117,19 @@ describe('live polls', () => {
     expect((await json(await t('GET', `/api/v1/rooms/${room.code}`))).counts).toEqual([100, 100, 100]);
     expect(performance.now() - started).toBeLessThan(5000);
   });
+
+  it('a poll takes up to 1,000 devices: a made-up new one after that is turned away, and those in can still change their vote', async () => {
+    const { teacher, student } = server();
+    const t = await teacher('b@school.ca');
+    const room = await json(await t('POST', '/api/v1/rooms', { widgetId: 'w1', question: 'Q', options: ['A', 'B'] }));
+    const vote = (i: number, option: number) => student(`10.2.${Math.floor(i / 250)}.${i % 250}`)('POST', `/api/v1/join/${room.code}/vote`, { voter: 'device-' + String(i).padStart(4, '0'), option });
+    expect((await Promise.all(Array.from({ length: 1000 }, (_, i) => vote(i, 0)))).every((r) => r.status === 200)).toBe(true);
+    const late = await vote(1000, 0);
+    expect(late.status).toBe(403);
+    expect((await json(late)).error.code).toBe('full');
+    expect((await vote(7, 1)).status).toBe(200);
+    expect((await json(await t('GET', `/api/v1/rooms/${room.code}`))).counts).toEqual([999, 1]);
+  });
 });
 
 // W7-13: a word cloud. Each device sends up to three short words; the board sees how often each came

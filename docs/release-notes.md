@@ -11,6 +11,9 @@
 - **Grow a tree** is drawn in three dimensions, with the class's earlier trees behind it (a computer without a graphics chip gets the flat drawing). The button is **Water the tree**: it rains on the tree, and the tree grows into its new size over a few seconds. The button rests for six seconds after each tap.
 - **Letter grid:** choose a round of one to five minutes. At time's up it shows how many words the class found, and keeps the class best for each length of round.
 - Fixed: offline, a tool whose part of the app couldn't load no longer reloads the page into the browser's offline page.
+- Fixed: restoring a backup keeps whichever copy of a lesson changed last. It used to keep the copy that had been saved more often, so changes made later on another computer could be skipped.
+- Fixed: in 24-hour time, dragging the teaching clock's hour hand past 12 goes on to the afternoon. It showed 00:30 for half past twelve.
+- On a school's own server, a live poll, exit ticket or word cloud takes up to 1,000 devices, so a script making up devices can't fill the server's memory.
 
 ## Ten classroom tools, and Grow a tree · December 8, 2026
 

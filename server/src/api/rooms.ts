@@ -27,6 +27,7 @@ import { QuizMode, QuizQuestions, newQuiz, join as joinQuiz, answer as answerQui
 
 const IDLE_MS = 2 * 60 * 60 * 1000;
 const MAX_ROOMS_PER_TEACHER = 10;
+const MAX_DEVICES = 1000; // a poll, ticket or cloud: room for a school assembly, but not for a script making up devices
 
 interface Room {
   code: string;
@@ -259,6 +260,8 @@ export function joinRoutes({ config, rooms }: { config: Config; rooms: Rooms }) 
       if (!res.ok) { const [status, msg] = QUIZ_ERRORS[res.code]!; return apiError(c, status as 400, res.code, msg); }
       return c.json({ ok: true });
     }
+    const devices = room!.words ?? (room!.kind === 'ticket' ? room!.answers : room!.votes);
+    if (!devices.has(body.voter) && devices.size >= MAX_DEVICES) return apiError(c, 403, 'full', 'This live poll is full.');
     if ('text' in body && room!.words) {
       const word = body.text.replace(/\s+/g, ' ').trim();
       if (word.length > 30) return apiError(c, 400, 'too_long', 'Keep it to a word or two (30 letters at most).');

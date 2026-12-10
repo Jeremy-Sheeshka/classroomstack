@@ -95,6 +95,24 @@ test('the minute hand crosses twelve and the answer stays hidden until the teach
   await expect(w.locator('.digital')).toHaveText('2:15');
 });
 
+test('in 24-hour time, the hour hand dragged past twelve turns the morning into the afternoon', async ({ page }, testInfo) => {
+  await page.clock.setFixedTime(new Date(2026, 8, 15, 11, 45));
+  await launch(page, 'Teaching clock');
+  const w = widget(page, 'teaching-clock');
+  await w.getByRole('button', { name: 'Now', exact: true }).click();
+  await w.getByRole('button', { name: '24-hour time' }).click();
+  await expect(w.locator('.digital')).toHaveText('11:45');
+  // a point on the hour hand, at an angle round the face (0 is the 12)
+  const at = (deg) => w.locator('svg.face').evaluate((el, d) => {
+    const a = (Math.PI * d) / 180, p = el.createSVGPoint();
+    p.x = 200 + 60 * Math.sin(a); p.y = 200 - 60 * Math.cos(a);
+    const screen = p.matrixTransform(el.getScreenCTM());
+    return { x: screen.x, y: screen.y };
+  }, deg);
+  await drag(page, testInfo, await at(352.5), await at(15));
+  await expect(w.locator('.digital')).toHaveText('12:30');
+});
+
 test('Add it to a stack brings the clock as the teacher set it, answer still hidden', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 8, 15, 2, 50));
   await launch(page, 'Teaching clock');
