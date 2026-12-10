@@ -388,4 +388,3 @@ test('Screen shade while presenting: cover the board, then reveal it bit by bit'
   await page.keyboard.press('s');
   await expect(page.locator('.shade')).toHaveCount(1);
 });
-
