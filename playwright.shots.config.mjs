@@ -3,6 +3,9 @@
 import { defineConfig, devices } from '@playwright/test';
 import base from './playwright.config.mjs';
 
+// Pictures use the computer's graphics chip, if it has one: Grow a tree is drawn in three dimensions with it.
+const args = [...base.use.launchOptions.args, '--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=gl-egl'];
+
 export default defineConfig({
   ...base,
   testDir: 'e2e-shots',
@@ -11,5 +14,5 @@ export default defineConfig({
   fullyParallel: true,
   retries: 0,
   reporter: 'list',
-  projects: [{ name: 'shots', use: { ...devices['Desktop Chrome'] } }],
+  projects: [{ name: 'shots', use: { ...devices['Desktop Chrome'], launchOptions: { ...base.use.launchOptions, args } } }],
 });

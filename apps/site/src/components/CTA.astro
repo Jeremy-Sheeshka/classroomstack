@@ -1,103 +1,73 @@
 ---
-import { APP, tools, toolIcon } from '../site.js';
-// Galaxy orbit CTA, autogram-style: four rings of the app's own tool icons spin clockwise around "Start your
-// classroom stack" and its button (dead centre). The icons come from the tool catalogue, so the ring always
-// matches what the app offers. The three rings you can make out show each tool once (6 + 8 + 10); the far one,
-// blurred, goes around again. Each item gets its own radius, angle and size, so the rings feel loose rather than
-// like perfect concentric circles, and each ring starts at its own rotation so they never align.
+// The close: the app's tools as the app shows them (each tool's own icon and name on a white tile), set out
+// evenly on two rings around the way in, on a board with the app's dots. On a narrower screen they sit in rows
+// above it instead. The tools come from the catalogue, so this always matches what the app offers.
+import { OPEN_TOOLS, tools, toolIcon } from '../site.js';
 
-const VIVID = [
-  { name:'blue',    hex:'#2B5CE6' },
-  { name:'indigo',  hex:'#5B4BE0' },
-  { name:'green',   hex:'#12A05A' },
-  { name:'teal',    hex:'#0E9E9A' },
-  { name:'pink',    hex:'#E13A8A' },
-  { name:'purple',  hex:'#8A3FE0' },
-  { name:'orange',  hex:'#E8611B' },
-  { name:'amber',   hex:'#E0A106' },
-  { name:'red',     hex:'#E23B2E' },
-  { name:'cyan',    hex:'#1B7FE0' },
-];
+// Taken in steps through the catalogue, so a tool isn't beside the others of its group.
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+const step = [7, 5, 11, 1].find((k) => gcd(k, tools.length) === 1);
+const order = tools.map((_, i) => tools[(i * step) % tools.length]);
 
-// Deterministic-ish shuffle, so neighbours in the catalogue don't sit side by side.
-const shuffled = [];
-{
-  let seed = 7;
-  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
-  const pool = tools.slice();
-  while (pool.length) { const i = Math.floor(rnd() * pool.length); shuffled.push(pool.splice(i, 1)[0]); }
-}
-
-// Balanced colours + varied angular spacing.
-const COLOR_STEP = 3;   // coprime with 10 → no adjacent colour repeats
-const COLOR_OFF  = { inner: 2, middle: 4, outer: 6, far: 8 };
-const ANGLE_STEP = 137; // golden angle → wide, varied gaps
-
-// Per-item scatter: radius factor (0.9–1.1), size factor (0.9–1.12), angle jitter.
-function ring(count, name, baseOffset, jitter, colorOff, startOffset) {
-  return Array.from({ length: count }, (_, i) => {
-    const baseAngle = baseOffset + (ANGLE_STEP * i) % 360;
-    const j = (((i * 11 + 5) % 7) - 3) * jitter;
-    const rFactor = 1 + (((i * 17 + 3) % 9) / 9 - 0.5) * 0.22;   // 0.89–1.11
-    const sFactor = 1 + (((i * 7 + 1) % 9) / 9 - 0.5) * 0.16;   // 0.92–1.08
-    return {
-      icon: toolIcon(shuffled[(startOffset + i) % shuffled.length], 64),
-      tint: VIVID[(i * COLOR_STEP + colorOff) % VIVID.length].name,
-      a: ((baseAngle + j) % 360).toFixed(2),
-      rf: rFactor.toFixed(3),
-      sf: sFactor.toFixed(3),
-    };
-  });
-}
-
-const inner = ring(6,  'inner',  10, 4, COLOR_OFF.inner, 0);
-const mid   = ring(8,  'middle', 18, 5, COLOR_OFF.middle, 6);
-const outer = ring(10, 'outer',  26, 6, COLOR_OFF.outer, 14);
-const far   = ring(12, 'far',    34, 7, COLOR_OFF.far, 24);
+// Two rings, as a share of the board's width and height: the outer one takes 14 of 24 tools.
+const outer = Math.round(tools.length * 0.58);
+const place = (i, n, turn, rx, ry) => {
+  const a = ((i + turn) / n) * Math.PI * 2;
+  return { x: (Math.sin(a) * rx).toFixed(2), y: (-Math.cos(a) * ry).toFixed(2) };
+};
+const spots = order.map((tool, i) => ({ tool, ...(i < outer ? place(i, outer, 0.5, 43.2, 39.4) : place(i - outer, order.length - outer, 0, 29, 25.8)) }));
 ---
-<section class="people-orbit" data-od-id="galaxy-cta">
-  <div class="orbit-ring orbit-ring-far" aria-hidden="true">
-    {far.map((w) => (
-      <div class="orbit-item" style={'--a:' + w.a + 'deg;--r:calc(var(--orbit-far) * ' + w.rf + ');--s:calc(var(--orbit-widget-far) * ' + w.sf + ')'}>
-        <div class={'orbit-widget-tile orbit-tile--' + w.tint} set:html={w.icon} />
-      </div>
-    ))}
+<section class="close" data-od-id="closing">
+  <div class="close-board">
+    <ul class="floaters" aria-hidden="true">
+      {spots.map(({ tool, x, y }, i) => (
+        <li style={`--x:${x}%;--y:${y}%`}>
+          <div class="floater" style={`animation-delay:${(-i * 0.73).toFixed(2)}s`}><Fragment set:html={toolIcon(tool, 30)} /><span>{tool.name}</span></div>
+        </li>
+      ))}
+    </ul>
+    <div class="close-words">
+      <h2>Start your classroom stack</h2>
+      <a class="btn btn-primary" href={OPEN_TOOLS.href} data-od-id="cta-closing">{OPEN_TOOLS.label}</a>
+      <p>No account needed. Your work stays in your browser.</p>
+    </div>
   </div>
-  <div class="orbit-ring orbit-ring-outer" aria-hidden="true">
-    {outer.map((w) => (
-      <div class="orbit-item" style={'--a:' + w.a + 'deg;--r:calc(var(--orbit-outer) * ' + w.rf + ');--s:calc(var(--orbit-widget-outer) * ' + w.sf + ')'}>
-        <div class={'orbit-widget-tile orbit-tile--' + w.tint} set:html={w.icon} />
-      </div>
-    ))}
-  </div>
-  <div class="orbit-ring orbit-ring-middle" aria-hidden="true">
-    {mid.map((w) => (
-      <div class="orbit-item" style={'--a:' + w.a + 'deg;--r:calc(var(--orbit-middle) * ' + w.rf + ');--s:calc(var(--orbit-widget-middle) * ' + w.sf + ')'}>
-        <div class={'orbit-widget-tile orbit-tile--' + w.tint} set:html={w.icon} />
-      </div>
-    ))}
-  </div>
-  <div class="orbit-ring orbit-ring-inner" aria-hidden="true">
-    {inner.map((w) => (
-      <div class="orbit-item" style={'--a:' + w.a + 'deg;--r:calc(var(--orbit-inner) * ' + w.rf + ');--s:calc(var(--orbit-widget-inner) * ' + w.sf + ')'}>
-        <div class={'orbit-widget-tile orbit-tile--' + w.tint} set:html={w.icon} />
-      </div>
-    ))}
-  </div>
-
-  <div class="orbit-center">
-    <h3 class="orbit-title">Start your classroom stack</h3>
-    <a class="btn btn-primary orbit-start" href={APP} data-od-id="cta-galaxy">Open classroom tools</a>
-    <p class="orbit-note">No account needed. Your work stays in your browser.</p>
-  </div>
-
-  <div class="orbit-fade-left" aria-hidden="true"></div>
-  <div class="orbit-fade-right" aria-hidden="true"></div>
 </section>
 
 <style>
-  /* Room above the band, so the rings' upper half spills over open space, not the tools' descriptions. */
-  .people-orbit { margin-top: clamp(96px, 16vw, 240px); }
-  .orbit-start { margin-top: 18px; }
-  .orbit-note { margin-top: 12px; color: var(--muted); font-size: 14px; }
+  .close { padding: 0 var(--gutter) 40px; }
+  /* the app's board: a pale sheet with dots */
+  .close-board {
+    position: relative; overflow: hidden; max-width: 1240px; margin: 0 auto; padding: 36px 20px 52px;
+    display: grid; justify-items: center; align-content: center; gap: 36px;
+    border: 1px solid var(--border); border-radius: 28px;
+    background: radial-gradient(circle, rgba(17,17,17,.11) 1px, transparent 1.5px) 0 0 / 24px 24px, #f7f8fa;
+  }
+  .close-words { position: relative; display: grid; justify-items: center; text-align: center; }
+  .close-words p { margin-top: 12px; color: var(--muted); font-size: 14px; text-wrap: balance; }
+  .close-words h2 { text-wrap: balance; }
+  .close-words .btn { margin-top: 20px; }
+
+  .floaters { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 400px; }
+  /* a tool as it looks in the app: its icon and name on a white tile */
+  .floater {
+    display: grid; place-items: center; align-content: center; gap: 5px; aspect-ratio: 1; padding: 0;
+    border: 1px solid var(--border); border-radius: 15px; background: #fff; color: var(--ink);
+    box-shadow: 0 1px 2px rgba(17,17,53,.06), 0 10px 24px -10px rgba(17,17,53,.22);
+    font: 600 12px/1.2 var(--font-body); letter-spacing: 0; text-align: center;
+  }
+  .floater span { display: none; }
+  @media (min-width: 720px) {
+    .floaters { grid-template-columns: repeat(8, minmax(0, 1fr)); max-width: 860px; }
+    .floater { aspect-ratio: auto; min-height: 82px; padding: 9px 4px 8px; }
+    .floater span { display: block; }
+  }
+  @media (min-width: 1140px) {
+    .close-board { height: 660px; padding: 0; }
+    .floaters { display: block; max-width: none; }
+    .floaters li { position: absolute; left: calc(50% + var(--x)); top: calc(50% + var(--y)); width: 94px; margin: -41px 0 0 -47px; }
+    .floater { animation: drift 5s ease-in-out infinite alternate; }
+  }
+  @keyframes drift { from { transform: translateY(-4px); } to { transform: translateY(4px); } }
+  @media (prefers-reduced-motion: reduce) { .floater { animation: none; } }
 </style>

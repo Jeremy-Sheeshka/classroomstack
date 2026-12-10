@@ -1,48 +1,38 @@
 ---
-// The offered tools, in the same groups as the app's home page, each shown by a picture of the tool itself.
-import { CLASSROOM_GROUPS } from '@classroomstack/catalog';
-import { toolPicture, openTool } from '../site.js';
+// Meet the stack: every tool the app offers, shown by a picture of the tool itself (from the app, by
+// npm run shots -- site-tools). Each opens that tool. What each one does is on the Tools page.
+import { tools, toolPicture, openTool } from '../site.js';
 ---
 <section class="meet-stack" id="features" data-od-id="meet-the-stack">
   <div class="container">
     <div class="section-label reveal">
-      <span class="eyebrow">Meet the stack</span>
-      <h2>A stack of tools, not a pile of tabs.</h2>
-      <p class="lede">
-        Every tool lives on one screen. Project it, tap what you need, and teach.
-        No juggling five different apps or a wall of browser tabs.
-      </p>
+      <h2>Meet the stack</h2>
+      <p class="lede">{tools.length} tools for the board, all free. Tap one to try it.</p>
     </div>
-    {CLASSROOM_GROUPS.map((group) => (
-      <div class="tool-group reveal">
-        <h3>{group.label}</h3>
-        <ul class="tool-pictures">
-          {group.tools.map((tool) => (
-            <li>
-              <a href={openTool(tool)}>
-                <img src={toolPicture(tool)} width="960" height="600" alt="" loading="lazy" decoding="async" />
-                <span class="tool-name">{tool.name}</span>
-              </a>
-              <p>{tool.description}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    ))}
-    <p class="see-all reveal"><a href="/tools/" class="btn btn-secondary">See every tool</a></p>
+    <ul class="tool-pictures">
+      {tools.map((tool) => (
+        <li>
+          <a href={openTool(tool)}>
+            <img src={toolPicture(tool)} width="960" height="600" alt="" loading="lazy" decoding="async" />
+            <span class="tool-name">{tool.name}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="see-all"><a href="/tools/" class="btn btn-secondary">What each tool does</a></p>
   </div>
 </section>
 
 <style>
-  .tool-group + .tool-group { margin-top: 36px; }
-  .see-all { text-align: center; margin-top: 40px; }
-  .tool-group h3 { font: 600 19px/1.2 var(--font-head); color: var(--ink); margin: 0 0 14px; }
-  .tool-pictures { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 26px 22px; }
-  .tool-pictures a { display: grid; gap: 8px; color: var(--ink); text-decoration: none; border-radius: 10px; }
-  .tool-pictures img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; border-radius: 9px; border: 1px solid var(--border-strong); background: #f1f5f0; transition: border-color .15s; }
-  .tool-pictures a:hover img { border-color: var(--ink); }
+  /* 24 tools: whole rows of four, three or two */
+  .tool-pictures { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 20px; }
+  .tool-pictures a { display: grid; gap: 9px; color: var(--ink); text-decoration: none; border-radius: 12px; }
+  .tool-pictures img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; border-radius: 12px; border: 1px solid var(--border); background: var(--cloud); transition: border-color .15s ease, box-shadow .2s ease; }
+  .tool-pictures a:hover img { border-color: var(--ink); box-shadow: var(--shadow-lg); }
   .tool-pictures a:focus-visible { outline: 3px solid var(--signal); outline-offset: 4px; }
-  .tool-name { font: 600 17px/1.25 var(--font-head); }
+  .tool-name { font: 600 16px/1.25 var(--font-head); letter-spacing: -0.005em; }
   .tool-pictures a:hover .tool-name { text-decoration: underline; text-underline-offset: 3px; }
-  .tool-pictures p { margin: 4px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+  .see-all { text-align: center; margin-top: 44px; }
+  @media (max-width: 900px) { .tool-pictures { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .tool-pictures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; } .tool-name { font-size: 14.5px; } }
 </style>

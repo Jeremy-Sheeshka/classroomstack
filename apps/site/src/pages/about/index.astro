@@ -1,7 +1,7 @@
 ---
 // Owner action O16: rewrite this page in your own words. It says only what's true today.
 import Page from '../../layouts/Page.astro';
-import { APP, CONTACT, CONTACT_LABEL, SOURCE } from '../../site.js';
+import { OPEN_TOOLS, CONTACT, CONTACT_LABEL, SOURCE } from '../../site.js';
 ---
 <Page title="About" heading="About Classroom Stack"
   description="Classroom Stack is made by a classroom teacher, for the screen at the front of the room."
@@ -19,6 +19,6 @@ import { APP, CONTACT, CONTACT_LABEL, SOURCE } from '../../site.js';
       <li><strong>Yours to run.</strong> A school can run Classroom Stack on its own server.</li>
     </ul>
     <p>Ideas, problems or kind words: <a href={CONTACT}>{CONTACT_LABEL}</a>.</p>
-    <p><a class="btn btn-primary" href={APP}>Open classroom tools</a></p>
+    <p><a class="btn btn-primary" href={OPEN_TOOLS.href}>{OPEN_TOOLS.label}</a></p>
   </article>
 </Page>

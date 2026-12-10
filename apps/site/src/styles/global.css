@@ -3,12 +3,8 @@
    Fonts: Inter Tight (display) + Geist (body), both SIL OFL 1.1
    ============================================================ */
 
-/* Page-level overflow clamp. Everything lives inside .page-clip, so any widget that
-   rotates past the screen width (horizontally) or past the bottom of the document
-   gets HIDDEN here — it never widens the screen and never lengthens the page. Within
-   the page, widgets still bleed over the sections above/below (the clip is only at the
-   document's own edges), so the footer orbit keeps rotating into the adjacent sections without
-   a hard cut line. */
+/* Page-level overflow clamp: the hero's floating pieces fly in from past the screen's edges, and
+   mustn't widen the page while they do. */
 .page-clip{ overflow: clip; }
 
 /* The site's two typefaces, self-hosted so nothing is fetched from a font service: Inter Tight for
@@ -120,7 +116,7 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
   display: flex; flex-direction: column; gap: 12px;
   margin-bottom: 40px; text-align: center; align-items: center;
 }
-.section-label .lede{ color: var(--muted); font-size: 17px; max-width: 52ch; }
+.section-label .lede{ color: var(--muted); font-size: 17px; max-width: 52ch; text-wrap: balance; }
 .section-head{ text-align: center; margin-bottom: 46px; }
 .section-head h2{ margin: 8px 0 12px; }
 .section-head .section-sub{ color: var(--muted); max-width: 58ch; margin: 0 auto; line-height: 1.55; }
@@ -356,7 +352,7 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
 .hero-tile > svg, .hero-snip-logo > svg{ position: relative; z-index: 1; width: 62%; height: 62%; color: #fff; overflow: visible; }
 .hero-tile > svg [fill]:not([fill="none"]):not([fill="currentColor"]),
 .hero-snip-logo > svg [fill]:not([fill="none"]):not([fill="currentColor"]){ fill: rgba(255,255,255,0.3); }
-.hero-tile > svg [stroke]:not([stroke="none"]), .hero-snip-logo > svg [stroke]:not([stroke="none"]), .orbit-widget-tile > svg [stroke]:not([stroke="none"]){ stroke: currentColor; }
+.hero-tile > svg [stroke]:not([stroke="none"]), .hero-snip-logo > svg [stroke]:not([stroke="none"]){ stroke: currentColor; }
 
 /* Vivid palette — balanced warm/cool set */
 .hero-tile--blue{ --tile:#2B5CE6; }
@@ -452,31 +448,35 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
 }
 
 /* ---------- intro: what is classroom stack ---------- */
-.intro{ padding: 56px 0 88px; position: relative; z-index: 3; }
+.intro{ padding: 40px 0 72px; position: relative; z-index: 3; }
 .intro-copy{
-  max-width: 760px; margin: 0 auto; text-align: center;
+  max-width: 760px; margin: 0 auto; text-align: center; text-wrap: balance;
   font-family: var(--font-head);
   font-size: clamp(1.25rem, 2.4vw, 1.6rem);
   line-height: 1.35; font-weight: 500; letter-spacing: -0.02em;
   color: var(--ink);
 }
 .intro-copy b{ font-weight: 500; }
-/* the clips of the app in a lesson, two by two */
-.demo-grid{ max-width: 1040px; margin: 48px auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px 24px; }
-.demo{ margin: 0; display: grid; gap: 12px; align-content: start; }
-.demo-frame{ position: relative; border-radius: 20px; overflow: hidden; border: 1px solid var(--border); background: #e9ecef; box-shadow: 0 30px 80px -34px rgba(17,17,17,0.3); }
-.demo video{ display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-.demo-toggle{ position: absolute; right: 12px; bottom: 12px; width: 42px; height: 42px; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgba(17,17,17,0.72); color: #fff; cursor: pointer; }
+/* the app in a lesson: one clip at a time, with four to choose from under it */
+.demo{ max-width: 920px; margin: 40px auto 0; }
+.demo-frame{ position: relative; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; border: 1px solid var(--border); background: #e9ecef; box-shadow: 0 30px 80px -34px rgba(17,17,17,0.3); }
+.demo-frame video{ position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s .45s; }
+.demo-frame video.on{ opacity: 1; visibility: visible; transition: opacity .45s ease; }
+.demo-toggle{ position: absolute; right: 14px; bottom: 14px; width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgba(17,17,17,0.72); color: #fff; cursor: pointer; }
 .demo-toggle:hover{ background: rgba(17,17,17,0.88); }
 .demo-toggle:focus-visible{ outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px var(--ink); }
 .demo-toggle svg{ width: 18px; height: 18px; fill: currentColor; }
 .demo-toggle .i-pause, .demo.playing .demo-toggle .i-play{ display: none; }
 .demo.playing .demo-toggle .i-pause{ display: block; }
-.demo figcaption{ font-size: 15.5px; line-height: 1.5; color: var(--muted); max-width: 62ch; }
-.demo figcaption strong{ display: block; color: var(--ink); font: 600 1.1rem/1.3 var(--font-head); letter-spacing: -0.01em; margin-bottom: 2px; }
+.demo-picks{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 20px; }
+.demo-pick{ display: flex; flex-direction: column; align-items: flex-start; padding: 12px 0 4px; border: 0; border-top: 2px solid var(--border); background: none; font: 400 15px/1.45 var(--font-body); letter-spacing: inherit; color: var(--muted); text-align: left; cursor: pointer; transition: border-color .2s ease; }
+.demo-pick strong{ display: block; margin-bottom: 2px; font: 600 17px/1.3 var(--font-head); letter-spacing: -0.01em; transition: color .2s ease; }
+.demo-pick:hover strong, .demo-pick[aria-pressed="true"] strong{ color: var(--ink); }
+.demo-pick[aria-pressed="true"]{ border-top-color: var(--ink); }
+.demo-pick:focus-visible{ outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
 
 /* ---------- meet the stack (widgets) ---------- */
-.meet-stack{ padding: 88px 0; }
+.meet-stack{ padding: 80px 0 64px; }
 .widget-grid{ display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
 
 /* Bold widget-icon tile — vivid saturated rounded square with a white glyph,
@@ -544,165 +544,6 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
 .product-feats svg{ width: 16px; height: 16px; flex: none; margin-top: 3px; color: var(--ink); }
 .product-card .btn{ margin-top: auto; align-self: flex-start; }
 
-/* ---------- galaxy CTA (people-orbit port) ---------- */
-.people-orbit{
-  --orbit-outer: 170vw;
-  --orbit-middle: calc(var(--orbit-outer) * 0.7);
-  --orbit-inner: calc(var(--orbit-outer) * 0.52);
-  --orbit-far: calc(var(--orbit-outer) * 1.08);
-  --orbit-viewport-height: min(88vh, 900px);
-  --orbit-widget-inner: 30px;
-  --orbit-widget-middle: 42px;
-  --orbit-widget-outer: 60px;
-  --orbit-widget-far: 78px;
-  --orbit-fade-color: #FDFDFC;
-  position: relative;
-  /* Full-bleed as a direct child of <main> without relying on 100vw (which includes the
-     scrollbar and would widen the page). The widget rings keep rotating and bleed over the
-     section above and the footer below, because vertical overflow is VISIBLE — the
-     rings never hard-clip. Horizontal overflow is clipped so the page never widens. The fixed
-     section height plus visible vertical overflow means the bleed paints over neighbours
-     without lengthening the page (same trusted pattern as the hero). */
-  width: 100%; max-width: none;
-  overflow-x: clip;
-  overflow-y: visible;
-  height: var(--orbit-viewport-height); max-height: var(--orbit-viewport-height);
-  z-index: 2;
-}
-@media (min-width: 640px){
-  .people-orbit{
-    --orbit-outer: min(calc(100vw - 4rem), 1320px);
-    --orbit-middle: calc(var(--orbit-outer) * 0.7);
-    --orbit-inner: calc(var(--orbit-outer) * 0.52);
-    --orbit-far: calc(var(--orbit-outer) * 1.08);
-    --orbit-widget-inner: 40px;
-    --orbit-widget-middle: 60px;
-    --orbit-widget-outer: 88px;
-    --orbit-widget-far: 128px;
-  }
-}
-@media (min-width: 1024px){
-  .people-orbit{
-    --orbit-outer: min(calc(100vw - 16rem), 1320px);
-    --orbit-viewport-height: min(90vh, 900px);
-    --orbit-widget-inner: 52px;
-    --orbit-widget-middle: 80px;
-    --orbit-widget-outer: 120px;
-    --orbit-widget-far: 150px;
-  }
-}
-.orbit-ring{
-  pointer-events: none;
-  position: absolute; top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-}
-.orbit-ring .ring{ position: relative; height: 100%; width: 100%; }
-.orbit-ring-far{ width: var(--orbit-far); height: var(--orbit-far); animation: orbit-spin-cw 120s linear -37.5s infinite; }
-.orbit-ring-outer{ width: var(--orbit-outer); height: var(--orbit-outer); animation: orbit-spin-cw 100s linear -61.2s infinite; }
-.orbit-ring-middle{ width: var(--orbit-middle); height: var(--orbit-middle); animation: orbit-spin-cw 90.9091s linear -22.4s infinite; }
-.orbit-ring-inner{ width: var(--orbit-inner); height: var(--orbit-inner); animation: orbit-spin-cw 83.3333s linear -49.8s infinite; }
-@keyframes orbit-spin-cw{
-  from{ transform: translate(-50%, -50%) rotate(0deg); }
-  to{ transform: translate(-50%, -50%) rotate(360deg); }
-}
-.orbit-item{
-  position: absolute; top: 50%; left: 50%;
-  width: var(--s, 52px); height: var(--s, 52px);
-  margin: calc(var(--s, 52px) / -2) 0 0 calc(var(--s, 52px) / -2);
-  transform: rotate(var(--a, 0deg)) translateX(calc(var(--r, 0px) / 2)) rotate(calc(var(--a, 0deg) * -1));
-}
-/* colourful app tile behind each footer widget (autogram-like blobs) */
-.orbit-widget-tile{
-  --ot: #2B5CE6;
-  position: relative;
-  width: 100%; height: 100%;
-  display: grid; place-items: center;
-  background: var(--ot);
-  border-radius: 28%;
-  box-shadow: 0 2px 6px rgba(17,17,17,0.10), 0 14px 32px rgba(17,17,17,0.20);
-  overflow: hidden;
-}
-.orbit-widget-tile::after{
-  content:''; position:absolute; inset:0;
-  background: radial-gradient(120% 120% at 30% 20%, rgba(255,255,255,0.20) 0, rgba(255,255,255,0) 55%);
-  z-index:0;
-}
-/* the app's own tool icons, drawn white, as on the hero's tiles */
-.orbit-widget-tile > svg{ position: relative; z-index: 1; width: 62%; height: 62%; color: #fff; overflow: visible; }
-.orbit-widget-tile > svg [fill]:not([fill="none"]):not([fill="currentColor"]){ fill: rgba(255,255,255,0.3); }
-.orbit-tile--blue{ --ot:#2B5CE6; }    .orbit-tile--indigo{ --ot:#5B4BE0; }
-.orbit-tile--green{ --ot:#12A05A; }   .orbit-tile--teal{ --ot:#0E9E9A; }
-.orbit-tile--pink{ --ot:#E13A8A; }    .orbit-tile--purple{ --ot:#8A3FE0; }
-.orbit-tile--orange{ --ot:#E8611B; }  .orbit-tile--amber{ --ot:#E0A106; }
-.orbit-tile--red{ --ot:#E23B2E; }     .orbit-tile--cyan{ --ot:#1B7FE0; }
-/* gemini icon-pack icons rendered directly (colourful, standalone) */
-/* per-ring: inner crisp, then progressively larger + softer + blurred outward */
-.orbit-ring-inner .orbit-widget-tile{ opacity: 1; filter: blur(0) saturate(1.5); }
-.orbit-ring-middle .orbit-widget-tile{ opacity: 0.96; filter: blur(1px) saturate(1.7); }
-.orbit-ring-outer .orbit-widget-tile{ opacity: 0.85; filter: blur(2.5px) saturate(1.9); }
-.orbit-ring-far .orbit-widget-tile{ opacity: 0.5; filter: blur(6px) saturate(2); }
-.orbit-center{
-  position: absolute; inset: 0; z-index: 30;
-  display: flex; flex-direction: column; align-items: center;
-  justify-content: center;                    /* the form is dead-center */
-  padding: 0 16px; pointer-events: none;
-}
-.orbit-center::before{
-  content:''; position:absolute; top:50%; left:50%;
-  width: 46rem; height: 20rem;
-  transform: translate(-50%,-50%);
-  background: radial-gradient(ellipse 50% 50% at 50% 50%,
-    var(--orbit-fade-color,#FDFDFC) 0%,
-    rgba(253,253,252,0.92) 40%,
-    rgba(253,253,252,0.45) 68%,
-    rgba(253,253,252,0) 100%);
-  filter: blur(16px);
-  z-index:-1;
-}
-.orbit-center > *{ pointer-events: auto; }
-.orbit-title{
-  position: absolute;                          /* title does NOT shift the form */
-  top: 50%; left: 50%;
-  transform: translate(-50%, calc(-50% - 84px));
-  font-family: var(--font-head);
-  font-size: clamp(1.6rem, 3.4vw, 2.6rem);
-  line-height: 1.04; font-weight: 500; letter-spacing: -0.04em;
-  color: var(--ink); max-width: none; text-align: center;
-  margin: 0; white-space: nowrap;
-}
-@media (max-width: 640px){
-  .orbit-title{ white-space: normal; max-width: 17rem; }
-}
-.orbit-cta{
-  display: flex; align-items: center; gap: 8px;
-  width: 100%; max-width: 400px;
-  background: var(--surface);
-  border: 1px solid var(--border-strong); border-radius: 999px;
-  padding: 8px 8px 8px 18px;
-  box-shadow: 0 2px 4px rgba(17,17,17,0.06), 0 16px 40px rgba(17,17,17,0.10);
-}
-.orbit-cta input{
-  flex: 1; min-width: 0; border: none; background: transparent;
-  font-size: 16px; color: var(--ink); outline: none; font-family: var(--font-body);
-}
-.orbit-cta input::placeholder{ color: var(--faint); }
-.orbit-cta button{
-  border: none; border-radius: 999px;
-  background: var(--accent); color: #fff;
-  padding: 12px 20px; font-size: 15px; font-weight: 500;
-  cursor: pointer; white-space: nowrap;
-}
-.orbit-fade-left{
-  pointer-events: none; z-index: 20; position: absolute; top: 0; bottom: 0; left: -12vw;
-  width: 34vw; inset-block: 0;
-  background: linear-gradient(to right, var(--orbit-fade-color) 0, rgba(253,253,252,0.85) 45%, transparent 100%);
-}
-.orbit-fade-right{
-  pointer-events: none; z-index: 20; position: absolute; top: 0; bottom: 0; right: -12vw;
-  width: 34vw; inset-block: 0;
-  background: linear-gradient(to left, var(--orbit-fade-color) 0, rgba(253,253,252,0.85) 45%, transparent 100%);
-}
-
 /* ---------- footer ---------- */
 .site-footer{ position: relative; z-index: 5; padding: 0 0 28px; }
 .footer-line{
@@ -729,7 +570,6 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
   html{ scroll-behavior: auto; }
   .hero-overlay-item{ filter: none; opacity: 1; transform: none; }
   .hero-title, .hero-tagline, .hero-sub, .hero-ctas{ opacity: 1; transform: none; filter: none; }
-  .orbit-ring-inner, .orbit-ring-middle, .orbit-ring-outer{ animation: none; }
 }
 
 /* ---------- responsive ---------- */
@@ -758,10 +598,14 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
   .hero-title{ font-size: clamp(2.25rem, 9vw, 3rem); }
   .hero-tagline{ font-size: 1.5rem; }
 }
+@media (max-width: 760px){
+  .demo{ margin-top: 32px; }
+  .demo-frame{ border-radius: 16px; }
+  .demo-picks{ grid-template-columns: 1fr 1fr; gap: 18px 16px; }
+}
 @media (max-width: 640px){
   .widget-grid{ grid-template-columns: repeat(2, 1fr); }
   .footer-line{ flex-direction: column; align-items: flex-start; }
-  .demo-grid{ grid-template-columns: 1fr; margin: 32px auto 0; }
 }
 
 /* The tools' icons (from the app's glyphs): outlines in the text colour over a soft fill. */

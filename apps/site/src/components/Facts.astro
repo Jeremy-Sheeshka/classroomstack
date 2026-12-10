@@ -1,0 +1,25 @@
+---
+// The short answers to what a teacher asks before trying something new.
+const facts = [
+  ['Free', 'Every tool is free, and you don’t need an account.'],
+  ['Works offline', 'After the first visit, your lessons open without the internet.'],
+  ['Private', 'Class lists stay in your browser, and students never sign in.'],
+  ['Open source', 'Run it on your own computer or school server, and change it if you like.'],
+];
+---
+<section class="facts" aria-label="Good to know">
+  <div class="container">
+    <dl>
+      {facts.map(([title, text]) => <div><dt>{title}</dt><dd>{text}</dd></div>)}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .facts { padding: 0 0 72px; }
+  dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; border-top: 1px solid var(--border); padding-top: 36px; }
+  dt { font: 600 18px/1.3 var(--font-head); letter-spacing: -0.01em; color: var(--ink); margin-bottom: 4px; }
+  dd { color: var(--muted); font-size: 15.5px; line-height: 1.5; max-width: 34ch; }
+  @media (max-width: 900px) { dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 20px; } }
+  @media (max-width: 480px) { dl { grid-template-columns: 1fr; gap: 20px; } }
+</style>

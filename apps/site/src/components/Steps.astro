@@ -1,0 +1,30 @@
+---
+// How a lesson comes together, in three steps (.agents/product-marketing.md).
+const steps = [
+  ['Reach for a tool', 'Open a timer, a bingo caller or a number line. Most work the moment they open.'],
+  ['Put your own file beside it', 'Add a handout, a picture or a video to the same screen, and write on it with the pen.'],
+  ['Teach it, then open it again', 'Present it full screen. It saves as a stack, so the lesson is there the next day.'],
+];
+---
+<section class="steps-section" id="how-it-works">
+  <div class="container">
+    <div class="section-label reveal">
+      <h2>How a lesson comes together</h2>
+    </div>
+    <ol class="steps">
+      {steps.map(([title, text], i) => (
+        <li class="reveal"><span class="n" aria-hidden="true">{i + 1}</span><h3>{title}</h3><p>{text}</p></li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .steps-section { padding: 24px 0 8px; }
+  .steps { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin: 0; padding: 0; }
+  .steps li { border-top: 2px solid var(--ink); padding-top: 16px; }
+  .steps .n { display: block; font: 600 15px/1 var(--font-head); color: var(--muted); margin-bottom: 10px; }
+  .steps h3 { font-size: 21px; margin-bottom: 8px; }
+  .steps p { color: var(--muted); font-size: 16px; line-height: 1.55; margin: 0; }
+  @media (max-width: 800px) { .steps { grid-template-columns: 1fr; } }
+</style>

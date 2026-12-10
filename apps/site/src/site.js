@@ -4,6 +4,10 @@ import { icon } from '../../web/src/icons.js';
 /** Where the app lives. The public browser app can be used without an account. */
 export const APP = 'https://app.classroomstack.com/';
 export const SIGN_IN = APP + '?signin';
+/** The two ways into the app, with the same words wherever the site offers them: the tools, for someone new,
+ *  is the main button; a teacher's own lessons are at the top right. */
+export const OPEN_TOOLS = { href: APP, label: 'Open classroom tools' };
+export const OPEN_STACKS = { href: APP + '?workspace', label: 'Open my stacks' };
 /** Where schools and questions go (owner action O16: hello@ still to be set up; until then, GitHub Issues). */
 export const CONTACT = 'https://github.com/Jeremy-Sheeshka/classroomstack/issues';
 export const CONTACT_LABEL = 'GitHub Issues';

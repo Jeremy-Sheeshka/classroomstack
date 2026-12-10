@@ -1,5 +1,5 @@
 ---
-import { APP, SIGN_IN, HOSTED_ACCOUNTS } from '../site.js';
+import { OPEN_STACKS, SIGN_IN, HOSTED_ACCOUNTS } from '../site.js';
 const { active = '' } = Astro.props;
 const links = [['/tools/', 'Tools', 'tools'], ['/privacy/', 'Privacy', 'privacy'], ['/self-host/', 'Self-host', 'self-host']];
 ---
@@ -18,13 +18,13 @@ const links = [['/tools/', 'Tools', 'tools'], ['/privacy/', 'Privacy', 'privacy'
       Classroom Stack
     </a>
     <nav class="nav-links" id="primaryNav" aria-label="Primary">
-      <a href={APP} class="nav-links-board">Open classroom tools</a>
+      <a href={OPEN_STACKS.href} class="nav-links-board">{OPEN_STACKS.label}</a>
       {links.map(([href, label, id]) => <a href={href} class={active === id ? 'active' : undefined} aria-current={active === id ? 'page' : undefined}>{label}</a>)}
       {HOSTED_ACCOUNTS && <a href={SIGN_IN} class="nav-links-signin">Sign in</a>}
     </nav>
     <div class="nav-actions">
       {HOSTED_ACCOUNTS && <a href={SIGN_IN} class="nav-signin">Sign in</a>}
-      <a href={APP} class="nav-cta" data-od-id="nav-cta">Open classroom tools</a>
+      <a href={OPEN_STACKS.href} class="nav-cta" data-od-id="nav-cta">{OPEN_STACKS.label}</a>
     </div>
     <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="primaryNav">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>

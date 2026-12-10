@@ -7,21 +7,15 @@
 import { test, chromium } from '@playwright/test';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import * as seed from './seed.mjs';
 
 const APP = 'http://127.0.0.1:4183';
 const OUT = 'apps/site/public/demos';
 const NOTES = 'docs/examples/states-of-matter-notes.pdf';
 const MOVIE = '.tmp/heating-matter.webm';
 const GRID = ['R', 'O', 'P', 'E', 'A', 'Qu', 'I', 'N', 'T', 'S', 'L', 'D', 'M', 'E', 'C', 'K'];
+const { backup } = seed;
 const ONLY = process.env.DEMOS ? new Set(process.env.DEMOS.split(',')) : null;
-
-async function backup(prepare) {
-  const { createMemoryStore, createRepo } = await import('@classroomstack/core');
-  const { exportBackup } = await import('@classroomstack/core/backup');
-  const store = createMemoryStore();
-  await prepare(createRepo(store));
-  return Buffer.from(await exportBackup(store));
-}
 
 // A window that records itself; `begin()` marks where the clip starts (after the setup), `finish()` saves it.
 async function recorder(browser, name) {
@@ -51,13 +45,7 @@ async function recorder(browser, name) {
   };
 }
 
-async function restore(page, zip) {
-  await page.goto(APP + '/?workspace&lang=en-CA');
-  await page.getByRole('button', { name: 'Settings', exact: true }).first().click();
-  await page.getByLabel('Backup file', { exact: true }).setInputFiles({ name: 'demo.zip', mimeType: 'application/zip', buffer: zip });
-  await page.getByText(/Added \d+ and updated \d+ items from the backup/).waitFor();
-  await page.goto(APP + '/?workspace&lang=en-CA');
-}
+const restore = (page, zip) => seed.restore(page, zip, APP);
 async function openAndPresent(page, title) {
   await page.locator('.deck-card').filter({ hasText: title }).first().click();
   await page.locator('.stack-tabs').waitFor();
@@ -175,11 +163,6 @@ test('site-demos', async () => {
       await tree.getByRole('button', { name: 'Water the tree' }).click();
       if (i === 0) { await page.waitForTimeout(2600); r.still(); await page.waitForTimeout(3700); } else await page.waitForTimeout(6000);
     }
-    // the picture for the site's Grow a tree section: the tool on the board, as it is now
-    const shot = await tree.screenshot();
-    const png = '.tmp/grow-a-tree.png';
-    (await import('node:fs')).writeFileSync(png, shot);
-    spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', png, '-vf', 'scale=800:-2', '-c:v', 'libwebp', '-quality', '82', 'apps/site/public/grow-a-tree.webp']);
     await r.finish();
   }
   // ---- a map quiz for the class: the name picker chooses who answers, and they find the province on the board

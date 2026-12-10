@@ -1,6 +1,6 @@
 // A screenshot of the page as a 960 × 600 WebP for the site, made by the browser itself.
-export async function siteWebp(page, { width = 960, height = 600, quality = 0.82 } = {}) {
-  const png = await page.screenshot();
+export async function siteWebp(page, { width = 960, height = 600, quality = 0.82, clip } = {}) {
+  const png = await page.screenshot({ clip });
   const webp = await page.evaluate(async ([b64, width, height, quality]) => {
     const img = new Image();
     img.src = 'data:image/png;base64,' + b64;

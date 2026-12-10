@@ -5,7 +5,7 @@
 // files beside them, and the stacks they make. No agenda or timetable cards: the app doesn't have them.
 // The styles live in global.css (.hero-*), as they did in 1.0.
 
-import { APP, tools, toolIcon, fileIcon } from '../site.js';
+import { OPEN_TOOLS, tools, toolIcon, fileIcon } from '../site.js';
 
 const tool = Object.fromEntries(tools.map((t) => [t.type, t]));
 // A tile or logo shows a tool's own icon, or the app's icon for a kind of file.
@@ -21,7 +21,7 @@ const mainItems = [
   { kind: 'stat', label: 'Tools', num: String(tools.length), pct: 'free', pos: 'left:951px;top:92px;scale:0.86;rotate:-6', delay: 1.142, fx: 126, fy: -208 },
   { kind: 'tile', tool: 'letter-grid', tint: 'pink', pos: 'left:590px;top:50px;scale:0.82;rotate:9', delay: 1.332, fx: -48, fy: -253 },
   { kind: 'snip', label: 'Phases of matter', tool: 'video', lg: 'pink', pos: 'left:1175px;top:446px;scale:0.94;rotate:11', delay: 0.972, fx: 232, fy: -78 },
-  { kind: 'tile', tool: 'base-ten', tint: 'amber', pos: 'left:351px;top:31px;scale:0.8;rotate:-10', delay: 1.182, fx: -164, fy: -297 },
+  { kind: 'tile', tool: 'base-ten', tint: 'amber', pos: 'left:384px;top:44px;scale:0.8;rotate:-10', delay: 1.182, fx: -164, fy: -297 },
   { kind: 'snip', label: 'Water the tree', tool: 'grow-tree', lg: 'teal', pos: 'left:858px;top:682px;scale:0.74;rotate:15', delay: 0.892, fx: 181, fy: -32 },
   { kind: 'tile', tool: 'dice', tint: 'orange', pos: 'left:454px;top:708px;scale:0.72;rotate:-8', delay: 1.022, fx: -185, fy: -74 },
   { kind: 'tile', tool: 'hundreds-chart', tint: 'indigo', pos: 'left:31px;top:451px;scale:0.8;rotate:6', delay: 1.122, fx: -327, fy: 26 },
@@ -36,13 +36,13 @@ const secondaryItems = [
   { kind: 'snip', label: 'Bingo numbers', tool: 'random-number', lg: 'pink', pos: 'left:308px;top:599px;scale:0.6;rotate:8', delay: 1.182, fx: -250, fy: 65 },
   { kind: 'tile', tool: 'fraction-strips', tint: 'red', pos: 'left:808px;top:168px;scale:0.5;rotate:-11', delay: 1.182, fx: 174, fy: -267 },
   { kind: 'tile', tool: 'embed', tint: 'blue', pos: 'left:669px;top:117px;scale:0.56;rotate:5', delay: 0.972, fx: -103, fy: -303 },
-  { kind: 'tile', tool: 'text', tint: 'cyan', pos: 'left:448px;top:248px;scale:0.52;rotate:-15', delay: 1.282, fx: -160, fy: -246 },
-  { kind: 'tile', tool: 'number-grid', tint: 'green', pos: 'left:1046px;top:236px;scale:0.52;rotate:-7', delay: 1.132, fx: 281, fy: -219 },
+  { kind: 'tile', tool: 'text', tint: 'cyan', pos: 'left:424px;top:212px;scale:0.52;rotate:-15', delay: 1.282, fx: -160, fy: -246 },
+  { kind: 'tile', tool: 'number-grid', tint: 'green', pos: 'left:1046px;top:200px;scale:0.52;rotate:-7', delay: 1.132, fx: 281, fy: -219 },
   { kind: 'tile', tool: 'world-map', tint: 'purple', pos: 'left:1039px;top:550px;scale:0.5;rotate:13', delay: 1.142, fx: 253, fy: 61 },
   { kind: 'tile', file: 'PDF', tint: 'purple', pos: 'left:288px;top:508px;scale:0.52;rotate:-9', delay: 1.332, fx: -120, fy: 65 },
   { kind: 'snip', label: 'Done list', tool: 'participation', lg: 'green', pos: 'left:612px;top:766px;scale:0.62;rotate:6', delay: 1.252, fx: -64, fy: -76 },
   { kind: 'tile', tool: 'scoreboard', tint: 'amber', pos: 'left:1078px;top:648px;scale:0.5;rotate:-14', delay: 1.042, fx: 132, fy: 14 },
-  { kind: 'tile', tool: 'group-maker', tint: 'teal', pos: 'left:648px;top:597px;scale:0.56;rotate:10', delay: 1.062, fx: -114, fy: 42 },
+  { kind: 'tile', tool: 'group-maker', tint: 'teal', pos: 'left:688px;top:664px;scale:0.56;rotate:10', delay: 1.062, fx: -114, fy: 42 },
   { kind: 'tile', tool: 'poster', tint: 'orange', pos: 'left:1224px;top:94px;scale:0.68;rotate:-8', delay: 1.212, fx: 213, fy: -240 },
   { kind: 'tile', tool: 'hot-potato', tint: 'cyan', pos: 'left:1024px;top:704px;scale:0.66;rotate:15', delay: 1.302, fx: 269, fy: -50 },
   { kind: 'stat', label: 'Stacks', num: '3', pct: 'saved', pos: 'left:803px;top:713px;scale:0.72;rotate:-6', delay: 1.402, fx: 213, fy: -75 },
@@ -101,8 +101,7 @@ const motion = (it) => '--hero-item-delay:' + it.delay + 's;--hero-item-from-x:'
     </p>
     <p class="hero-sub">The classroom screen your lessons run on. Free in your browser, with nothing to install.</p>
     <div class="hero-ctas">
-      <a href={APP + '?workspace'} class="btn btn-primary" data-od-id="cta-open-stacks">Open my stacks</a>
-      <a href={APP + '?solo=teaching-clock'} class="btn btn-secondary" data-od-id="cta-teaching-clock">Try the teaching clock</a>
+      <a href={OPEN_TOOLS.href} class="btn btn-primary" data-od-id="cta-open-tools">{OPEN_TOOLS.label}</a>
     </div>
   </div>
 </section>
