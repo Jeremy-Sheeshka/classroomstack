@@ -21,7 +21,6 @@ export default {
   "number-grid": "Glissez sur des nombres voisins pour obtenir une cible : de combien de façons la classe peut-elle obtenir 10?",
   "word-guess": "Devinez le mot secret, une lettre à la fois, avant que le bonhomme de neige soit terminé.",
   "scoreboard": "Comptez les points des équipes pendant un jeu.",
-  "hot-potato": "La musique joue pendant que la classe se passe un objet, puis s’arrête quand personne ne s’y attend.",
   "hundreds-chart": "Coloriez ou cachez des nombres sur un tableau de 100, et comptez par 2, par 5 ou par 10.",
   "text": "Affichez une question ou une consigne à la vue de tous.",
   "video": "Faites jouer un lien YouTube ou un fichier vidéo à côté de votre fiche.",

@@ -268,6 +268,11 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
 .hero-overlay-canvas > div{
   position: absolute;
 }
+/* Placed by Hero.astro's script: each piece has its own spot in this window, clear of the words. They wait for
+   it before they fly in. (Without scripts, the drawing is only scaled to the window's width.) */
+.hero-overlay.placed{ top: 0; left: 0; width: 100%; height: 100%; transform: none; }
+.hero-overlay.placed .hero-overlay-canvas{ width: 100%; height: 100%; zoom: 1; }
+.js .hero-overlay:not(.placed) .hero-overlay-item{ animation: none; }
 .hero-overlay-item{
   animation:
     hero-overlay-item-in 1.12s cubic-bezier(1, 0, 0.35, 0.95) forwards,

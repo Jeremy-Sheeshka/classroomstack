@@ -1,6 +1,7 @@
 ---
 // The floating hero from Classroom Stack 1.0 (November 30): tiles and cards fly in around the title as the
-// page loads. The positions, timings and fly-in directions are the 1.0 ones, and the title zone stays clear.
+// page loads. The positions, timings and fly-in directions are the 1.0 ones, for a 1440 × 900 window; the script
+// below fits them to the window, clear of the words.
 // What floats is the app as it is: only tools it offers (their own icons, drawn white on the tiles), your own
 // files beside them, and the stacks they make. No agenda or timetable cards: the app doesn't have them.
 // The styles live in global.css (.hero-*), as they did in 1.0.
@@ -44,7 +45,6 @@ const secondaryItems = [
   { kind: 'tile', tool: 'scoreboard', tint: 'amber', pos: 'left:1078px;top:648px;scale:0.5;rotate:-14', delay: 1.042, fx: 132, fy: 14 },
   { kind: 'tile', tool: 'group-maker', tint: 'teal', pos: 'left:688px;top:664px;scale:0.56;rotate:10', delay: 1.062, fx: -114, fy: 42 },
   { kind: 'tile', tool: 'poster', tint: 'orange', pos: 'left:1224px;top:94px;scale:0.68;rotate:-8', delay: 1.212, fx: 213, fy: -240 },
-  { kind: 'tile', tool: 'hot-potato', tint: 'cyan', pos: 'left:1024px;top:704px;scale:0.66;rotate:15', delay: 1.302, fx: 269, fy: -50 },
   { kind: 'stat', label: 'Stacks', num: '3', pct: 'saved', pos: 'left:803px;top:713px;scale:0.72;rotate:-6', delay: 1.402, fx: 213, fy: -75 },
   { kind: 'tile', tool: 'number-line', tint: 'red', pos: 'left:204px;top:683px;scale:0.56;rotate:12', delay: 0.832, fx: -239, fy: -24 },
   { kind: 'tile', tool: 'certificates', tint: 'pink', pos: 'left:508px;top:711px;scale:0.56;rotate:-11', delay: 0.862, fx: -84, fy: -72 },
@@ -105,3 +105,85 @@ const motion = (it) => '--hero-item-delay:' + it.delay + 's;--hero-item-from-x:'
     </div>
   </div>
 </section>
+
+<script>
+  // Where the floating pieces land, so that none is ever under words, on any screen. Each has its place in the
+  // 1440 × 900 drawing above, stretched to this window; if that's on the words (or on a piece already placed), it
+  // takes the nearest spot that's clear. One with nowhere to go stays out. It flies in the way it was drawn to,
+  // unless that would cross some words: then it comes from another side.
+  const hero = document.querySelector('.hero');
+  const overlay = hero.querySelector('.hero-overlay');
+  const ROOM = { x: 30, y: 20 }; // the clear space kept around the words
+  const pieces = [...overlay.querySelectorAll('.hero-overlay-canvas > div')].map((el) => {
+    const item = el.firstElementChild;
+    const from = (axis) => parseFloat(item.style.getPropertyValue('--hero-item-from-' + axis)) || 0;
+    return { el, item, left: parseFloat(el.style.left), top: parseFloat(el.style.top), scale: parseFloat(el.style.scale) || 1, fx: from('x'), fy: from('y') };
+  });
+  const around = (x, y, hw, hh, by = 0) => ({ l: x - hw - by, t: y - hh - by, r: x + hw + by, b: y + hh + by });
+  const meets = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+  // an element's place in the hero, as laid out (so the words' own entrance doesn't shift it)
+  function laidOut(el) {
+    let x = 0, y = 0;
+    for (let e = el; e && e !== hero; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+    return { l: x, t: y, r: x + el.offsetWidth, b: y + el.offsetHeight };
+  }
+  // the nearest spot to a place that will do, looking in wider and wider circles
+  function nearest(home, willDo, reach) {
+    for (let r = 0; r <= reach; r += 9) {
+      const n = r ? Math.max(12, Math.round(r / 6)) : 1;
+      for (let i = 0; i < n; i++) {
+        const spot = { x: home.x + Math.cos((i / n) * Math.PI * 2) * r, y: home.y + Math.sin((i / n) * Math.PI * 2) * r };
+        if (willDo(spot.x, spot.y)) return spot;
+      }
+    }
+    return null;
+  }
+
+  function place() {
+    if (getComputedStyle(overlay).display === 'none') return; // a phone, which has no floating pieces
+    overlay.classList.add('placed');
+    for (const p of pieces) p.el.hidden = false;
+    const W = hero.clientWidth, H = hero.clientHeight;
+    const lines = ['.hero-title', '.hero-tagline', '.hero-sub', '.hero-ctas'].map((s) => laidOut(hero.querySelector(s)));
+    const words = {
+      l: Math.min(...lines.map((b) => b.l)) - ROOM.x, t: Math.min(...lines.map((b) => b.t)) - ROOM.y,
+      r: Math.max(...lines.map((b) => b.r)) + ROOM.x, b: Math.max(...lines.map((b) => b.b)) + ROOM.y,
+    };
+    // the words near the hero that a piece could cross on its way in: the menu, and the paragraph after it
+    const at = hero.getBoundingClientRect();
+    const nearby = [...document.querySelectorAll('.brand, .nav-links, .nav-actions, .intro-copy')].map((el) => el.getBoundingClientRect())
+      .filter((q) => q.width).map((q) => ({ l: q.left - at.left, t: q.top - at.top, r: q.right - at.left, b: q.bottom - at.top }));
+    const size = Math.min(1.35, Math.max(0.62, Math.sqrt((W / 1440) * (H / 900))));
+    const placed = [];
+    for (const p of pieces) {
+      const w = p.item.offsetWidth, h = p.item.offsetHeight, scale = p.scale * size, hw = (w * scale) / 2, hh = (h * scale) / 2;
+      const home = { x: W / 2 + (p.left + w / 2 - 720) * (W / 1440), y: H / 2 + (p.top + h / 2 - 450) * (H / 900) };
+      const spot = nearest(home, (x, y) => {
+        const box = around(x, y, hw, hh);
+        return box.l >= 12 && box.r <= W - 12 && box.t >= 74 && box.b <= H - 14 && !meets(box, words) && !placed.some((q) => meets(around(x, y, hw, hh, 12), q));
+      }, Math.max(W, H) * 0.3);
+      p.el.hidden = !spot;
+      if (!spot) continue;
+      placed.push(around(spot.x, spot.y, hw, hh));
+      p.el.style.left = spot.x - w / 2 + 'px';
+      p.el.style.top = spot.y - h / 2 + 'px';
+      p.el.style.scale = String(scale);
+      if (p.flying) continue; // on its way, or landed: only its place changes
+      const clear = ([dx, dy]) => {
+        for (let t = 0; t <= 1; t += 0.1) {
+          const box = around(spot.x + dx * scale * t, spot.y + dy * scale * t, hw * 1.1, hh * 1.1, 8);
+          if (meets(box, words) || nearby.some((q) => meets(box, q))) return false;
+        }
+        return true;
+      };
+      const turned = (deg) => { const a = (deg * Math.PI) / 180; return [p.fx * Math.cos(a) - p.fy * Math.sin(a), p.fx * Math.sin(a) + p.fy * Math.cos(a)]; };
+      const [dx, dy] = [0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180].map(turned).find(clear) || [0, 0];
+      p.item.style.setProperty('--hero-item-from-x', dx.toFixed(1) + 'px');
+      p.item.style.setProperty('--hero-item-from-y', dy.toFixed(1) + 'px');
+    }
+  }
+  for (const p of pieces) p.item.addEventListener('animationstart', () => { p.flying = true; }, { once: true });
+  place();
+  document.fonts?.ready.then(place); // the title may change width when its typeface arrives
+  if ('ResizeObserver' in window) new ResizeObserver(() => requestAnimationFrame(place)).observe(hero);
+</script>

@@ -2,7 +2,7 @@
 import { OPEN_TOOLS, tools, toolIcon } from '../site.js';
 // Galaxy orbit CTA, autogram-style: four rings of the app's own tool icons spin clockwise around "Start your
 // classroom stack" and its button (dead centre). The icons come from the tool catalogue, so the ring always
-// matches what the app offers. The three rings you can make out show each tool once (6 + 8 + 10); the far one,
+// matches what the app offers. The three rings you can make out show each tool once (6, 8 and the rest); the far one,
 // blurred, goes around again. The icons are spaced evenly round each ring, so none sits on another, with a little
 // scatter in angle, distance and size so the rings feel loose rather than like perfect concentric circles. Each
 // ring starts at its own rotation so they never align.
@@ -52,7 +52,7 @@ function ring(count, name, baseOffset, jitter, colorOff, startOffset) {
 
 const inner = ring(6,  'inner',  10, 2, COLOR_OFF.inner, 0);
 const mid   = ring(8,  'middle', 18, 2, COLOR_OFF.middle, 6);
-const outer = ring(10, 'outer',  26, 2, COLOR_OFF.outer, 14);
+const outer = ring(Math.max(8, tools.length - 14), 'outer', 26, 2, COLOR_OFF.outer, 14);
 const far   = ring(12, 'far',    34, 2, COLOR_OFF.far, 24);
 ---
 <section class="people-orbit" data-od-id="galaxy-cta">
@@ -96,8 +96,12 @@ const far   = ring(12, 'far',    34, 2, COLOR_OFF.far, 24);
 </section>
 
 <style>
-  /* Room above the band, so the rings' upper half spills over open space, not the words above. */
-  .people-orbit { margin-top: clamp(96px, 22.5vw, 350px); }
+  /* Room above the band, so the rings' upper half spills over open space, not the words above. How far up the
+     rings reach depends on their size (from the window's width) and the band's height (from the window's height):
+     the far ring's outermost icon is about 0.557 × the outer ring's width plus three quarters of its own size from
+     the centre. The words above end 72px before the band, so this keeps the icons a little clear of them on a
+     short, wide window too. */
+  .people-orbit { margin-top: max(clamp(96px, 22.5vw, 350px), calc(var(--orbit-outer) * 0.5568 + var(--orbit-widget-far) * 0.76 - var(--orbit-viewport-height) / 2 - 48px)); }
   .orbit-start { margin-top: 18px; }
   .orbit-note { margin-top: 12px; color: var(--muted); font-size: 14px; }
 </style>

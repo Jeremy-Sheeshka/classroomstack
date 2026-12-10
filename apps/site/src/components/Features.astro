@@ -2,6 +2,9 @@
 // Meet the stack: every tool the app offers, shown by a picture of the tool itself (from the app, by
 // npm run shots -- site-tools). Each opens that tool. What each one does is on the Tools page.
 import { tools, toolPicture, openTool } from '../site.js';
+// The link to that page fills the grid's last place when there's one left over (in rows of four, three and two);
+// otherwise it's a button under it.
+const fills = (tools.length + 1) % 12 === 0;
 ---
 <section class="meet-stack" id="features" data-od-id="meet-the-stack">
   <div class="container">
@@ -18,13 +21,20 @@ import { tools, toolPicture, openTool } from '../site.js';
           </a>
         </li>
       ))}
+      {fills && (
+        <li>
+          <a href="/tools/" class="each">
+            <span>What each<br />tool does <span aria-hidden="true">→</span></span>
+          </a>
+        </li>
+      )}
     </ul>
-    <p class="see-all"><a href="/tools/" class="btn btn-secondary">What each tool does</a></p>
+    {!fills && <p class="see-all"><a href="/tools/" class="btn btn-secondary">What each tool does</a></p>}
   </div>
 </section>
 
 <style>
-  /* 24 tools: whole rows of four, three or two */
+  /* whole rows of four, three or two */
   .tool-pictures { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 20px; }
   .tool-pictures a { display: grid; gap: 9px; color: var(--ink); text-decoration: none; border-radius: 12px; }
   .tool-pictures img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; border-radius: 12px; border: 1px solid var(--border); background: var(--cloud); transition: border-color .15s ease, box-shadow .2s ease; }
@@ -32,7 +42,9 @@ import { tools, toolPicture, openTool } from '../site.js';
   .tool-pictures a:focus-visible { outline: 3px solid var(--signal); outline-offset: 4px; }
   .tool-name { font: 600 16px/1.25 var(--font-head); letter-spacing: -0.005em; }
   .tool-pictures a:hover .tool-name { text-decoration: underline; text-underline-offset: 3px; }
+  .tool-pictures .each { place-items: center; aspect-ratio: 8 / 5; border: 1px solid var(--border-strong); text-align: center; font: 600 17px/1.3 var(--font-head); letter-spacing: -0.01em; transition: border-color .15s ease, box-shadow .2s ease; }
+  .tool-pictures .each:hover { border-color: var(--ink); box-shadow: var(--shadow-lg); }
   .see-all { text-align: center; margin-top: 44px; }
   @media (max-width: 900px) { .tool-pictures { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 640px) { .tool-pictures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; } .tool-name { font-size: 14.5px; } }
+  @media (max-width: 640px) { .tool-pictures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; } .tool-name, .tool-pictures .each { font-size: 14.5px; } }
 </style>

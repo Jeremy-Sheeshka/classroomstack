@@ -23,7 +23,6 @@ export default {
     'number-grid': 'Swipe across neighbouring numbers to make a target: how many ways can the class make 10?',
     'word-guess': 'Guess the secret word a letter at a time, before the snowman is built.',
     scoreboard: 'Keep team scores during a game.',
-    'hot-potato': 'Music plays while the class passes something round, and stops when nobody expects it.',
     'hundreds-chart': 'Colour or cover numbers on a hundreds chart, and count by 2s, 5s or 10s.',
     text: 'Put a question or an instruction up where everyone can see it.',
     video: 'Play a YouTube link or a video file beside your sheet.',

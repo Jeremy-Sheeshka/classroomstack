@@ -2,9 +2,9 @@
 
 Classroom tools you can reach for partway through a lesson, beside your own files, in lessons you can open again. It's free and open source (AGPL-3.0-only), and runs in a browser or on your own computer.
 
-- **Twenty-four tools, in six groups.** Most work the moment they open, with nothing to type in first:
+- **Twenty-three tools, in six groups.** Most work the moment they open, with nothing to type in first:
   - **Your class:** Timer, Name picker, Groups, Participation tracker and Grow a tree.
-  - **Games:** Random number (a 1–100 bingo caller), Dice, Letter grid, Number grid (swipe neighbouring numbers to make 10, or any number you choose), Word guess, Scoreboard and Hot potato.
+  - **Games:** Random number (a 1–100 bingo caller), Dice, Letter grid, Number grid (swipe neighbouring numbers to make 10, or any number you choose), Word guess and Scoreboard.
   - **Math:** Teaching clock, Number line, Fraction strips, Base-ten blocks and Hundreds chart.
   - **Show:** Text, Video and Website.
   - **Maps:** Map of Canada and World map.

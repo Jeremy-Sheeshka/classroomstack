@@ -4,7 +4,7 @@
 
 - **The pen.** Draw over the board, editing or presenting (the Draw button on the dock, or press D): a pen, a highlighter and an eraser, five colours, and Undo (Ctrl+Z). Ink drawn on a PDF stays on its page, saved with it, and moves and zooms with it.
 - **Video and websites beside your sheet.** Add resource takes a pasted link: a YouTube or Vimeo link plays as a video, and any other website shows inside the screen. The **Website** tool keeps a page in your stack for next time, with a button to open it in a tab of its own. You can also drop a file on the board, or paste a link on it.
-- **More tools, thirteen back from before the review,** each looked over at board size in English and French: Name picker, Groups, Word guess, Scoreboard, Hot potato, Hundreds chart, Text, Video, Website, Map of Canada, World map, Poster maker and Certificates.
+- **More tools, twelve back from before the review,** each looked over at board size in English and French: Name picker, Groups, Word guess, Scoreboard, Hundreds chart, Text, Video, Website, Map of Canada, World map, Poster maker and Certificates.
 - **New: Number grid.** The letter grid's game with numbers. Choose a number to make (10, 16, 24 or another), and the class finds ways to make it by swiping across neighbouring numbers: 5 and 5, 2, 1 and 7, or 2 and 5 multiplied. Each way goes on the list as its equation, and the same numbers in another order count once. Rounds of one to five minutes, with the class best for each number.
 - **Word guess** opens ready to play, with a word from one of its themes and the theme as a clue. You can type your own secret word, hidden as you type.
 - **The dock** starts with the board's own tools (Add resource, Draw, Text), then the tools you've used most lately (or the ones you pinned), then All tools.
@@ -51,8 +51,8 @@ The first public version.
   decibels and a graph, traffic lights and work symbols; polls, exit tickets, word clouds and buzzers;
   math manipulatives from fraction strips to algebra tiles and linking cubes, and a calculator; word
   games, a crossword maker and spelling tools; maps of Canada, Europe and the world, a compass, and
-  pictures to label; music tools, a soundboard and a rhythm builder; games from hot potato to a code
-  lock for escape rooms; a birthday cake to blow out; and more.
+  pictures to label; music tools, a soundboard and a rhythm builder; games, and a code lock for
+  escape rooms; a birthday cake to blow out; and more.
 - **Make and print.** A poster maker that blows one picture up across several sheets for a wall,
   bubble letters to colour in or hang as a banner, and certificates for one student or the whole
   class at once. Step by step reveals an explanation, or a story in speech bubbles, one step at a time.
