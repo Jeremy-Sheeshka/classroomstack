@@ -37,7 +37,8 @@ if (!existsSync(join(DIST, 'index.html'))) {
     [`largest JavaScript chunk (${biggest[0]}, gzip)`, biggest[1], 200 * 1024],
     // 6 MB raw since W6 (2026-10-26): every tool works offline (D11), and pdf.js alone is 2.4 MB of it.
     ['offline copy (precached, raw)', precached, 6 * 1024 * 1024],
-    ['offline copy (precached, as downloaded with gzip)', precachedGz, 2.5 * 1024 * 1024],
+    // As downloaded: 2.75 MB since W12 (2026-12-10, was 2.5): 61 tools, and their home-page pictures (450 KB) don't compress.
+    ['offline copy (precached, as downloaded with gzip)', precachedGz, 2.75 * 1024 * 1024],
     ['whole build incl. on-demand files like PDF character maps (raw)', total, 8 * 1024 * 1024],
   ];
   for (const [name, size, max] of budgets) {

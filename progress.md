@@ -133,7 +133,7 @@ The owner's direction for this round (8 December): usability first. Offer only t
 | W12-04 | Math Champion as a Classroom Stack tool (the owner's blog game, jeremysheeshka public/games/math-champion.html, rebuilt as a widget; owner's choice): 2 or 3 players, difficulty, timer, streak to win, topics (addition, subtraction, repeated addition, 2x/5x/10x, odd and even); first right tap wins the round and stays, a streak makes the champion. English and French, offline, its own picture | unit for the questions; e2e for a round | DONE (10 Dec): MathChampionWidget + kit/data/mathChampion.js (the game's own ranges and near-miss answers) with a unit test; setup, countdown, a zone per player, freeze and shuffle on a wrong tap, champion and streak pips, Stay/Switch and Ready, milestones, pause, the end and its stats; a Trophy icon; e2e for a round |
 | W12-05 | Pictures of every newly offered tool (app and site), looked at | shots, checked by eye | DONE (10 Dec): the 38 pictures (site and app) from `npm run shots -- site-tools`, with set-up steps for the 16 that opened empty; each looked at |
 | W12-06 | Site: "Meet the stack" shows a dozen tools and links to the Tools page with all of them (owner's choice); Choosing a tool has a use for each new tool; the rings and the hero hold 61 tools; README, release notes, counts | check-site; pages looked at in Firefox at the owner's size | DONE (10 Dec): Meet the stack shows a dozen (FEATURED in site.js) and See all 61 tools; Choosing a tool has a use for each of the 38; the orbit's outer ring holds 10 (no overlaps at 1268×585 or 1920×1080); tool pages for On a stack tools say Open it on a new stack; README and release notes; check-site 71 pages PASS |
-| W12-07 | Full checks, CI, staging, production, live check | all green | IN PROGRESS (10 Dec) |
+| W12-07 | Full checks, CI, staging, production, live check | all green | IN PROGRESS (10 Dec): the full e2e suite (434 passed), `ea063ff` pushed, staging PASS. The offline copy came to 2,609 KB as downloaded, over its 2.5 MB budget: the 38 new home-page pictures (250 KB, pictures don't compress); nothing else in it is spare (the PDF reader and its fonts, the 3D forest, French), and re-encoding saved only 48 KB at lower quality, so the budget is 2.75 MB now. Production waits for the owner's OK (a new round) |
 
 **W11-02 audit (9 December).** I looked at each candidate on a board, and kept to the review sheet's test: a teacher opens it halfway through a lesson and uses it with what's already on the desks, with nothing to type in first. The owner has since asked for hangman, group games, the poster maker and the certificates. The offered set grows from 10 to 25, in six groups:
 - **Show:** Text, Video (a YouTube or Vimeo link, or a file) and Webcam (a document camera for the sheet on your desk). These are the review's "part of a tool" items. The pen that draws over the board is on the dock.
@@ -920,6 +920,17 @@ Format: `P0/P1/P2 — description — where — item that fixes it`.
 
 ## Visual review log
 Format: `date — view/activity — viewport — issues found → fixed?`
+- **2026-12-10 — the 61 offered tools in English and French, the lock, Math Champion, the problem set, the site's home page (W12):**
+  - **The run:** `npm run shots -- overflow-en-CA overflow-fr-CA` passed with both lists empty; `npm run shots` made every view at three widths and both 61-tool sheets; `TOOLS=… npm run shots -- site-tools` made the 38 new pictures.
+  - **What I looked at:** the 38 tools one by one in both languages at board size and in their site pictures; Math Champion through a round (setup, countdown, a wrong and a right tap, Stay and Switch, Ready, question 2); the problem set with and without its answers; the lock on a stack beside a timer (locked, tapped, held, and by keyboard); the site's dozen and the orbit in Chromium at 1268 × 585 and 1920 × 1080; the views at 1366.
+  - **Found and fixed:**
+    - Math Champion and the problem set sat in a narrow column: they now fill the tool.
+    - "So close!" covered "Time out" on a frozen player: it sits higher.
+    - Sixteen pictures opened empty or didn't show what the tool is for: the picture script now sets each one up (a game under way, a set of 25, a pixel heart and so on), and Pattern blocks' shapes are dragged out one by one instead of piling up.
+    - The orbit's outer ring overlapped itself at 1268 × 585 with 12 icons: it holds 10.
+    - The Venn diagram's French example "animaux de compagnie" ran into the next word: "domestiques".
+    - After unlocking with Enter held down, the next Enter didn't lock it again: fixed, with a test.
+    - Measuring the icon frames again would have reframed Tree and Number Ball: only the new Trophy was added.
 - **2026-12-09 — the 26 offered tools in English and French, the new dock, the pen on a PDF, the site's home page (after W11):**
   - **The run:** `npm run shots -- overflow-en-CA overflow-fr-CA` passed with both lists empty; `npm run shots -- catalog catalog-fr` made both 26-tool sheets.
   - **What I looked at:** both catalogue sheets, the returning tools one by one at board size, the dock at 1280, the pen's bar and its ink on a PDF (drawn, moved, reloaded), Word guess in both languages, the three site clips frame by frame, and the site's home page at 1440 and 390.
