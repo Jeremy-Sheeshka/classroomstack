@@ -1,2 +1,11 @@
 /pricing /self-host/ 301
 /pricing/ /self-host/ 301
+# Tools the app no longer offers: an old link to one's page goes to the list of tools.
+/tools/hot-potato/ /tools/ 301
+/tools/hot-potato /tools/ 301
+/tools/webcam/ /tools/ 301
+/tools/webcam /tools/ 301
+/tools/noise-meter/ /tools/ 301
+/tools/noise-meter /tools/ 301
+/tools/work-symbols/ /tools/ 301
+/tools/work-symbols /tools/ 301
