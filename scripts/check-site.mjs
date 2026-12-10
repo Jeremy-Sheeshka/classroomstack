@@ -10,7 +10,9 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { CLASSROOM_TOOLS as tools } from '../packages/catalog/src/index.js';
+import { CLASSROOM_TOOLS as tools, CLASSROOM_GROUPS } from '../packages/catalog/src/index.js';
+// tools that work beside other tools open on a new stack (?add=) rather than on their own (?solo=)
+const onStack = new Set(CLASSROOM_GROUPS.filter((g) => g.onStack).flatMap((g) => g.types));
 import { HOSTED_ACCOUNTS } from '../apps/site/src/site.js';
 
 const DIST = 'apps/site/dist';
@@ -38,9 +40,9 @@ function exists(path) {
 const directory = readFileSync(join(DIST, 'tools/index.html'), 'utf8');
 for (const tool of tools) {
   if (!exists(`/tools/${tool.type}/`)) fail('tools', `missing ${tool.name}`);
-  if (!directory.includes(`?solo=${tool.type}"`)) fail('tools', `missing direct launch for ${tool.name}`);
+  if (!directory.includes(`?${onStack.has(tool.type) ? 'add' : 'solo'}=${tool.type}"`)) fail('tools', `missing direct launch for ${tool.name}`);
 }
-for (const match of directory.matchAll(/\?solo=([a-z0-9-]+)"/g)) {
+for (const match of directory.matchAll(/\?(?:solo|add)=([a-z0-9-]+)"/g)) {
   if (!tools.some(tool => tool.type === match[1])) fail('tools', `unlisted tool ${match[1]}`);
 }
 

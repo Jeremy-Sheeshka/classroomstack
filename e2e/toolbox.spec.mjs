@@ -14,11 +14,13 @@ async function launch(page, name) {
 test('the home screen offers the reviewed tools in their groups, on a phone and in French', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto('/');
-  const cards = page.locator('main a[href*="solo="]');
+  const cards = page.locator('main a.tool');
   await expect(cards).toHaveCount(types.length);
-  for (const [name, expected] of Object.entries(groups)) {
-    const group = page.getByRole('region', { name });
-    expect(await group.locator('a[href*="solo="]').evaluateAll(links => links.map(a => new URL(a.href).searchParams.get('solo')))).toEqual(expected);
+  for (const g of CLASSROOM_GROUPS) {
+    const group = page.getByRole('region', { name: g.label });
+    expect(await group.locator('a.tool').evaluateAll(links => links.map(a => { const q = new URL(a.href).searchParams; return q.get('solo') || q.get('add'); }))).toEqual(g.types);
+    // each opens on its own, except the ones that work beside other tools: those open on a new stack
+    await expect(group.locator(g.onStack ? 'a[href^="/?add="]' : 'a[href*="solo="]')).toHaveCount(g.types.length);
   }
   // every tool shows a picture of itself, and the pictures load (they load as they scroll into view)
   for (const img of await page.locator('main img').all()) await img.scrollIntoViewIfNeeded();
@@ -449,4 +451,93 @@ test('the letter grid lists the words the class finds, each checked against the 
   await expect(w.locator('.found li')).toHaveText(['OPEN', 'SQUID']);
   await w.getByRole('button', { name: 'Shuffle letters' }).click(); // a new grid starts a new list
   await expect(w.locator('.found li')).toHaveCount(0);
+});
+
+test('the lock freezes the board: taps do nothing until the lock is held for 3 seconds', async ({ page }) => {
+  await page.goto('/?add=lock');
+  const lock = widget(page, 'lock'), button = lock.locator('button.lock');
+  await expect(lock).toBeVisible();
+  await page.getByRole('button', { name: 'Add Timer', exact: true }).click();
+  const timer = widget(page, 'timer');
+  await expect(timer).toBeVisible();
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect(button).toContainText('Hold for 3 seconds to unlock');
+  // the dock is put away, and a tap on another tool or on the menu reaches nothing
+  await expect(page.getByRole('button', { name: 'Add Timer', exact: true })).toHaveCount(0);
+  const tap = async (target) => { const b = await target.boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
+  await tap(timer.locator('button', { hasText: 'Start' }));
+  await tap(page.locator('nav.rail a', { hasText: 'Classroom tools' }));
+  await page.waitForTimeout(1500);
+  await expect(timer).toContainText('05:00');
+  await expect(lock).toBeVisible(); // still on this stack
+  // a quick tap on the lock leaves it locked
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  // held for 3 seconds, it unlocks
+  const b = await button.boundingBox();
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await expect(button).toContainText('Keep holding to unlock');
+  await page.waitForTimeout(3300);
+  await page.mouse.up();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await timer.getByRole('button', { name: 'Start' }).click();
+  await expect(timer).not.toContainText('05:00', { timeout: 3000 });
+  // from the keyboard: Enter locks, Enter held for 3 seconds unlocks, and Enter locks it again
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.down('Enter');
+  await page.waitForTimeout(3300);
+  await page.keyboard.up('Enter');
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await page.keyboard.press('Enter');
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the problem generator puts up a numbered set, a different problem for each student, kept after a reload', async ({ page }) => {
+  await launch(page, 'Problem generator');
+  const w = widget(page, 'problem-generator');
+  await w.getByRole('button', { name: 'A set for the class' }).click();
+  const items = w.getByRole('list', { name: 'Problems for the class, numbered' }).getByRole('listitem');
+  await expect(items).toHaveCount(25);
+  const read = async () => (await items.allTextContents()).map((x) => x.replace(/ /g, ' ').trim());
+  const set = await read();
+  set.forEach((x, i) => expect(x).toMatch(new RegExp(`^${i + 1}\\. \\d+ \\+ \\d+ =$`))); // numbered, answers hidden
+  const pairs = set.map((x) => x.match(/(\d+) \+ (\d+)/).slice(1).map(Number).sort((a, b) => a - b).join('+'));
+  expect(new Set(pairs).size).toBe(25); // 3 + 4 and 4 + 3 would be the same problem
+  await w.getByRole('button', { name: 'Show answers' }).click();
+  for (const x of await read()) { const [, a, b, sum] = x.match(/(\d+) \+ (\d+) = (\d+)$/).map(Number); expect(a + b).toBe(sum); }
+  await w.getByLabel('How many problems').selectOption('30');
+  await expect(items).toHaveCount(30);
+  const kept = await read();
+  await settle(page);
+  await page.reload();
+  await expect(items).toHaveCount(30);
+  expect(await read()).toEqual(kept);
+});
+
+test('Math Champion: a wrong tap freezes that player, the first right tap wins, and the champion stays for the next round', async ({ page }) => {
+  await launch(page, 'Math Champion');
+  const w = widget(page, 'math-champion');
+  await w.getByRole('button', { name: 'Start the game' }).click();
+  await expect(w.locator('.mc-ans').first()).toBeVisible({ timeout: 8000 });
+  const sum = (await w.locator('.mc-question').textContent()).replace(' = ?', '');
+  const answer = sum.includes('−') ? sum.split(' − ').map(Number).reduce((a, b) => a - b) : sum.split(' + ').map(Number).reduce((a, b) => a + b);
+  const p1 = w.getByRole('region', { name: 'Player 1' }), p2 = w.getByRole('region', { name: 'Player 2' });
+  const wrong = (await p1.locator('.mc-ans').allTextContents()).find((x) => Number(x) !== answer);
+  await p1.getByRole('button', { name: wrong, exact: true }).click();
+  await expect(p1.getByText('Time out')).toBeVisible();
+  await expect(p1.locator('.mc-ans').first()).toBeDisabled();
+  await p2.getByRole('button', { name: String(answer), exact: true }).click();
+  await expect(w.getByText('Champion: Player 2')).toBeVisible();
+  // between rounds the champion stays and the other player hands over; the next question waits for both
+  await expect(p2.getByText('Stay', { exact: true })).toBeVisible();
+  await expect(p1.getByText('Switch', { exact: true })).toBeVisible();
+  await p1.getByRole('button', { name: 'Tap when ready' }).click();
+  await expect(w.getByText('1 of 2 ready. Waiting for the rest…')).toBeVisible();
+  await p2.getByRole('button', { name: 'Tap when ready' }).click();
+  await expect(w.locator('.mc-q')).toHaveText('Question 2', { timeout: 8000 });
+  await expect(w.getByRole('img', { name: 'A streak of 1 out of 5' })).toBeVisible();
 });

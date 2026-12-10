@@ -9,12 +9,17 @@ export { TOOLS, TOOL_BY_TYPE } from './tools.js';
 // grouped the way a teacher reaches for them. Every other registered tool still opens from older boards
 // and backups, but isn't offered.
 export const CLASSROOM_GROUPS = [
-  { id: 'class', label: 'Your class', types: ['timer', 'name-picker', 'group-maker', 'participation', 'grow-tree'] },
-  { id: 'games', label: 'Games', types: ['random-number', 'dice', 'letter-grid', 'number-grid', 'word-guess', 'scoreboard'] },
-  { id: 'math', label: 'Math', types: ['teaching-clock', 'number-line', 'fraction-strips', 'base-ten', 'hundreds-chart'] },
-  { id: 'show', label: 'Show', types: ['text', 'video', 'embed'] },
+  { id: 'class', label: 'Your class', types: ['timer', 'name-picker', 'group-maker', 'participation', 'grow-tree', 'stations', 'learning-goals'] },
+  { id: 'games', label: 'Games', types: ['random-number', 'dice', 'letter-grid', 'number-grid', 'word-guess', 'scoreboard', 'math-champion', 'quiz-board', 'flip-tiles', 'tic-tac-toe', 'connect-four', 'dots-boxes', 'sudoku'] },
+  { id: 'math', label: 'Math', types: ['teaching-clock', 'number-line', 'fraction-strips', 'base-ten', 'hundreds-chart', 'fraction-circles', 'number-bonds', 'money', 'problem-generator', 'calculator', 'graph-maker'] },
+  { id: 'shapes', label: 'Shapes and measuring', types: ['geoboard', 'pattern-blocks', 'coordinate-grid', 'ruler', 'protractor'] },
+  { id: 'words', label: 'Words', types: ['word-builder', 'bubble-letters'] },
+  { id: 'show', label: 'Show', types: ['text', 'video', 'embed', 'step-by-step', 'sticky-notes', 'venn', 'draw'] },
+  { id: 'music', label: 'Music and art', types: ['piano', 'xylophone', 'metronome', 'tuner', 'rhythm-builder', 'note-reading', 'pixel-art'] },
   { id: 'maps', label: 'Maps', types: ['canada-map', 'world-map'] },
   { id: 'make', label: 'Make and print', types: ['poster', 'certificates'] },
+  // these work beside other tools, so they open on a stack rather than on their own
+  { id: 'stack', label: 'On a stack', onStack: true, types: ['lock', 'background', 'cover', 'link', 'sticker'] },
 ].map(group => ({ ...group, tools: group.types.map(type => TOOL_BY_TYPE[type]) }));
 export const CLASSROOM_TOOLS = CLASSROOM_GROUPS.flatMap(group => group.tools);
 export const isClassroomTool = type => CLASSROOM_TOOLS.some(tool => tool.type === type);

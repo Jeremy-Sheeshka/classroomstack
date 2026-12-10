@@ -100,6 +100,7 @@ const NumberBondsWidget = lazy(() => import('./components/widgets/NumberBondsWid
 const RandomNumberWidget = lazy(() => import('./components/widgets/RandomNumberWidget.vue'));
 const LetterGridWidget = lazy(() => import('./components/widgets/LetterGridWidget.vue'));
 const NumberGridWidget = lazy(() => import('./components/widgets/NumberGridWidget.vue'));
+const MathChampionWidget = lazy(() => import('./components/widgets/MathChampionWidget.vue'));
 const TicTacToeWidget = lazy(() => import('./components/widgets/TicTacToeWidget.vue'));
 const DrumPadWidget = lazy(() => import('./components/widgets/DrumPadWidget.vue'));
 const WebcamWidget = lazy(() => import('./components/widgets/WebcamWidget.vue'));
@@ -248,6 +249,7 @@ const COMPONENTS = {
   'number-bonds': NumberBondsWidget,
   'random-number': RandomNumberWidget,
   'tic-tac-toe': TicTacToeWidget,
+  'math-champion': MathChampionWidget,
   'drum-pad': DrumPadWidget,
   webcam: WebcamWidget,
   flashcards: FlashcardsWidget,

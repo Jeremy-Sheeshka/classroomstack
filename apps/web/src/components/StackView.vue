@@ -86,6 +86,13 @@ const widgetTitle = (w) => (w.title && w.title.trim()) || (WIDGET_BY_TYPE[w.type
 const lockWidget = computed(() => visibleWidgets.value.find((w) => w.type === 'lock' && w.data && w.data.locked) || null);
 const locked = computed(() => !!lockWidget.value);
 const lockZIndex = (w) => (lockWidget.value && lockWidget.value.id === w.id ? 1000 : undefined);
+const frozen = (w) => (locked.value && lockWidget.value.id !== w.id) || undefined; // no keyboard focus behind the lock either
+// a tap anywhere else on a locked board shows where the lock is
+const pointing = ref(false);
+let pointTimer = null;
+watch(locked, (on) => { ui.boardLocked = on; }, { immediate: true });
+onUnmounted(() => { ui.boardLocked = false; clearTimeout(pointTimer); });
+function pointToLock() { pointing.value = false; clearTimeout(pointTimer); requestAnimationFrame(() => { pointing.value = true; pointTimer = setTimeout(() => { pointing.value = false; }, 900); }); }
 
 // ---- the widget toolbar (title, settings, duplicate, delete) floats above the hovered or selected
 // widget, outside the scaled board: the same size at any zoom, and it never covers the widget.
@@ -767,7 +774,7 @@ watchEffect(() => {
     <div ref="canvasEl" class="stack-canvas" :class="{ dropping }" @pointerdown.self="selectedId = null; screenMenuFor = null" @dragover="dragOver" @dragleave="dragLeave" @drop="drop">
       <div class="board" :style="boardStyle" @pointerdown.self="selectedId = null; screenMenuFor = null" @pointermove="spotMove" @wheel="spotWheel">
         <div v-for="w in visibleWidgets" :key="w.id" class="widget"
-          :class="{ selected: !presenting && selectedId === w.id, dragging: draggingId === w.id, locked: w.locked, clear: isClear(w) }"
+          :class="{ selected: !presenting && selectedId === w.id, dragging: draggingId === w.id, locked: w.locked, clear: isClear(w), 'point-lock': pointing && lockZIndex(w) }" :inert="frozen(w)"
           :style="{ left: w.x + 'px', top: w.y + 'px', width: w.w + 'px', height: w.h + 'px', zIndex: lockZIndex(w) ?? w.z, transform: w.rotation ? 'rotate(' + w.rotation + 'deg)' : undefined }"
           :data-widget-type="w.type"
           @pointerenter="hoverOn(w)" @pointerleave="hoverOff"
@@ -787,7 +794,7 @@ watchEffect(() => {
         <div v-if="presenting && spotAt" class="spotlight" :style="spotStyle" data-test="spotlight" aria-hidden="true"></div>
         <canvas v-show="showInk" ref="inkBase" class="ink-base" aria-hidden="true"></canvas>
         <canvas v-if="annotating" ref="annotationCanvas" class="annotation-layer" :class="'with-' + inkTool" data-no-drag @pointerdown="annStart" @pointermove="annMove" @pointerup="annEnd" @pointercancel="annEnd"></canvas>
-        <div v-if="locked" class="lock-overlay" aria-hidden="true"></div>
+        <div v-if="locked" class="lock-overlay" aria-hidden="true" @pointerdown="pointToLock"></div>
       </div>
       <div v-if="board.loaded.value && visibleWidgets.length === 0 && !presenting && !annotating" class="canvas-empty">
         <strong>{{ t('stack.empty') }}</strong>
@@ -941,7 +948,9 @@ watchEffect(() => {
 .ink-base { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1999; pointer-events: none; }
 .annotation-layer { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2000; cursor: crosshair; touch-action: none; }
 .annotation-layer.with-eraser { cursor: cell; }
-.lock-overlay { position: absolute; inset: 0; z-index: 999; background: transparent; }
+.lock-overlay { position: absolute; inset: 0; z-index: 999; background: transparent; touch-action: none; }
+.widget.point-lock { animation: point-lock .9s ease-out; }
+@keyframes point-lock { 0%, 60% { box-shadow: 0 0 0 6px var(--signal); } 100% { box-shadow: 0 0 0 6px transparent; } }
 /* a file dragged over the board: the board says where it will go */
 .drop-hint { position: absolute; inset: 10px; z-index: 50; border: 3px dashed var(--signal); border-radius: 18px; background: rgba(43, 92, 230, .06); display: grid; place-items: center; pointer-events: none; }
 .drop-hint span { padding: 10px 18px; border-radius: 999px; background: var(--signal); color: #fff; font: 700 15px/1.2 var(--font); box-shadow: var(--shadow-md); }

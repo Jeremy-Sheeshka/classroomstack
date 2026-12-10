@@ -1,6 +1,7 @@
 <script setup>
 // The home page: the reviewed classroom tools, grouped the way a teacher reaches for them, each shown by a
-// picture of the tool itself. Every tool opens on its own in one tap; stacks keep a teacher's own files with them.
+// picture of the tool itself. Every tool opens on its own in one tap (those that work beside other tools open
+// on a new stack); stacks keep a teacher's own files with them.
 import { watchEffect } from 'vue';
 import { CLASSROOM_GROUPS } from '@classroomstack/catalog';
 import { currentLocale, t, tx } from '../kit/i18n.js';
@@ -32,9 +33,10 @@ watchEffect(() => { document.title = t('toolbox.title') + ' · Classroom Stack';
       </div>
       <section v-for="group in CLASSROOM_GROUPS" :key="group.id" class="group" :aria-labelledby="'group-' + group.id">
         <h2 :id="'group-' + group.id">{{ t('toolbox.group.' + group.id) }}</h2>
+        <p v-if="group.onStack" class="group-note">{{ t('toolbox.stackNote') }}</p>
         <ul class="tool-list">
           <li v-for="tool in group.tools" :key="tool.type">
-            <a class="tool" :href="'/?solo=' + tool.type + '&lang=' + currentLocale()" :aria-labelledby="'name-' + tool.type" :aria-describedby="'purpose-' + tool.type">
+            <a class="tool" :href="group.onStack ? '/?add=' + tool.type : '/?solo=' + tool.type + '&lang=' + currentLocale()" :aria-labelledby="'name-' + tool.type" :aria-describedby="'purpose-' + tool.type">
               <img :src="'/tools/' + tool.type + '.webp'" width="480" height="300" alt="" loading="lazy" decoding="async" />
               <span :id="'name-' + tool.type" class="tool-name">{{ tx(tool.name) }}</span>
               <span :id="'purpose-' + tool.type" class="tool-use">{{ t('toolbox.' + tool.type) }}</span>
@@ -62,6 +64,7 @@ h1 { grid-column: 1; font: 750 clamp(28px, 4vw, 40px)/1.1 var(--font-head); lett
 .lessons:hover { background: var(--cloud); }
 .group { margin-top: clamp(26px, 4vh, 40px); }
 h2 { font: 700 18px/1.2 var(--font-head); letter-spacing: -0.01em; margin-bottom: 12px; }
+.group-note { margin: -6px 0 12px; color: var(--muted); font-size: 14px; }
 .tool-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr)); gap: 22px 20px; }
 .tool { display: grid; gap: 4px; color: inherit; border-radius: 10px; }
 .tool img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--cloud); margin-bottom: 6px; transition: border-color .15s; }

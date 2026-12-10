@@ -3,7 +3,7 @@
 // its own (?solo=, nothing saved is touched) or on a new stack (?add=). Built from the catalog, like the
 // list of every tool.
 import Page from '../../layouts/Page.astro';
-import { APP, tools, categories, toolIcon, toolPicture, openTool } from '../../site.js';
+import { APP, tools, categories, toolIcon, toolPicture, openTool, opensOnStack } from '../../site.js';
 
 export function getStaticPaths() {
   return tools.map((tool) => ({ params: { type: tool.type }, props: { tool } }));
@@ -22,8 +22,9 @@ const description = tool.description.length + suffix.length <= 170 ? tool.descri
       ? <img class="tool-picture" src={picture} alt={`${tool.name} in Classroom Stack`} width="960" height="600" />
       : <div class="tool-picture tool-big-icon" aria-hidden="true"><Fragment set:html={toolIcon(tool, 120)} /></div>}
     <p class="tool-actions">
-      <a class="btn btn-primary" href={openTool(tool)}>Open it</a>
-      <a class="btn btn-secondary" href={`${APP}?add=${tool.type}`}>Add it to a stack</a>
+      {opensOnStack(tool)
+        ? <a class="btn btn-primary" href={openTool(tool)}>Open it on a new stack</a>
+        : <><a class="btn btn-primary" href={openTool(tool)}>Open it</a><a class="btn btn-secondary" href={`${APP}?add=${tool.type}`}>Add it to a stack</a></>}
     </p>
     <p class="tool-note">Opens in your browser. No account required.</p>
     {others.length > 0 && (

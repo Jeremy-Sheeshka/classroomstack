@@ -213,7 +213,7 @@ test('small additions: picture bingo, circles in Draw', async ({ page }) => {
   await bg.getByRole('button', { name: 'Call the next one' }).click();
   await expect(bg.locator('.pic-name')).not.toBeEmpty();
   // a circle in Draw: press at the centre, drag out the radius
-  await addTool(page, 'Draw');
+  await addTool(page, 'Drawing pad');
   const dw = widget(page, 'draw');
   await dw.getByRole('button', { name: /Circle/ }).click();
   const pad = dw.locator('canvas');

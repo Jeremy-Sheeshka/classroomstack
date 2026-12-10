@@ -32,7 +32,7 @@ test('@a11y home (first run) and home with a stack', async ({ page }) => {
 });
 
 test('@a11y a stack with many widgets, and presenting', async ({ page }) => {
-  test.setTimeout(90_000); // every offered tool on one screen, audited twice
+  test.setTimeout(240_000); // every offered tool (61) on one screen, audited twice
   await newStack(page);
   for (const tool of CLASSROOM_TOOLS) await addFromCatalog(page, tool.type);
   await audit(page, 'stack view');

@@ -2,7 +2,8 @@
 // the file picker.
 import { reactive } from 'vue';
 
-export const ui = reactive({ find: false, deleted: false, shortcuts: false, picker: null, shareId: null });
+// boardLocked: a Lock screen on the open board is on, so the app's menus and shortcuts stop answering too
+export const ui = reactive({ find: false, deleted: false, shortcuts: false, picker: null, shareId: null, boardLocked: false });
 
 function openPicker(request) {
   if (ui.picker) ui.picker.resolve(null);

@@ -309,6 +309,7 @@ const navContext = computed(() => {
 });
 
 function onKey(e) {
+  if (ui.boardLocked) return; // a locked board ignores the keyboard (Esc still leaves real full screen: the browser's own)
   if (e.key === 'Escape' && presenting.value) { exitPresent(); return; }
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') {
     e.preventDefault(); // browsers use Ctrl+K for their own search box
@@ -409,10 +410,10 @@ onUnmounted(() => { window.removeEventListener('resize', fitPanels); window.remo
 
 <template>
   <div class="app" :class="appClass">
-    <a v-if="!presenting" class="skip-link" href="#" @click.prevent="toPage">{{ t('nav.skip') }}</a>
-    <BrandToggle v-if="!presenting" :state="navState" @toggle="toggleSidebar" />
-    <AppRail :active="railActive" @nav="nav" />
-    <AppSubNav
+    <a v-if="!presenting" class="skip-link" href="#" :inert="ui.boardLocked || undefined" @click.prevent="toPage">{{ t('nav.skip') }}</a>
+    <BrandToggle v-if="!presenting" :state="navState" :inert="ui.boardLocked || undefined" @toggle="toggleSidebar" />
+    <AppRail :active="railActive" :inert="ui.boardLocked || undefined" @nav="nav" />
+    <AppSubNav :inert="ui.boardLocked || undefined"
       :view="view === 'stack' ? 'stacks' : view" :stacks="stacks" :classes="classes" :templates="templates"
       :active-stack="activeStack" :stack-stats="stackStats" :class-title="classTitle" :active-stack-id="activeStackId" :category="category"
       @select-stack="openStack" @show-file="showLibraryFile" @new-stack="createStack" @new-class="createClass" @rename-class="renameClass" @rename-stack="renameStack"
@@ -436,7 +437,7 @@ onUnmounted(() => { window.removeEventListener('resize', fitPanels); window.remo
     <AccountDialog v-if="accountUi.open" />
     <SyncDecision v-if="sync.decision && !accountUi.open" />
     <SharePreview v-if="ui.shareId" :key="ui.shareId" :share-id="ui.shareId" @close="closeShare" @open="(id) => { closeShare(); openStack(id); }" />
-    <PresentationOverlays v-if="overlays.quick || overlays.music" :presenting="presenting" :projector="isProjector" :rail-hidden="navState === 2" />
+    <PresentationOverlays v-if="overlays.quick || overlays.music" :inert="ui.boardLocked || undefined" :presenting="presenting" :projector="isProjector" :rail-hidden="navState === 2" />
     <ToastHost />
   </div>
 </template>

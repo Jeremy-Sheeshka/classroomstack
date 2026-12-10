@@ -1,5 +1,14 @@
 # What's new
 
+## Thirty-seven tools back, and Math Champion · December 10, 2026
+
+- **Thirty-seven tools back from before the review,** in their groups on the home page. **Your class:** Station rotation and Learning goals. **Games:** Quiz board, Flip tiles, Tic-tac-toe, Connect four, Dots and boxes and Sudoku. **Math:** Fraction circles, Number bonds, Canadian money, Problem generator, Calculator and Graph maker. **Show:** Step by step, Sticky notes, Venn diagram and the Drawing pad (it was called Draw; the dock's pen keeps that name). And three new groups: **Shapes and measuring** (Geoboard, Pattern blocks, Coordinate grid, Ruler and Protractor), **Words** (Word builder and Bubble letters) and **Music and art** (Piano, Xylophone, Metronome, Tuner, Rhythm builder, Note reading and Pixel art).
+- **On a stack:** Lock screen, Background, Cover, Link and Sticker work beside other tools, so from the home page each one opens on a new stack. A picture beside your tools comes from **Add resource**, as before.
+- **New: Math Champion,** the smartboard game from the blog. Two or three players race to tap the right answer: the first right tap wins the round and that player stays, while the others hand over to the next challengers. A wrong tap freezes that player for a few seconds and shuffles their answers. A streak of wins (3, 5, 7 or 10) makes the champion. Addition, subtraction, repeated addition, the 2, 5 and 10 times tables, and odd or even, at three levels or adaptive.
+- **The lock freezes the whole board.** While it's on, taps on the other tools, the dock and the menus do nothing, and neither do the keyboard shortcuts; a tap on the board shows where the lock is. Unlocking takes a 3-second hold on the lock, so a passing tap can't undo it.
+- **Problem generator: a set for the class.** A numbered set of 10 to 50 problems (25 to start), all different, so each student can take one or two. The set stays the same when you come back to it, and its answers stay hidden until you show them.
+- The website's home page shows a dozen of the tools, with a button to see all 61.
+
 ## A pen for the board, and more tools · December 9, 2026
 
 - **The pen.** Draw over the board, editing or presenting (the Draw button on the dock, or press D): a pen, a highlighter and an eraser, five colours, and Undo (Ctrl+Z). Ink drawn on a PDF stays on its page, saved with it, and moves and zooms with it.

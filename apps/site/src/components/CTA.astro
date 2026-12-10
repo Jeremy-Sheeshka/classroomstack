@@ -2,8 +2,8 @@
 import { OPEN_TOOLS, tools, toolIcon } from '../site.js';
 // Galaxy orbit CTA, autogram-style: four rings of the app's own tool icons spin clockwise around "Start your
 // classroom stack" and its button (dead centre). The icons come from the tool catalogue, so the ring always
-// matches what the app offers. The three rings you can make out show each tool once (6, 8 and the rest); the far one,
-// blurred, goes around again. The icons are spaced evenly round each ring, so none sits on another, with a little
+// matches what the app offers. The three rings you can make out show 24 different tools (6, 8 and 10, as many as fit
+// without touching at small window sizes: a shuffled mix); the far one, blurred, shows a dozen more. The icons are spaced evenly round each ring, so none sits on another, with a little
 // scatter in angle, distance and size so the rings feel loose rather than like perfect concentric circles. Each
 // ring starts at its own rotation so they never align.
 
@@ -52,7 +52,7 @@ function ring(count, name, baseOffset, jitter, colorOff, startOffset) {
 
 const inner = ring(6,  'inner',  10, 2, COLOR_OFF.inner, 0);
 const mid   = ring(8,  'middle', 18, 2, COLOR_OFF.middle, 6);
-const outer = ring(Math.max(8, tools.length - 14), 'outer', 26, 2, COLOR_OFF.outer, 14);
+const outer = ring(Math.min(10, Math.max(8, tools.length - 14)), 'outer', 26, 2, COLOR_OFF.outer, 14);
 const far   = ring(12, 'far',    34, 2, COLOR_OFF.far, 24);
 ---
 <section class="people-orbit" data-od-id="galaxy-cta">

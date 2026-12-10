@@ -16,7 +16,7 @@ test('scoreboard, dice, groups and drawing all survive a reload', async ({ page 
   await widget(page, 'scoreboard').getByRole('button', { name: 'Give a point to Team 1' }).click();
   await addSaved(page, 'Dice');
   await widget(page, 'dice').getByRole('button', { name: 'More dice' }).click();
-  await addSaved(page, 'Draw');
+  await addSaved(page, 'Drawing pad');
   const pad = widget(page, 'draw').locator('canvas');
   const b = await pad.boundingBox();
   await drag(page, testInfo, { x: b.x + 20, y: b.y + 20 }, { x: b.x + b.width - 30, y: b.y + b.height - 30 });

@@ -2,13 +2,17 @@
 
 Classroom tools you can reach for partway through a lesson, beside your own files, in lessons you can open again. It's free and open source (AGPL-3.0-only), and runs in a browser or on your own computer.
 
-- **Twenty-three tools, in six groups.** Most work the moment they open, with nothing to type in first:
-  - **Your class:** Timer, Name picker, Groups, Participation tracker and Grow a tree.
-  - **Games:** Random number (a 1–100 bingo caller), Dice, Letter grid, Number grid (swipe neighbouring numbers to make 10, or any number you choose), Word guess and Scoreboard.
-  - **Math:** Teaching clock, Number line, Fraction strips, Base-ten blocks and Hundreds chart.
-  - **Show:** Text, Video and Website.
+- **Sixty-one tools, in ten groups.** Most work the moment they open, with nothing to type in first:
+  - **Your class:** Timer, Name picker, Groups, Participation tracker, Grow a tree, Station rotation and Learning goals.
+  - **Games:** Random number (a 1–100 bingo caller), Dice, Letter grid, Number grid (swipe neighbouring numbers to make 10, or any number you choose), Word guess, Scoreboard, Math Champion (two or three players race to tap the right answer; a streak of wins makes the champion), Quiz board, Flip tiles, Tic-tac-toe, Connect four, Dots and boxes and Sudoku.
+  - **Math:** Teaching clock, Number line, Fraction strips, Base-ten blocks, Hundreds chart, Fraction circles, Number bonds, Canadian money, Problem generator (one fact at a time, or a numbered set with a different problem for each student), Calculator and Graph maker.
+  - **Shapes and measuring:** Geoboard, Pattern blocks, Coordinate grid, Ruler and Protractor.
+  - **Words:** Word builder and Bubble letters.
+  - **Show:** Text, Video, Website, Step by step, Sticky notes, Venn diagram and Drawing pad.
+  - **Music and art:** Piano, Xylophone, Metronome, Tuner, Rhythm builder, Note reading and Pixel art.
   - **Maps:** Map of Canada and World map.
   - **Make and print:** Poster maker and Certificates.
+  - **On a stack** (they work beside other tools, so they open on a new stack): Lock screen (it freezes the board until you hold the lock for 3 seconds), Background, Cover, Link and Sticker.
 - **A pen for the board.** Draw over anything, editing or presenting: a pen, a highlighter and an eraser. Ink drawn on a PDF stays on its page, so the notes you fill in with the class are there next time.
 - **Your own files beside them.** In **Open my stacks → New stack**, choose **Add resource** to place a handout, a picture, or a link (a YouTube link plays as a video; any other website shows inside the screen), then put a tool beside it. You can also drop a file on the board or paste a link. Add or reorder screens, present them, and reopen the stack the next day. Stacks save automatically in your browser.
 - **Records stay at your desk.** The participation tracker's done list puts first names on the board, so each student can tap their own when they finish, the way you'd write the list up on the whiteboard. The turns you record stay off the projected screen. **Grow a tree** lets the class grow a tree together: each pupil taps Water the tree when they finish, without keeping any names, and every tree stays in the class's forest.
@@ -18,7 +22,7 @@ A tool opened from the home page keeps its own separate storage; **Add it to a s
 **New here?** [Run it yourself](docs/run-it-yourself.md) goes step by step: on your own computer, with
 students' devices, on your own hardware (no domain name needed), and making your own changes.
 
-> Status: **v1.0.0** came out on 1 December 2026; the reviewed toolset and Grow a tree followed on 7–8 December, and the wider toolset, the number grid, the pen and the video and website tools on 9 December.
+> Status: **v1.0.0** came out on 1 December 2026; the reviewed toolset and Grow a tree followed on 7–8 December, and the wider toolset, the number grid, the pen and the video and website tools on 9 December, and 37 more tools and Math Champion on 10 December.
 > [progress.md](progress.md) has the plan, the launch criteria and where things stand.
 
 ## On your laptop, for your class

@@ -11,6 +11,12 @@ import { CLASS_PAGE, CLASS_PAGE_URL, COLOURING_SHEET } from './examples.mjs';
 import { allWays } from '../apps/web/src/kit/data/numberGrid.js';
 
 const selected = process.env.TOOLS?.split(',');
+// what a Math Champion question works out to: "7 + 5 = ?", "9 − 4 = ?"
+function worked(text) {
+  const sum = text.replace(' = ?', '');
+  if (sum.includes('−')) { const [a, b] = sum.split(' − ').map(Number); return a - b; }
+  return sum.split(' + ').map(Number).reduce((x, y) => x + y, 0);
+}
 // a made-up class for the tools that use the class list
 const CLASS = ['Ava', 'Ben', 'Chloé', 'Dev', 'Eli', 'Farah', 'Gus', 'Hana', 'Isla', 'Jonah', 'Kai', 'Leah', 'Mateo', 'Nora', 'Owen', 'Priya'];
 async function addClass(page, body) {
@@ -160,6 +166,86 @@ test('site-tools', async ({ page }) => {
       await body.locator('g.mark').nth(2).click();
       await body.locator('g.mark').nth(7).click();
     }
+    if (tool.type === 'stations') {
+      await addClass(page, body);
+      await body.getByRole('button', { name: 'Make groups' }).click();
+    }
+    if (tool.type === 'math-champion') {
+      // a game under way: Player 2 won the first round and is the champion
+      await body.getByRole('button', { name: 'Start the game' }).click();
+      await body.locator('.mc-ans').first().waitFor({ timeout: 8000 });
+      const answer = worked(await body.locator('.mc-question').textContent());
+      await body.locator('.mc-zone.p1 .mc-ans', { hasText: new RegExp('^' + answer + '$') }).click();
+      const ready = body.getByRole('button', { name: 'Tap when ready' });
+      await ready.first().waitFor({ timeout: 8000 });
+      while (await ready.count()) await ready.first().click(); // a tapped one says Ready! instead
+      await expect(body.locator('.mc-q')).toHaveText('Question 2', { timeout: 8000 });
+      await page.waitForTimeout(300);
+    }
+    if (tool.type === 'problem-generator') await body.getByRole('button', { name: 'A set for the class' }).click();
+    if (tool.type === 'tic-tac-toe') for (const i of [4, 0, 2, 6, 3]) await body.locator('.cell').nth(i).click();
+    if (tool.type === 'connect-four') for (const n of [4, 4, 3, 3, 5, 6, 4]) await body.getByLabel('Drop in column ' + n, { exact: true }).click();
+    if (tool.type === 'dots-boxes') {
+      const lines = body.getByRole('button', { name: /^Draw a line from dot/ });
+      for (const i of [0, 1, 5, 6, 2, 12, 13, 17]) await lines.nth(i).click();
+    }
+    if (tool.type === 'money') {
+      const add = body.getByRole('button', { name: /^Add / });
+      for (const i of [5, 4, 4, 3, 2, 2, 1]) await add.nth(i).click(); // $5, two toonies, a loonie, two quarters, a dime
+    }
+    if (tool.type === 'calculator') for (const k of ['1', '2', '5', '×', '4', '=']) await body.locator('.key', { hasText: new RegExp('^' + k + '$') }).click();
+    if (tool.type === 'geoboard') {
+      for (const [x, y] of [[1, 1], [4, 1], [4, 3], [1, 4], [1, 1]]) await body.getByRole('button', { name: `Peg ${x}, ${y}`, exact: true }).click();
+      await body.getByRole('button', { name: 'Show area and perimeter' }).click();
+    }
+    if (tool.type === 'pattern-blocks') {
+      // a few shapes dragged out onto the mat, each in its own place
+      const add = body.getByRole('button', { name: /^Add a / });
+      const mat = await body.locator('svg.mat').boundingBox();
+      for (const [i, x, y] of [[0, 0.3, 0.32], [1, 0.52, 0.22], [2, 0.7, 0.36], [3, 0.46, 0.5], [4, 0.62, 0.6], [1, 0.3, 0.62]]) {
+        const from = await add.nth(i).boundingBox();
+        await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(mat.x + x * mat.width, mat.y + y * mat.height, { steps: 10 });
+        await page.mouse.up();
+      }
+    }
+    if (tool.type === 'coordinate-grid') {
+      const point = body.getByRole('textbox', { name: 'Type a point' });
+      for (const at of ['2, 2', '5, 8', '8, 2']) { await point.fill(at); await point.press('Enter'); }
+      await body.getByLabel('Join the points').check();
+    }
+    if (tool.type === 'word-builder') for (const ch of ['f', 'r', 'o', 'g']) await body.getByRole('button', { name: 'Add ' + ch, exact: true }).click();
+    if (tool.type === 'draw') {
+      // 3 groups of 4, drawn the way a class would
+      const pad = await body.locator('canvas.pad').boundingBox();
+      const stroke = async (points) => {
+        await page.mouse.move(pad.x + points[0][0] * pad.width, pad.y + points[0][1] * pad.height);
+        await page.mouse.down();
+        for (const [x, y] of points.slice(1)) await page.mouse.move(pad.x + x * pad.width, pad.y + y * pad.height, { steps: 6 });
+        await page.mouse.up();
+      };
+      for (const cx of [0.22, 0.5, 0.78]) {
+        const ring = [...Array(25).keys()].map((i) => [cx + 0.11 * Math.cos((i / 24) * 2 * Math.PI), 0.45 + 0.24 * Math.sin((i / 24) * 2 * Math.PI)]);
+        await stroke(ring);
+        for (const [dx, dy] of [[-0.04, -0.08], [0.04, -0.08], [-0.04, 0.08], [0.04, 0.08]]) await stroke([[cx + dx, 0.45 + dy], [cx + dx + 0.004, 0.45 + dy + 0.006]]);
+      }
+    }
+    if (tool.type === 'pixel-art') {
+      // a heart
+      const grid = await body.locator('canvas.grid').boundingBox();
+      const HEART = ['..XX...XX..', '.XXXX.XXXX.', 'XXXXXXXXXXX', 'XXXXXXXXXXX', '.XXXXXXXXX.', '..XXXXXXX..', '...XXXXX...', '....XXX....', '.....X.....'];
+      await body.getByRole('button', { name: 'Colour #DF2F4A', exact: true }).click();
+      const cell = grid.width / 16;
+      for (const [r, row] of HEART.entries()) for (const [c, ch] of [...row].entries()) {
+        if (ch === 'X') await page.mouse.click(grid.x + (c + 2.5) * cell, grid.y + (r + 3.5) * cell);
+      }
+    }
+    if (tool.type === 'link') {
+      await body.getByRole('textbox', { name: 'Link to a website' }).fill(CLASS_PAGE_URL);
+      await body.getByRole('button', { name: 'Show' }).click();
+    }
+    if (tool.type === 'lock') await body.locator('button.lock').click();
     await page.addStyleTag({ content: SITE_STYLE });
     await page.evaluate(() => document.fonts.ready);
     await page.evaluate(() => document.activeElement?.blur?.()); // no typing outline
