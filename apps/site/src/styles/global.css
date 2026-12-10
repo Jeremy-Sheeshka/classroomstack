@@ -109,21 +109,11 @@ h1, h2, h3{ font-family: var(--font-head); font-weight: 500; line-height: 1.08; 
 h1{ font-size: clamp(2.5rem, 6vw, 4.25rem); letter-spacing: -0.03em; }
 h2{ font-size: clamp(1.7rem, 3.4vw, 2.5rem); letter-spacing: -0.02em; }
 h3{ font-size: 20px; letter-spacing: -0.01em; }
-
-.eyebrow, .kicker{
-  display: inline-block;
-  font-size: 12px; font-weight: 500;
-  letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--faint);
-}
 .section-label{
   display: flex; flex-direction: column; gap: 12px;
   margin-bottom: 40px; text-align: center; align-items: center;
 }
 .section-label .lede{ color: var(--muted); font-size: 17px; max-width: 52ch; text-wrap: balance; }
-.section-head{ text-align: center; margin-bottom: 46px; }
-.section-head h2{ margin: 8px 0 12px; }
-.section-head .section-sub{ color: var(--muted); max-width: 58ch; margin: 0 auto; line-height: 1.55; }
 
 /* ---------- buttons ---------- */
 .btn{
@@ -304,46 +294,6 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
 .hero-tile--sm{ width: 52px; height: 52px; border-radius: 18px; }
 .hero-tile--sm img{ width: 84%; height: 84%; }
 
-/* Snippet card (rectangular with text, like autogram's DOC-CARD) */
-.hero-snippet{
-  display: flex; align-items: center; justify-content: center;
-  padding: 12px 20px;
-  background: var(--surface);
-  border: 2px solid rgba(17,17,17,0.06);
-  border-radius: 18px;
-  box-shadow: 0 1px 2px rgba(17,17,17,0.05), 0 12px 32px rgba(17,17,17,0.12);
-  min-width: 100px;
-}
-.hero-snippet-text{
-  font-family: var(--font-body);
-  font-size: 14px; font-weight: 500;
-  color: var(--ink);
-  white-space: nowrap;
-}
-.hero-snippet--sm{
-  padding: 8px 14px; min-width: 72px; border-radius: 14px;
-}
-.hero-snippet--sm .hero-snippet-text{ font-size: 12px; }
-
-/* Text pill (rounded button, like autogram's TEXT-PILL) */
-.hero-pill{
-  display: inline-flex; align-items: center; justify-content: center;
-  padding: 8px 18px;
-  background: var(--ink);
- color: var(--bg);
-  border-radius: 999px;
-  box-shadow: 0 1px 2px rgba(17,17,17,0.1), 0 8px 24px rgba(17,17,17,0.15);
-}
-.hero-pill span{
-  font-family: var(--font-body);
-  font-size: 13px; font-weight: 500;
-  white-space: nowrap;
-}
-.hero-pill--sm{
-  padding: 6px 14px;
-}
-.hero-pill--sm span{ font-size: 11px; }
-
 /* Bold app-icon tile — vivid rounded square with a saturated colour, white glyph on top,
    like autogram's app icons (LinkedIn blue, WhatsApp green, Instagram pink). */
 .hero-tile{
@@ -376,18 +326,6 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
 .hero-tile--cyan{ --tile:#1B7FE0; }
 .hero-tile--sm{ width: 48px; height: 48px; border-radius: 15px; }
 
-/* Content card — a rounded screenshot / mini-app-UI card, like autogram's PDF/article cards. */
-.hero-card{
-  position: relative; overflow: hidden;
-  background: var(--surface);
-  border: 1.5px solid rgba(17,17,17,0.06);
-  border-radius: 18px;
-  box-shadow: 0 2px 6px rgba(17,17,17,0.06), 0 20px 48px rgba(17,17,17,0.18);
-  width: 150px; height: 96px;
-}
-.hero-card img{ display:block; width:100%; height:100%; object-fit:cover; object-position:top center; }
-.hero-card--lg{ width: 180px; height: 112px; }
-
 /* Advertisement / snippet card — white card with a small colourful logo + label, like autogram's doc/article cards. */
 .hero-snip{
   display:flex; align-items:center; gap:9px; padding: 10px 14px;
@@ -399,10 +337,8 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
 }
 .hero-snip-logo{ width:26px; height:26px; border-radius:8px; flex:none; display:grid; place-items:center; }
 .hero-snip-logo img{ width:100%; height:100%; object-fit: contain; }
-.hero-snip-logo.emblem{ border-radius:50%; }
 .hero-snip-text{ display:flex; flex-direction:column; line-height:1.15; }
 .hero-snip-label{ font-family:var(--font-body); font-size:12px; font-weight:600; color:var(--ink); white-space:nowrap; }
-.hero-snip-sub{ font-size:10px; color:var(--muted); white-space:nowrap; }
 .hero-snip--sm{ padding:7px 11px; }
 .hero-snip--sm .hero-snip-logo{ width:20px; height:20px; border-radius:6px; }
 .hero-snip--sm .hero-snip-logo img{ width:12px; height:12px; }
@@ -432,27 +368,9 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
 .hero-stat-num{ font-family: var(--font-head); font-size: 22px; font-weight: 500; letter-spacing:-.03em; color: var(--ink); line-height:1.05; margin-top:2px; }
 .hero-stat-pill{ display:inline-block; margin-left:6px; font-family: var(--font-body); font-size:11px; font-weight:600; color:#0F6A3C; background:#DFF3E4; padding:2px 7px; border-radius:999px; }
 
-/* Avatar label (like autogram's Eric / Bianca) */
-.hero-avatar{ display:inline-flex; align-items:center; gap:8px; }
-.hero-avatar-dot{ width:20px; height:20px; border-radius:50%; flex:none; }
-
-/* Colourful mini-app content card (built in HTML for crisp art) */
-.hero-mini{
-  display:flex; flex-direction:column; gap:6px;
-  padding:10px; background:var(--surface);
-  border:1.5px solid rgba(17,17,17,0.06); border-radius:16px;
-  box-shadow: 0 2px 4px rgba(17,17,17,0.05), 0 14px 34px rgba(17,17,17,0.13);
-  width:116px;
-}
-.hero-mini-head{ display:flex; align-items:center; gap:5px; font-family:var(--font-head); font-size:11px; font-weight:500; color:var(--ink); }
-.hero-mini-chip{ width:16px; height:16px; border-radius:5px; flex:none; }
-.hero-mini-cells{ display:grid; grid-template-columns:repeat(5,1fr); gap:3px; }
-.hero-mini-cell{ height:12px; border-radius:3px; }
-
 /* Secondary items — slightly more transparent */
 .hero-overlay-item--secondary{ opacity: 0; }
-.hero-overlay-item--secondary .hero-tile,
-.hero-overlay-item--secondary .hero-snippet{
+.hero-overlay-item--secondary .hero-tile{
   box-shadow: 0 1px 2px rgba(17,17,17,0.04), 0 8px 20px rgba(17,17,17,0.08);
 }
 
@@ -486,72 +404,6 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
 
 /* ---------- meet the stack (widgets) ---------- */
 .meet-stack{ padding: 80px 0 64px; }
-.widget-grid{ display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
-
-/* Bold widget-icon tile — vivid saturated rounded square with a white glyph,
-   matching the autogram-style hero/footer app icons. Cycles a balanced colour set. */
-.widget-icon-tile{
-  --wt: #2B5CE6;
-  position: relative; overflow: hidden;
-  display: grid; place-items: center;
-  background: var(--wt);
-  border-radius: 16px;
-  box-shadow: 0 2px 5px rgba(17,17,17,0.08), 0 12px 28px rgba(17,17,17,0.18);
-}
-.widget-icon-tile::before{ content:''; position:absolute; inset:0; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22), inset 0 -8px 16px rgba(17,17,17,0.10); }
-.widget-icon-tile::after{ content:''; position:absolute; inset:0; background: radial-gradient(120% 120% at 30% 20%, rgba(255,255,255,0.20) 0, rgba(255,255,255,0) 55%); }
-.widget-icon-tile img{ position:relative; z-index:1; filter: brightness(0) invert(1); }
-/* colour cycling */
-.widget-icon-tile:nth-child(8n+1){ --wt:#2B5CE6; }
-.widget-icon-tile:nth-child(8n+2){ --wt:#E13A8A; }
-.widget-icon-tile:nth-child(8n+3){ --wt:#12A05A; }
-.widget-icon-tile:nth-child(8n+4){ --wt:#E0A106; }
-.widget-icon-tile:nth-child(8n+5){ --wt:#E8611B; }
-.widget-icon-tile:nth-child(8n+6){ --wt:#0E9E9A; }
-.widget-icon-tile:nth-child(8n+7){ --wt:#8A3FE0; }
-.widget-icon-tile:nth-child(8n+8){ --wt:#5B4BE0; }
-.widget-card{
-  --wt: #2B5CE6;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
-  padding: 18px; display: flex; flex-direction: column; gap: 10px;
-  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-}
-.widget-card:hover{ transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--border-strong); }
-.widget-card .wc-icon{ width: 48px; height: 48px; }
-.widget-card .wc-icon img{ width: 24px; height: 24px; }
-.widget-card h3{ font-family: var(--font-body); font-size: 15px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.5; }
-.widget-card p{ font-size: 13px; color: var(--muted); line-height: 1.5; }
-.widget-card:nth-child(8n+1){ --wt:#2B5CE6; } .widget-card:nth-child(8n+2){ --wt:#E13A8A; }
-.widget-card:nth-child(8n+3){ --wt:#12A05A; } .widget-card:nth-child(8n+4){ --wt:#E0A106; }
-.widget-card:nth-child(8n+5){ --wt:#E8611B; } .widget-card:nth-child(8n+6){ --wt:#0E9E9A; }
-.widget-card:nth-child(8n+7){ --wt:#8A3FE0; } .widget-card:nth-child(8n+8){ --wt:#5B4BE0; }
-.widget-card .widget-icon-tile{ width:48px; height:48px; border-radius:14px; }
-
-/* ---------- products: cloud vs local ---------- */
-.products{ padding: 88px 0; }
-.products-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.product-card{
-  background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
-  padding: 32px; display: flex; flex-direction: column; gap: 16px; position: relative;
-  transition: transform .2s ease, box-shadow .2s ease;
-}
-.product-card:hover{ transform: translateY(-3px); box-shadow: var(--shadow-lg); }
-.product-card.featured{ border-color: rgba(17,17,17,0.25); }
-.product-tag{
-  position: absolute; top: 20px; right: 20px;
-  font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
-  padding: 5px 10px; border-radius: 999px;
-  background: var(--bg); border: 1px solid var(--border); color: var(--muted);
-}
-.product-card.featured .product-tag{ background: var(--ink); color: #fff; border-color: var(--ink); }
-.product-icon{ width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border); display: grid; place-items: center; color: var(--ink); background: var(--bg); }
-.product-icon svg{ width: 22px; height: 22px; }
-.product-card h3{ font-size: 22px; }
-.product-desc{ color: var(--muted); font-size: 15px; }
-.product-feats{ display: flex; flex-direction: column; gap: 10px; }
-.product-feats li{ display: flex; align-items: flex-start; gap: 10px; font-size: 15px; }
-.product-feats svg{ width: 16px; height: 16px; flex: none; margin-top: 3px; color: var(--ink); }
-.product-card .btn{ margin-top: auto; align-self: flex-start; }
 
 /* ---------- galaxy CTA (people-orbit port) ---------- */
 .people-orbit{
@@ -605,7 +457,6 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
   position: absolute; top: 50%; left: 50%;
   transform: translate(-50%, -50%);
 }
-.orbit-ring .ring{ position: relative; height: 100%; width: 100%; }
 .orbit-ring-far{ width: var(--orbit-far); height: var(--orbit-far); animation: orbit-spin-cw 120s linear -37.5s infinite; }
 .orbit-ring-outer{ width: var(--orbit-outer); height: var(--orbit-outer); animation: orbit-spin-cw 100s linear -61.2s infinite; }
 .orbit-ring-middle{ width: var(--orbit-middle); height: var(--orbit-middle); animation: orbit-spin-cw 90.9091s linear -22.4s infinite; }
@@ -682,25 +533,6 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
 @media (max-width: 640px){
   .orbit-title{ white-space: normal; max-width: 17rem; }
 }
-.orbit-cta{
-  display: flex; align-items: center; gap: 8px;
-  width: 100%; max-width: 400px;
-  background: var(--surface);
-  border: 1px solid var(--border-strong); border-radius: 999px;
-  padding: 8px 8px 8px 18px;
-  box-shadow: 0 2px 4px rgba(17,17,17,0.06), 0 16px 40px rgba(17,17,17,0.10);
-}
-.orbit-cta input{
-  flex: 1; min-width: 0; border: none; background: transparent;
-  font-size: 16px; color: var(--ink); outline: none; font-family: var(--font-body);
-}
-.orbit-cta input::placeholder{ color: var(--faint); }
-.orbit-cta button{
-  border: none; border-radius: 999px;
-  background: var(--accent); color: #fff;
-  padding: 12px 20px; font-size: 15px; font-weight: 500;
-  cursor: pointer; white-space: nowrap;
-}
 .orbit-fade-left{
   pointer-events: none; z-index: 20; position: absolute; top: 0; bottom: 0; left: -12vw;
   width: 34vw; inset-block: 0;
@@ -748,7 +580,6 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 960px){
-  .products-grid{ grid-template-columns: 1fr; }
   .nav-links, .nav-actions .nav-signin{ display: none; }
   .nav-toggle{ display: grid; place-items: center; flex: 0 0 44px; height: 44px; }
   .nav-inner.open{ flex-wrap: wrap; height: auto; padding: 12px 0; }
@@ -778,7 +609,6 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
   .demo-picks{ grid-template-columns: 1fr 1fr; gap: 18px 16px; }
 }
 @media (max-width: 640px){
-  .widget-grid{ grid-template-columns: repeat(2, 1fr); }
   .footer-line{ flex-direction: column; align-items: flex-start; }
 }
 

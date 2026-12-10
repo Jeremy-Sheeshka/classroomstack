@@ -213,23 +213,6 @@ export default {
     },
   },
 
-  tips: {
-    label: 'Tip',
-    next: 'Next tip',
-    hide: 'Hide tips',
-    list: [
-      'Press {keys} (or /) to find anything: a tool, a stack, a screen, or words on a screen.',
-      'Double-click a screen tab or a stack name to rename it.',
-      'Resize a tool with its − and + buttons, or drag its bottom-right corner. Everything inside scales for the projector.',
-      'Any stack can become a template: open its ⋯ menu and choose Save as template.',
-      'Press ? to see every keyboard shortcut.',
-      'Put the Lock tool on a screen before students use the smartboard. Nothing moves until you unlock it.',
-      'Set a tool to show on every screen (in its settings) to keep a timer or clock with you as you change screens.',
-      "Add each class's students once, in Settings. The name picker, groups, checklists and jobs all use them.",
-      'While presenting, the arrow keys or Space move between screens, and Esc stops.',
-      'Your work is saved in this browser. Download a backup from Settings now and then to keep it safe.',
-    ],
-  },
 
   backup: {
     region: 'Back up your stacks',
@@ -569,13 +552,6 @@ export default {
     confirmRestore: 'Restore will replace everything in Classroom Stack on this computer with the backup. Continue?',
     restoredFrom: { one: 'Restored {n} item from the backup of {date}.', other: 'Restored {n} items from the backup of {date}.' },
     addedFrom: 'Added {added} and updated {updated} items from the backup.',
-  },
-  getReady: {
-    title: 'Optional classroom setup',
-    hide: 'Hide this list',
-    done: 'Done',
-    steps: { students: 'Add your class list', times: "Set your day's times", planner: "Put today's stacks in the planner", routine: 'Make a routine (music, timers, the right stack at the right time)', backup: 'Download a backup' },
-    go: { students: 'Add students', times: 'Set times', planner: 'Open the planner', routine: 'Add a routine', backup: 'Back up now' },
   },
   routines: {
     intro: 'Routines happen by themselves at set times while Classroom Stack is open on this computer: music, a timer, a message, the right stack.',

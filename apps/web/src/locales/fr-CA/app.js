@@ -288,23 +288,6 @@ export default {
   "escKey": "Échap",
   "enterKey": "Entrée"
  },
- "tips": {
-  "label": "Astuce",
-  "next": "Astuce suivante",
-  "hide": "Masquer les astuces",
-  "list": [
-   "Appuyez sur {keys} (ou /) pour tout trouver : un outil, une pile, un écran ou des mots sur un écran.",
-   "Double-cliquez sur l'onglet d'un écran ou le nom d'une pile pour le renommer.",
-   "Redimensionnez un outil avec ses boutons − et +, ou glissez son coin inférieur droit. Tout son contenu s'ajuste pour le projecteur.",
-   "N'importe quelle pile peut devenir un modèle : ouvrez son menu ⋯ et choisissez Enregistrer comme modèle.",
-   "Appuyez sur ? pour voir tous les raccourcis clavier.",
-   "Mettez l'outil Verrou sur un écran avant que les élèves utilisent le TNI. Rien ne bouge tant que vous ne le déverrouillez pas.",
-   "Réglez un outil pour qu'il s'affiche sur tous les écrans (dans ses paramètres) : la minuterie ou l'horloge vous suit d'un écran à l'autre.",
-   "Ajoutez les élèves de chaque classe une seule fois, dans les Paramètres. La pige de noms, les équipes, les listes et les tâches s'en servent toutes.",
-   "Pendant la présentation, les flèches ou la barre d'espace changent d'écran, et Échap arrête.",
-   "Votre travail est enregistré dans ce navigateur. Téléchargez une sauvegarde dans les Paramètres de temps en temps pour le garder en sécurité."
-  ]
- },
  "backup": {
   "region": "Sauvegarder vos piles",
   "never": "Vous n'avez pas encore fait de sauvegarde",
@@ -710,25 +693,6 @@ export default {
   "addedFrom": "Ajouts depuis la sauvegarde : {added} · mises à jour : {updated}",
   "legacyChooseFolder": "Choisir l'ancien dossier de données",
   "legacyFolder": "Dossier de données de l'ancien Classroom Stack"
- },
- "getReady": {
-  "title": "Configuration facultative de la classe",
-  "hide": "Masquer cette liste",
-  "done": "Fait",
-  "steps": {
-   "students": "Ajoutez la liste de votre classe",
-   "times": "Indiquez les heures de votre journée",
-   "planner": "Placez les piles du jour dans la planification",
-   "routine": "Créez une routine (musique, minuteries, la bonne pile au bon moment)",
-   "backup": "Téléchargez une sauvegarde"
-  },
-  "go": {
-   "students": "Ajouter des élèves",
-   "times": "Indiquer les heures",
-   "planner": "Ouvrir la planification",
-   "routine": "Ajouter une routine",
-   "backup": "Sauvegarder maintenant"
-  }
  },
  "routines": {
   "intro": "Les routines se déroulent toutes seules à heures fixes pendant que Classroom Stack est ouvert sur cet ordinateur : de la musique, une minuterie, un message, la bonne pile.",

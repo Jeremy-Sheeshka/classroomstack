@@ -60,8 +60,7 @@ async function save(page, tool, shot = {}) {
 test.use({ viewport: { width: 800, height: 500 }, deviceScaleFactor: 2 });
 
 test('site-tools', async ({ page }) => {
-  // the noise meter's picture has its own test (it listens to a stand-in microphone)
-  for (const tool of tools.filter(t => t.type !== 'noise-meter' && (!selected || selected.includes(t.type)))) {
+  for (const tool of tools.filter(t => !selected || selected.includes(t.type))) {
     // (the ones with rows of buttons over a picture or a list get a little more room)
     const roomy = ['group-maker', 'canada-map', 'world-map'].includes(tool.type);
     await page.setViewportSize(roomy ? { width: 1040, height: 650 } : { width: 800, height: 500 });
