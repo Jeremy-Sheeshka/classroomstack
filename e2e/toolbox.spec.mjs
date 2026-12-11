@@ -377,6 +377,10 @@ test('the number grid: swipe neighbouring numbers to make the number, each way o
   await page.locator('.deck-card').first().click();
   const w = widget(page, 'number-grid');
   await expect(w.locator('.target')).toContainText('Make');
+  await expect(w.locator('.target .caret')).toBeVisible(); // the number is a choice, and looks like one
+  const left = w.locator('.left-n');
+  await expect(left).toHaveText(/^\d+ ways left with 2 or 3 numbers$/);
+  const start = Number((await left.textContent()).match(/\d+/)[0]);
   // across the tiles, from centre to centre (they count across: 5 5 1 1 / 2 2 7 1 / 3 4 6 8 / 9 9 9 9)
   const swipe = async (tiles) => {
     const spots = [];
@@ -389,6 +393,7 @@ test('the number grid: swipe neighbouring numbers to make the number, each way o
   const ways = w.locator('.found li span');
   await swipe([0, 1]); // 5 and 5
   await expect(ways).toHaveText(['5 + 5 = 10']);
+  await expect(left).toHaveText(`${start - 1} ways left with 2 or 3 numbers`);
   await swipe([1, 0]); // the same way, backwards
   await expect(w.getByRole('status')).toHaveText('5 + 5 = 10 is already on the list.');
   await swipe([4, 0]); // 2 and 5: multiplied
@@ -401,10 +406,17 @@ test('the number grid: swipe neighbouring numbers to make the number, each way o
   await typed.press('Enter');
   await expect(ways.first()).toHaveText('2 + 1 + 7 = 10');
   await expect(w.locator('.found-n')).toHaveText('3 ways');
+  await expect(left).toHaveText(`${start - 3} ways left with 2 or 3 numbers`);
   await settle(page);
   await page.reload();
   await page.locator('.deck-card').first().click();
   await expect(widget(page, 'number-grid').locator('.found li')).toHaveCount(3);
+  // a big number to make deals bigger numbers too, and starts the list again
+  await widget(page, 'number-grid').getByLabel('The number to make').selectOption('100');
+  await expect(widget(page, 'number-grid').locator('.found li')).toHaveCount(0);
+  const dealt = (await widget(page, 'number-grid').locator('.numbers li').allTextContents()).map(Number);
+  expect(dealt.some((n) => n >= 10)).toBe(true);
+  await expect(widget(page, 'number-grid').locator('.left-n')).toHaveText(/^\d+ ways left with 2 or 3 numbers$/);
   // another number to make deals new numbers, and starts the list again
   await widget(page, 'number-grid').getByLabel('The number to make').selectOption('16');
   await expect(widget(page, 'number-grid').locator('.found li')).toHaveCount(0);
@@ -421,10 +433,22 @@ test('the letter grid lists the words the class finds, each checked against the 
   await page.locator('.deck-card').first().click();
   const w = widget(page, 'letter-grid');
   const word = w.getByRole('textbox', { name: 'A word the class found' });
+  // how many words of the tool's list are left on this grid: it goes down as the class finds them
+  const left = w.locator('.left-n');
+  await expect(left).toHaveText(/^\d+ words left to find$/);
+  const start = Number((await left.textContent()).match(/\d+/)[0]);
   await word.fill('squid');
   await word.press('Enter');
   await expect(w.locator('.found li')).toHaveText(['SQUID']);
   await expect(w.locator('.letters li.lit')).toHaveCount(4); // S, Qu, I, D light up in turn
+  await expect(left).toHaveText(`${start - 1} words left to find`);
+  // a word on the grid but not on the list goes on the class's list, marked, and the count stays
+  await word.fill('roa');
+  await word.press('Enter');
+  await expect(w.getByRole('status')).toHaveText('ROA isn’t on the tool’s word list, so the count doesn’t change.');
+  await expect(w.locator('.found li.extra')).toHaveText(['ROA']);
+  await expect(left).toHaveText(`${start - 1} words left to find`);
+  await w.getByRole('button', { name: 'Remove ROA' }).click();
   await word.fill('rock');
   await word.press('Enter');
   await expect(w.getByRole('status')).toHaveText('ROCK isn’t on the grid.');
@@ -434,12 +458,15 @@ test('the letter grid lists the words the class finds, each checked against the 
   await word.press('Enter');
   await expect(w.getByRole('status')).toHaveText('SQUID is already on the list.');
   await expect(w.locator('.found li')).toHaveText(['PINE', 'SQUID']);
+  await expect(left).toHaveText(`${start - 2} words left to find`);
   await w.getByRole('button', { name: 'Remove PINE' }).click();
   await expect(w.locator('.found li')).toHaveText(['SQUID']);
+  await expect(left).toHaveText(`${start - 1} words left to find`);
   await settle(page);
   await page.reload();
   await page.locator('.deck-card').first().click();
   await expect(w.locator('.found li')).toHaveText(['SQUID']);
+  await expect(left).toHaveText(`${start - 1} words left to find`);
   // swiped, letter to neighbouring letter: O, P, E, N, then let go
   const centre = async (i) => { const b = await w.locator('.letters li').nth(i).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
   const [o, p, e, n] = [await centre(1), await centre(2), await centre(3), await centre(7)];
@@ -449,8 +476,27 @@ test('the letter grid lists the words the class finds, each checked against the 
   await expect(w.locator('.swiping')).toHaveText('OPEN');
   await page.mouse.up();
   await expect(w.locator('.found li')).toHaveText(['OPEN', 'SQUID']);
+  await expect(left).toHaveText(`${start - 2} words left to find`);
   await w.getByRole('button', { name: 'Shuffle letters' }).click(); // a new grid starts a new list
   await expect(w.locator('.found li')).toHaveCount(0);
+  await expect(left).toHaveText(/^\d+ words left to find$/);
+});
+
+test('the letter grid says so when the class has found every word on its list', async ({ page }) => {
+  await restoreWorkspaceBackup(page, async repo => {
+    const { stack, screen } = await repo.stacks.create({ title: 'Word hunt' });
+    // the only listed word here is ZOO
+    await repo.widgets.add({ stackId: stack.id, screenId: screen.id, type: 'letter-grid', w: 900, h: 560,
+      data: { letters: ['Z', 'O', 'O', 'X', 'X', 'X', 'X', 'X', 'X', 'X', 'X', 'X', 'X', 'X', 'X', 'X'] } });
+  });
+  await page.getByRole('button', { name: 'My stacks', exact: true }).first().click();
+  await page.locator('.deck-card').first().click();
+  const w = widget(page, 'letter-grid');
+  await expect(w.locator('.left-n')).toHaveText('1 word left to find');
+  const word = w.getByRole('textbox', { name: 'A word the class found' });
+  await word.fill('zoo');
+  await word.press('Enter');
+  await expect(w.locator('.left-n')).toHaveText('Every word found!');
 });
 
 test('the lock freezes the board: taps do nothing until the lock is held for 3 seconds', async ({ page }) => {

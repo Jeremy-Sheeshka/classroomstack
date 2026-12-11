@@ -4,24 +4,26 @@
 // for everyone to see. A word can also be typed in, and is then checked against the grid the same way.
 // A round lasts one to five minutes (the teacher chooses); at time's up the tool says how many words the class
 // found, and keeps the class's best for each length of round.
-import { computed, onUnmounted, ref, watch } from 'vue';
+import { computed, onUnmounted, ref, shallowRef, watch } from 'vue';
 import { useWidgetState } from '../../kit/widgetState.js';
 import { useCountdown, formatMs } from '../../kit/countdown.js';
 import { celebrate } from '../../kit/celebrate.js';
 import { today } from '../../kit/day.js';
 import { currentLocale, t } from '../../kit/i18n.js';
-import { findOnGrid, gridWord, makeLetterGrid } from '../../kit/data/letterGrid.js';
+import { findOnGrid, gridWord, loadGridWords, makeLetterGrid, wordsOnGrid } from '../../kit/data/letterGrid.js';
 import { useGridSwipe } from '../../kit/gridSwipe.js';
 
 const props = defineProps({ widget: Object });
-// best: the class's best round for each length, { '3': { words, day } }; result: how the last round ended
-const s = useWidgetState(props, { letters: [], found: [], durationMs: 180000, remainingMs: null, endsAt: null, countUp: false, sound: 'chime', best: {}, result: null });
+// best: the class's best round for each length, { '3': { words, day } }; result: how the last round ended;
+// lang: the language the letters were dealt in, so the words left are counted in it (null: grids from before)
+const s = useWidgetState(props, { letters: [], found: [], durationMs: 180000, remainingMs: null, endsAt: null, countUp: false, sound: 'chime', best: {}, result: null, lang: null });
 // A round that ended while the page was closed comes back stopped at zero.
 if (s.endsAt !== null && s.endsAt <= Date.now()) { s.endsAt = null; s.remainingMs = 0; }
 const clock = useCountdown(s);
 const timed = computed(() => clock.running.value || s.remainingMs !== null);
 function shuffleBoard() {
   s.letters = makeLetterGrid(currentLocale());
+  s.lang = currentLocale();
   s.found = [];
   s.result = null;
   clock.reset();
@@ -55,6 +57,20 @@ function toggleClock() {
 const showResult = computed(() => !!s.result && clock.finished.value);
 if (s.letters.length !== 16 || !s.letters.every(letter => typeof letter === 'string' && /^([A-Z]|Qu)$/.test(letter))) shuffleBoard();
 
+// ---- how many words are left: the words of the tool's own list (kit/data/letterGridWords) that are on this grid
+const words = shallowRef(null);
+const lang = () => s.lang || currentLocale();
+watch(lang, (want) => {
+  // a list that can't load (offline before the app was saved for offline use) leaves the game without its count
+  loadGridWords(want).then((list) => { if (lang() === want) words.value = list; }).catch(() => {});
+}, { immediate: true });
+const onGrid = computed(() => (words.value ? new Set(wordsOnGrid(s.letters, words.value)) : null));
+const left = computed(() => (onGrid.value ? [...onGrid.value].filter((word) => !s.found.includes(word)).length : null));
+const done = computed(() => (onGrid.value && onGrid.value.size ? 100 * (1 - left.value / onGrid.value.size) : 100));
+watch(left, (now, before) => { if (now === 0 && before > 0) celebrate(root.value); });
+// a word the class found that isn't on the list: it stays (the class decides), it just doesn't count down
+const unlisted = (word) => !!onGrid.value && !onGrid.value.has(word);
+
 const entry = ref('');
 const note = ref('');
 watch(entry, (typed) => { if (typed) note.value = ''; }); // a new word clears the last one's message
@@ -74,7 +90,7 @@ function accept(word, path) {
   if (s.found.includes(word)) note.value = t('widgets.letterGrid.already', { word });
   else {
     s.found = [word, ...s.found];
-    note.value = '';
+    note.value = unlisted(word) ? t('widgets.letterGrid.notListed', { word }) : '';
   }
   light(path);
 }
@@ -118,8 +134,12 @@ function swipeStart(e) { if (swipe.start(e)) note.value = ''; }
         <p v-if="path.length" class="swiping" aria-hidden="true">{{ swipeWord }}</p>
         <p v-else-if="!showResult || note" class="note" role="status">{{ note }}</p>
         <h3 class="found-head">{{ t('widgets.letterGrid.found') }} <span class="found-n">{{ t('widgets.letterGrid.foundCount', { n: s.found.length }) }}</span></h3>
+        <p v-if="onGrid && onGrid.size" class="left">
+          <span class="left-n">{{ left ? t('widgets.letterGrid.left', { n: left }) : t('widgets.letterGrid.allFound') }}</span>
+          <span class="bar" aria-hidden="true"><span :style="{ width: done + '%' }" /></span>
+        </p>
         <ol v-if="s.found.length" class="found">
-          <li v-for="word in s.found" :key="word" :class="{ fresh: word === s.found[0] && lit.length }">
+          <li v-for="word in s.found" :key="word" :class="{ fresh: word === s.found[0] && lit.length, extra: unlisted(word) }">
             <span>{{ word }}</span>
             <button type="button" class="remove" :aria-label="t('widgets.letterGrid.removeWord', { word })" @click="removeWord(word)">
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg>
@@ -172,6 +192,11 @@ function swipeStart(e) { if (swipe.start(e)) note.value = ''; }
 .found { flex: 1; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0; columns: 6.5em auto; column-gap: 1.6cqmin; font-size: clamp(13px,4.1cqmin,30px); }
 .found li { break-inside: avoid; display: flex; align-items: center; justify-content: space-between; gap: .2em; margin-bottom: .3em; padding: .2em .25em .2em .5em; border-radius: .4em; background: #fffdf6; border: 1px solid #e1d4e6; font: 800 1em/1.15 var(--font-head); letter-spacing: .03em; }
 .found li.fresh { background: #fbedc0; border-color: #d9b44a; }
+.found li.extra { border-style: dashed; border-color: #a58cae; }
+/* how many are left, and under it a bar that fills as the class finds them */
+.left { display: grid; gap: .3em; margin: 0; font: 700 clamp(11px,3.1cqmin,21px)/1.2 var(--font); color: #5e3f6b; font-variant-numeric: tabular-nums; }
+.bar { height: .45em; border-radius: 999px; background: #e1d4e6; overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: inherit; background: #745183; transition: width .4s ease-out; }
 .remove { flex: none; display: grid; place-items: center; width: 1.3em; height: 1.3em; padding: 0; border: 0; border-radius: .3em; background: none; color: #8a7392; cursor: pointer; }
 .remove:hover { background: #efe5f2; color: #46314e; }
 .remove:focus-visible { outline: 2px solid var(--signal); outline-offset: 1px; }
@@ -193,5 +218,5 @@ function swipeStart(e) { if (swipe.start(e)) note.value = ''; }
 .result span { font-weight: 600; color: #6d5476; }
 .result.best { background: #fbedc0; border-color: #d9b44a; }
 .result.best span { color: #7a5a00; }
-@media (prefers-reduced-motion: reduce) { .letters li { transition: none; scale: none; } .letters li.lit { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .letters li { transition: none; scale: none; } .letters li.lit { animation: none; } .bar span { transition: none; } }
 </style>

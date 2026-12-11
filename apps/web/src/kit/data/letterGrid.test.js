@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { findOnGrid, gridWord, makeLetterGrid } from './letterGrid.js';
+import { findOnGrid, gridWord, loadGridWords, makeLetterGrid, wordsOnGrid } from './letterGrid.js';
+import en from './letterGridWords/en.js';
+import fr from './letterGridWords/fr.js';
 
 // R O P E
 // A Qu I N
@@ -34,5 +36,36 @@ describe('finding a word on the letter grid', () => {
       const found = ['LEAF', 'FROG', 'NEST', 'RAIN', 'FISH', 'MINT', 'SAND', 'ROPE', 'WIND', 'CAMP', 'BARK', 'TIDE'].filter((w) => findOnGrid(letters, w));
       expect(found.length).toBeGreaterThanOrEqual(2);
     }
+  });
+});
+
+describe('the words left to find on a letter grid', () => {
+  it('finds every listed word on the grid once, three letters or more, reading a Qu tile as QU', () => {
+    const words = new Set(['ROPE', 'RAT', 'PIN', 'PINE', 'SQUID', 'QUIT', 'ROCK', 'MET', 'ME', 'OPEN']);
+    // QUIT and ROCK aren't on the grid (T isn't beside I, C isn't beside O), and ME is too short to count
+    expect(wordsOnGrid(grid, words)).toEqual(['MET', 'OPEN', 'PIN', 'PINE', 'RAT', 'ROPE', 'SQUID']);
+  });
+  it('keeps the list for each language in capitals, three letters or more, in order, each word once, with the planted words', () => {
+    const planted = {
+      en: ['LEAF', 'FROG', 'NEST', 'RAIN', 'FISH', 'MINT', 'SAND', 'ROPE', 'WIND', 'CAMP', 'BARK', 'TIDE'],
+      fr: ['LUNE', 'VENT', 'CHAT', 'PORT', 'BOIS', 'ROSE', 'CERF', 'MAIN', 'OURS', 'LOUP', 'CIEL', 'VASE'],
+    };
+    for (const [lang, list] of [['en', en], ['fr', fr]]) {
+      const words = list.split(' ');
+      expect(words.length).toBeGreaterThan(4000);
+      expect(words.filter((w) => !/^[A-Z]{3,}$/.test(w))).toEqual([]);
+      expect(words.filter((w, i) => i && words[i - 1] >= w)).toEqual([]); // in order, and no word twice
+      expect(planted[lang].filter((w) => !words.includes(w))).toEqual([]);
+    }
+  });
+  it('counts a real board in a moment, in the language of the board', async () => {
+    const words = await loadGridWords('en-CA');
+    const started = performance.now();
+    const found = wordsOnGrid(grid, words);
+    expect(performance.now() - started).toBeLessThan(500); // the count shows as the board does
+    expect(found).toEqual(expect.arrayContaining(['MET', 'OPEN', 'PINE', 'RAT', 'ROPE', 'SQUID']));
+    expect(found.every((w) => findOnGrid(grid, w))).toBe(true);
+    expect((await loadGridWords('fr-CA')).has('LUNE')).toBe(true);
+    expect(await loadGridWords('en-CA')).toBe(words); // loaded once
   });
 });

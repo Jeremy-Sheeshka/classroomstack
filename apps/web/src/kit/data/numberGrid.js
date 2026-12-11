@@ -4,7 +4,8 @@
 // the way a class works it out aloud, and every step stays a whole number from 0 to 1,000. Plain numbers only, so
 // it can be tested anywhere.
 
-export const TARGETS = [5, 8, 10, 12, 15, 16, 18, 20, 24, 25, 30, 36, 50, 100];
+// every number from 5 to 30, then the bigger ones a class practises its tables with
+export const TARGETS = [...Array.from({ length: 26 }, (_, i) => i + 5), 32, 35, 36, 40, 42, 45, 48, 50, 54, 56, 60, 63, 64, 70, 72, 75, 80, 90, 96, 100];
 const OPS = ['+', '−', '×', '÷'];
 const WEIGHT = { '+': 1, '−': 2, '×': 3, '÷': 4 };
 const MOST = 1000; // no step along the way goes over this
@@ -29,12 +30,15 @@ export function equation(numbers, ops, target) {
   return `${text} = ${target}`;
 }
 
-/** What makes two ways the same way, whichever tiles they used: their numbers and steps. Adding numbers in any
- *  order is one way (2 + 1 + 7 and 7 + 2 + 1), and so is multiplying them. */
+/** What makes two ways the same way, whichever tiles they used: their numbers and steps. The numbers a way starts by
+ *  adding (or multiplying) one after another can come in any order: 2 + 1 + 7 and 7 + 2 + 1 are one way, and so are
+ *  9 + 4 − 3 and 4 + 9 − 3, or 10 × 6 + 40 and 6 × 10 + 40. */
 export function wayOf(numbers, ops) {
-  if (ops.every((op) => op === '+')) return '+' + [...numbers].sort((a, b) => a - b).join(',');
-  if (ops.every((op) => op === '×')) return '×' + [...numbers].sort((a, b) => a - b).join(',');
-  return numbers.map((n, i) => (i ? ops[i - 1] : '') + n).join('');
+  let run = 0;
+  while (run < ops.length && ops[run] === ops[0] && (ops[0] === '+' || ops[0] === '×')) run++;
+  const all = [...numbers.slice(0, run + 1).sort((a, b) => a - b), ...numbers.slice(run + 1)];
+  if (run === ops.length) return ops[0] + all.join(',');
+  return all.map((n, i) => (i ? ops[i - 1] : '') + n).join('');
 }
 
 /** The simplest way the numbers, in order, make the target: { ops, text, key }, or null. Simplest: adding
@@ -88,10 +92,19 @@ export function allWays(grid, target, longest = 3, size = 4) {
   return [...found.values()];
 }
 
-/** Sixteen numbers from 1 to 9 (the small ones a little more often: they combine in more ways), dealt again a few
- *  times until the grid holds a good handful of ways to make the target with two or three numbers. */
-export function makeNumberGrid(target = 10, random = Math.random) {
+/** The numbers a grid is dealt from: 1 to 9 (the small ones a little more often: they combine in more ways), and for a
+ *  number over 20 also the tens below half of it and its own factors from 10 to half of it (100: 10, 20, 25, 30, 40,
+ *  50), so it can be made with two or three numbers in a good handful of ways. */
+export function numberPool(target) {
   const pool = [1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9];
+  if (target > 20) for (let n = 10; n <= target / 2; n++) if (n % 10 === 0 || target % n === 0) pool.push(n, n);
+  return pool;
+}
+
+/** Sixteen numbers from the pool, dealt again a few times until the grid holds a good handful of ways to make the
+ *  target with two or three numbers. */
+export function makeNumberGrid(target = 10, random = Math.random) {
+  const pool = numberPool(target);
   let best = null;
   for (let tries = 0; tries < 24; tries++) {
     const grid = Array.from({ length: 16 }, () => pool[Math.floor(random() * pool.length)]);

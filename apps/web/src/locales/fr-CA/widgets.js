@@ -9,6 +9,7 @@ export default {
   "notOnGrid": "{numbers} ne sont pas voisins dans la grille.", "removeWay": "Retirer {way}",
   "typeLabel": "Les nombres d’une façon trouvée par la classe, dans l’ordre", "typePlaceholder": "Ou tapez les nombres : 2 1 7", "add": "Ajouter",
   "deal": "Nouveaux nombres",
+  "left": { "one": "{n} façon à trouver avec 2 ou 3 nombres", "other": "{n} façons à trouver avec 2 ou 3 nombres" }, "allFound": "Toutes les façons avec 2 ou 3 nombres sont trouvées!",
   "timesUp": { "one": "Temps écoulé! La classe a trouvé {n} façon d’obtenir {target}.", "other": "Temps écoulé! La classe a trouvé {n} façons d’obtenir {target}." },
   "newBest": "Un nouveau record pour la classe!",
   "best": { "one": "Record de la classe pour {target} en {m} min : {n} façon", "other": "Record de la classe pour {target} en {m} min : {n} façons" }
@@ -23,7 +24,9 @@ export default {
   "wordLabel": "Un mot trouvé par la classe", "wordPlaceholder": "Ou tapez un mot", "addWord": "Ajouter",
   "found": "Mots trouvés", "foundCount": { "one": "{n} mot", "other": "{n} mots" }, "none": "Les mots trouvés par la classe s’affichent ici.",
   "tooShort": "Un mot doit avoir au moins 3 lettres.", "notOnGrid": "{word} n’est pas dans la grille.", "already": "{word} est déjà dans la liste.",
-  "removeWord": "Retirer {word}"
+  "removeWord": "Retirer {word}",
+  "left": { "one": "{n} mot à trouver", "other": "{n} mots à trouver" }, "allFound": "Tous les mots sont trouvés!",
+  "notListed": "{word} n’est pas dans la liste de mots de l’outil : le compte ne change pas."
  },
  "common": {
   "cancel": "Annuler",

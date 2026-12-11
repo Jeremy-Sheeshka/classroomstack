@@ -2,7 +2,7 @@
 // descriptions, categories, widget-settings labels and choices, template names, palette and import labels.
 export default {
  "Letter grid": "Grille de lettres",
- "Shuffle sixteen letters and list the words the class finds, each one checked against the grid. Start a three-minute round whenever you like.": "Mélangez seize lettres et dressez la liste des mots trouvés par la classe, chacun vérifié dans la grille. Lancez une manche de trois minutes si vous le souhaitez.",
+ "Shuffle sixteen letters and list the words the class finds, each one checked against the grid, with a count of the words left. Start a three-minute round any time.": "Mélangez seize lettres et dressez la liste des mots trouvés par la classe, chacun vérifié dans la grille, avec le compte des mots qui restent. Lancez une manche de trois minutes quand vous voulez.",
  "Paper bridge inquiry": "Enquête sur un pont de papier",
  "Build with one sheet, sketch a prediction and revisit an idea together.": "Construire avec une feuille, dessiner une prédiction et revoir une idée ensemble.",
  "Gather two books, a sheet of paper and a few light counters. Use the same gap for each test. Let the group decide what to try next.": "Rassemblez deux livres, une feuille de papier et quelques jetons légers. Gardez le même écart à chaque essai. Laissez le groupe choisir la suite.",
@@ -184,7 +184,7 @@ export default {
  "A button that opens a website in a new tab, or goes to another screen of the stack.": "Un bouton qui ouvre un site Web dans un nouvel onglet, ou qui mène à un autre écran de la pile.",
  "Website": "Site Web",
  "Number grid": "Grille de nombres",
- "Pick a number to make, then swipe across neighbouring numbers to make it: add, subtract, multiply or divide. Every way the class finds goes on the list as its equation.": "Choisissez un nombre à obtenir, puis glissez sur des nombres voisins pour l’obtenir : additionnez, soustrayez, multipliez ou divisez. Chaque façon trouvée par la classe s’ajoute à la liste avec son équation.",
+ "Pick a number from 5 to 100, then swipe across neighbouring numbers to make it: add, subtract, multiply or divide. Each way goes on the list, with a count of those left.": "Choisissez un nombre de 5 à 100, puis glissez sur des nombres voisins pour l’obtenir : additionnez, soustrayez, multipliez ou divisez. Chaque façon s’ajoute à la liste, avec le compte de celles qui restent.",
  "QR code": "Code QR",
  "Turn a link into a code students can scan.": "Transformer un lien en code que les élèves peuvent balayer.",
  "Document": "Document",

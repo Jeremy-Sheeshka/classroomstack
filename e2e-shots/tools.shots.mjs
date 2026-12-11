@@ -9,6 +9,8 @@ import { siteWebp, SITE_STYLE } from './webp.mjs';
 import { backup, restore } from './seed.mjs';
 import { CLASS_PAGE, CLASS_PAGE_URL, COLOURING_SHEET } from './examples.mjs';
 import { allWays } from '../apps/web/src/kit/data/numberGrid.js';
+import { wordsOnGrid } from '../apps/web/src/kit/data/letterGrid.js';
+import englishWords from '../apps/web/src/kit/data/letterGridWords/en.js';
 
 const selected = process.env.TOOLS?.split(',');
 // what a Math Champion question works out to: "7 + 5 = ?", "9 − 4 = ?"
@@ -88,15 +90,17 @@ test('site-tools', async ({ page }) => {
       for (const name of ['Ben', 'Eli', 'Hana', 'Owen']) await body.getByRole('button', { name, exact: true }).click();
     }
     if (tool.type === 'letter-grid') {
-      // the words the class found: each planted everyday word that's on this grid
+      // the words the class found: a few longer words of the tool's list on this grid, then the planted everyday ones
       const word = body.getByRole('textbox', { name: 'A word the class found' });
-      for (const w of ['leaf', 'frog', 'nest', 'rain', 'fish', 'mint', 'sand', 'rope', 'wind', 'camp', 'bark', 'tide']) {
+      const listed = wordsOnGrid(await body.locator('.letters li').allTextContents(), new Set(englishWords.split(' ')));
+      const planted = ['LEAF', 'FROG', 'NEST', 'RAIN', 'FISH', 'MINT', 'SAND', 'ROPE', 'WIND', 'CAMP', 'BARK', 'TIDE'].filter((w) => listed.includes(w));
+      const longer = listed.filter((w) => w.length >= 4 && !planted.includes(w));
+      for (const w of [...longer.filter((_, i) => i % Math.ceil(longer.length / 7) === 0), ...planted]) { // from across the alphabet
         await word.fill(w);
         await word.press('Enter');
       }
       await expect(body.locator('.found li').first()).toBeVisible();
-      await word.fill('a'); // a word that wasn't on the grid stays to be corrected: clear it and its message
-      await word.fill('');
+      await word.blur();
       await page.waitForTimeout(2400); // the last word's tiles go back to plain
     }
     if (tool.type === 'video') {

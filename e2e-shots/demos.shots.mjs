@@ -1,5 +1,8 @@
 // The demos on the site's home page (npm run shots -- site-demos): short clips of the app in a lesson,
-// recorded from the running app with made-up names and our own materials only. The science demo needs
+// recorded from the running app with made-up names and our own materials. The site's science clip is the
+// owner's choice (10 Dec 2026): the lesson from their ETEC 534 presentation (its slide 6 clip from 12.5 s to the end,
+// 1280 × 720, cut with the same ffmpeg settings as below), credited on the site and in THIRD_PARTY_NOTICES.md. So
+// the science demo here, made from our own materials, records only when asked for by name (DEMOS=science); it needs
 // docs/examples/states-of-matter-notes.pdf and .tmp/heating-matter.webm (node tools/gen-matter-video.mjs).
 // The map demo uses a made-up class of first names. Each clip is recorded in a window of its own, presenting at 1280 × 720, then trimmed to the demo and saved as
 // apps/site/public/demos/<name>.mp4, with a still from it for the poster (<name>.webp).
@@ -66,7 +69,7 @@ test('site-demos', async () => {
   const browser = await chromium.launch({ executablePath: process.env.CS_CHROMIUM || '/usr/bin/chromium', args: ['--no-sandbox', '--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=gl-egl'] });
 
   // ---- a video beside the notes, filled in with the pen while it plays
-  if (!ONLY || ONLY.has('science')) {
+  if (ONLY && ONLY.has('science')) {
     if (!existsSync(MOVIE)) throw new Error('Make the video first: node tools/gen-matter-video.mjs');
     const zip = await backup(async (repo) => {
       const { stack, screen } = await repo.stacks.create({ title: 'Changing states' });

@@ -11,7 +11,7 @@ import { useCountdown, formatMs } from '../../kit/countdown.js';
 import { celebrate } from '../../kit/celebrate.js';
 import { today } from '../../kit/day.js';
 import { t } from '../../kit/i18n.js';
-import { TARGETS, findNumbers, makeNumberGrid, makeTarget, typedNumbers } from '../../kit/data/numberGrid.js';
+import { TARGETS, allWays, findNumbers, makeNumberGrid, makeTarget, typedNumbers } from '../../kit/data/numberGrid.js';
 import { useGridSwipe } from '../../kit/gridSwipe.js';
 
 const props = defineProps({ widget: Object });
@@ -92,6 +92,16 @@ function accept(tiles) {
 }
 function removeWay(key) { s.found = s.found.filter((w) => w.key !== key); }
 
+// ---- how many ways are left: every way on this grid with two or three numbers (longer ways go on the list too,
+// but there are hundreds of them, too many to count down)
+const ways = computed(() => allWays(s.numbers, s.target, 3));
+const left = computed(() => {
+  const found = new Set(s.found.map((w) => w.key));
+  return ways.value.filter((w) => !found.has(w.key)).length;
+});
+const done = computed(() => (ways.value.length ? 100 * (1 - left.value / ways.value.length) : 100));
+watch(left, (now, before) => { if (now === 0 && before > 0) celebrate(root.value); });
+
 // ---- typing the numbers in, in order (for a keyboard, or to check a way someone calls out)
 const entry = ref('');
 watch(entry, (typed) => { if (typed) note.value = ''; });
@@ -120,9 +130,13 @@ const swipeMade = computed(() => (swipeNumbers.value.length > 1 ? makeTarget(swi
     <header class="ask">
       <label class="target">
         <span class="make">{{ t('widgets.numberGrid.make') }}</span>
-        <select class="target-pick" :value="s.target" :aria-label="t('widgets.numberGrid.targetLabel')" @change="setTarget">
-          <option v-for="n in TARGETS" :key="n" :value="n">{{ n }}</option>
-        </select>
+        <span class="pick">
+          <select class="target-pick" :value="s.target" :aria-label="t('widgets.numberGrid.targetLabel')" @change="setTarget">
+            <option v-for="n in TARGETS" :key="n" :value="n">{{ n }}</option>
+          </select>
+          <!-- the arrow says the number is a choice: without it the board looked stuck on 10 -->
+          <svg class="caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5l4.5 4.5 4.5-4.5" /></svg>
+        </span>
       </label>
       <p class="instructions">{{ t('widgets.numberGrid.play') }}</p>
     </header>
@@ -144,6 +158,10 @@ const swipeMade = computed(() => (swipeNumbers.value.length > 1 ? makeTarget(swi
         <p v-if="path.length" class="swiping" :class="{ made: swipeMade }" aria-hidden="true">{{ swipeMade ? swipeMade.text : swipeNumbers.join(' · ') }}</p>
         <p v-else-if="!showResult || note" class="note" role="status">{{ note }}</p>
         <h3 class="found-head">{{ t('widgets.numberGrid.found', { n: s.target }) }} <span class="found-n">{{ t('widgets.numberGrid.foundCount', { n: s.found.length }) }}</span></h3>
+        <p v-if="ways.length" class="left">
+          <span class="left-n">{{ left ? t('widgets.numberGrid.left', { n: left }) : t('widgets.numberGrid.allFound') }}</span>
+          <span class="bar" aria-hidden="true"><span :style="{ width: done + '%' }" /></span>
+        </p>
         <ol v-if="s.found.length" class="found">
           <li v-for="way in s.found" :key="way.key" :class="{ fresh: way.key === s.found[0].key && lit.length }">
             <span>{{ way.text }}</span>
@@ -178,8 +196,10 @@ const swipeMade = computed(() => (swipeNumbers.value.length > 1 ? makeTarget(swi
 /* the number to make, big enough to read from the back of the room */
 .ask { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .4em 1.2em; }
 .target { display: inline-flex; align-items: center; gap: .35em; padding: .15em .25em .15em .6em; border-radius: 999px; background: #1e6b68; color: #fff; font: 800 clamp(16px, 6cqmin, 52px)/1.1 var(--font-head); }
-.target-pick { appearance: none; -webkit-appearance: none; border: 0; border-radius: 999px; padding: .05em .55em; background: #fffdf6; color: #1d3d3a; font: inherit; cursor: pointer; text-align: center; }
+.pick { position: relative; display: inline-grid; align-items: center; }
+.target-pick { appearance: none; -webkit-appearance: none; border: 0; border-radius: 999px; padding: .05em 1.15em .05em .55em; background: #fffdf6; color: #1d3d3a; font: inherit; cursor: pointer; text-align: center; }
 .target-pick:focus-visible { outline: 3px solid #f6d36b; outline-offset: 2px; }
+.caret { position: absolute; right: .42em; width: .42em; height: .42em; pointer-events: none; fill: none; stroke: #1e6b68; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .instructions { max-width: 40em; text-align: center; font-size: clamp(11px, 2.9cqmin, 20px); }
 /* the grid and the ways found: side by side in a wide tool, the ways underneath in a tall one */
 .play { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; gap: 2.4cqmin; }
@@ -201,6 +221,10 @@ const swipeMade = computed(() => (swipeNumbers.value.length > 1 ? makeTarget(swi
 .note { min-height: 1.25em; margin: 0; color: #8a3a3a; font: 600 clamp(11px,2.9cqmin,18px)/1.25 var(--font); }
 .found-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0; font: 800 clamp(13px,4cqmin,28px)/1.15 var(--font-head); }
 .found-n { font: 600 clamp(11px,3cqmin,20px) var(--font); color: #48615e; font-variant-numeric: tabular-nums; }
+/* how many are left, and under it a bar that fills as the class finds them */
+.left { display: grid; gap: .3em; margin: 0; font: 700 clamp(11px,3.1cqmin,21px)/1.2 var(--font); color: #1e6b68; font-variant-numeric: tabular-nums; }
+.bar { height: .45em; border-radius: 999px; background: #cfe2de; overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: inherit; background: #1e6b68; transition: width .4s ease-out; }
 .found { flex: 1; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0; font-size: clamp(13px,3.9cqmin,28px); }
 .found li { display: flex; align-items: center; justify-content: space-between; gap: .2em; margin-bottom: .3em; padding: .2em .25em .2em .5em; border-radius: .4em; background: #fffdf6; border: 1px solid #cfe2de; font: 800 1em/1.15 var(--font-head); font-variant-numeric: tabular-nums; }
 .found li span { min-width: 0; }
@@ -225,5 +249,5 @@ const swipeMade = computed(() => (swipeNumbers.value.length > 1 ? makeTarget(swi
 .result span { font-weight: 600; color: #48615e; }
 .result.best { background: #fbedc0; border-color: #d9b44a; }
 .result.best span { color: #7a5a00; }
-@media (prefers-reduced-motion: reduce) { .numbers li { transition: none; scale: none; } .numbers li.lit { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .numbers li { transition: none; scale: none; } .numbers li.lit { animation: none; } .bar span { transition: none; } }
 </style>

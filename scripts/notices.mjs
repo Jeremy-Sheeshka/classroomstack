@@ -59,6 +59,13 @@ Each is served from the app or the website itself (packaged by Fontsource), neve
   their quizzes are drawn from its provinces and countries by \`tools/gen-maps.mjs\`. No permission is
   needed; we credit it with thanks.
 
+## The website's science clip
+
+- \`apps/site/public/demos/science.mp4\` (and its poster, \`science.webp\`) shows a lesson from the owner's ETEC 534
+  presentation: a short excerpt of "Bill Nye The Science Guy on Heat" from Bill Nye's YouTube channel, playing in
+  the app beside a page of Super Simple Sheets' "Changes in State: Physical Changes Involving Heat". They belong to
+  their owners, are shown as a demonstration of the app (fair dealing), and aren't covered by this project's licence.
+
 ## Packages
 
 | Package | Version | Licence | Source |

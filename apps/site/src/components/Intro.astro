@@ -1,10 +1,11 @@
 ---
 // What it's like: a sentence on what it does, then one clip of the app in a lesson at a time, with four to
-// choose from (recorded from the app by npm run shots -- site-demos, with our own materials and made-up names).
+// choose from (recorded from the app by npm run shots -- site-demos, with our own materials and made-up names; the
+// science clip is the lesson from the owner's ETEC 534 presentation, credited under the clips).
 // A clip plays only while it's on screen, muted, and goes on to the next one at its end, unless the visitor
 // chose one (it plays again) or paused it. With reduced motion they wait for a press. Styles: global.css (.demo-*).
 const DEMOS = [
-  { id: 'science', title: 'A video beside the notes', text: 'Fill in the notes with the pen while the video plays.', alt: 'A stack presented on the board: a heating-matter video beside a notes sheet, with particles drawn into the sheet’s boxes with the pen.' },
+  { id: 'science', title: 'A video beside the worksheet', text: 'Fill in the worksheet with the pen while the video plays.', alt: 'A stack presented on the board: Bill Nye’s video on heat plays beside a worksheet on changes in state, and the pen writes Gas and Solid into its table and circles how the particles move.' },,
   { id: 'words', title: 'A word game', text: 'Swipe words across the letters before time’s up.', alt: 'The letter grid on the board: words swiped across the letters join the list, then time runs out and a new class best shows.' },
   { id: 'map', title: 'A map quiz', text: 'Spin a name, and that student finds the province.', alt: 'The Map of Canada quiz beside the name picker: the wheel picks a student, and the province asked for is found on the map.' },
   { id: 'tree', title: 'Grow a tree', text: 'Each student who finishes waters it, and it grows a little.', alt: 'Grow a tree on the board: the class’s tree, with earlier trees behind it, gets rained on and grows.' },
@@ -33,6 +34,7 @@ const DEMOS = [
           </button>
         ))}
       </div>
+      <p class="demo-credit">The science clip shows “Bill Nye The Science Guy on Heat” from Bill Nye’s YouTube channel, beside a worksheet from Super Simple Sheets.</p>
     </div>
   </div>
 </section>

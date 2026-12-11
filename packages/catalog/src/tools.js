@@ -11,8 +11,8 @@
 
 /** @type {Tool[]} */
 export const TOOLS = [
-  { type: 'letter-grid', name: 'Letter grid', icon: 'Letter', w: 680, h: 500, category: 'words', description: 'Shuffle sixteen letters and list the words the class finds, each one checked against the grid. Start a three-minute round whenever you like.', status: 'stable', launch: true },
-  { type: 'number-grid', name: 'Number grid', icon: 'Number Grid', w: 680, h: 520, category: 'math', description: 'Pick a number to make, then swipe across neighbouring numbers to make it: add, subtract, multiply or divide. Every way the class finds goes on the list as its equation.', status: 'stable', launch: true },
+  { type: 'letter-grid', name: 'Letter grid', icon: 'Letter', w: 680, h: 500, category: 'words', description: 'Shuffle sixteen letters and list the words the class finds, each one checked against the grid, with a count of the words left. Start a three-minute round any time.', status: 'stable', launch: true },
+  { type: 'number-grid', name: 'Number grid', icon: 'Number Grid', w: 680, h: 520, category: 'math', description: 'Pick a number from 5 to 100, then swipe across neighbouring numbers to make it: add, subtract, multiply or divide. Each way goes on the list, with a count of those left.', status: 'stable', launch: true },
   // Time
   { type: 'clock', name: 'Clock', icon: 'Clock Face', w: 300, h: 200, category: 'time', description: 'The time, big enough to read from the back of the room.', status: 'stable', launch: true, dock: true, parity: ['cs:clock', 'gz:analog-clock', 'gz:digital-clock', 'tsc:clock'] },
   { type: 'timer', name: 'Timer', icon: 'Hourglass', w: 340, h: 260, category: 'time', description: 'Count down an activity or transition, with a sound at the end.', status: 'stable', launch: true, dock: true, parity: ['cs:timer', 'ts:timer', 'gz:timer', 'gz:study-timer', 'tsc:timer', 'tsc:countdown-bomb'] },

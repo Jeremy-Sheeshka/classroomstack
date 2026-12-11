@@ -1,5 +1,12 @@
 # What's new
 
+## How many are left, and more numbers to make · December 10, 2026
+
+- **Letter grid: the words left to find.** Under the class's list, a count of the words still on the board ("34 words left to find") and a bar that fills as the class finds them, then "Every word found!". It counts the tool's own list of everyday words a grade 2 to 6 class knows, about 7,000 in English and 5,000 in French. A real word that isn't on that list still goes on the class's list, with a dashed edge, and the count stays the same: the class decides.
+- **Number grid: the ways left to find,** with two or three numbers ("32 ways left with 2 or 3 numbers"). Longer ways still go on the list, but there are hundreds of them, too many to count down. The numbers at the start of a way, added or multiplied, count once in either order: 6 × 10 + 40 and 10 × 6 + 40 are one way.
+- **Number grid: more numbers to make.** Every number from 5 to 30, then 32 to 100 for the times tables. The number to make now has an arrow, so it's clear you can change it, and the bigger ones are dealt bigger numbers to work with (make 100 can have 10, 20, 25 and 50 on the board).
+- The website's science clip now shows the lesson from the course presentation: Bill Nye's clip on heat beside a worksheet, filled in with the pen while it plays.
+
 ## Thirty-seven tools back, and Math Champion · December 10, 2026
 
 - **Thirty-seven tools back from before the review,** in their groups on the home page. **Your class:** Station rotation and Learning goals. **Games:** Quiz board, Flip tiles, Tic-tac-toe, Connect four, Dots and boxes and Sudoku. **Math:** Fraction circles, Number bonds, Canadian money, Problem generator, Calculator and Graph maker. **Show:** Step by step, Sticky notes, Venn diagram and the Drawing pad (it was called Draw; the dock's pen keeps that name). And three new groups: **Shapes and measuring** (Geoboard, Pattern blocks, Coordinate grid, Ruler and Protractor), **Words** (Word builder and Bubble letters) and **Music and art** (Piano, Xylophone, Metronome, Tuner, Rhythm builder, Note reading and Pixel art).

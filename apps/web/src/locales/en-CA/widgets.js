@@ -12,6 +12,8 @@ export default {
     found: 'Words found', foundCount: { one: '{n} word', other: '{n} words' }, none: 'Words the class finds go here.',
     tooShort: 'Words need at least 3 letters.', notOnGrid: '{word} isn’t on the grid.', already: '{word} is already on the list.',
     removeWord: 'Remove {word}',
+    left: { one: '{n} word left to find', other: '{n} words left to find' }, allFound: 'Every word found!',
+    notListed: '{word} isn’t on the tool’s word list, so the count doesn’t change.',
   },
   numberGrid: {
     make: 'Make', targetLabel: 'The number to make',
@@ -22,6 +24,7 @@ export default {
     notOnGrid: '{numbers} aren’t beside each other on the grid.', removeWay: 'Remove {way}',
     typeLabel: 'The numbers in a way the class found, in order', typePlaceholder: 'Or type the numbers: 2 1 7', add: 'Add',
     deal: 'New numbers',
+    left: { one: '{n} way left with 2 or 3 numbers', other: '{n} ways left with 2 or 3 numbers' }, allFound: 'Every way with 2 or 3 numbers found!',
     timesUp: { one: 'Time’s up! The class found {n} way to make {target}.', other: 'Time’s up! The class found {n} ways to make {target}.' },
     newBest: 'A new class best!',
     best: { one: 'Class best for {target} in {m} min: {n} way', other: 'Class best for {target} in {m} min: {n} ways' },

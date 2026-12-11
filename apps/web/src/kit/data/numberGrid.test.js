@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allWays, equation, findNumbers, makeNumberGrid, makeTarget, touching, typedNumbers, wayOf } from './numberGrid.js';
+import { TARGETS, allWays, equation, findNumbers, makeNumberGrid, makeTarget, numberPool, touching, typedNumbers, wayOf } from './numberGrid.js';
 
 describe('the number grid', () => {
   it('finds the simplest way a path makes the target, left to right', () => {
@@ -29,6 +29,11 @@ describe('the number grid', () => {
     expect(wayOf([2, 1, 7], ['+', '+'])).toBe(wayOf([7, 2, 1], ['+', '+']));
     expect(wayOf([2, 5], ['×'])).toBe(wayOf([5, 2], ['×']));
     expect(wayOf([8, 3, 5], ['−', '+'])).not.toBe(wayOf([5, 3, 8], ['−', '+']));
+    // the numbers a way starts by adding or multiplying can come in either order, whatever comes after
+    expect(wayOf([9, 4, 3], ['+', '−'])).toBe(wayOf([4, 9, 3], ['+', '−']));
+    expect(wayOf([10, 6, 40], ['×', '+'])).toBe(wayOf([6, 10, 40], ['×', '+']));
+    expect(wayOf([2, 3, 2], ['+', '×'])).toBe(wayOf([3, 2, 2], ['+', '×']));
+    expect(wayOf([9, 4, 3], ['+', '−'])).not.toBe(wayOf([9, 3, 4], ['+', '−'])); // 9 + 3 − 4 is another way
     expect(makeTarget([3, 7], 10).key).toBe(makeTarget([7, 3], 10).key);
   });
   it('finds every way on a grid, once for each set of tiles, and deals grids with plenty of them', () => {
@@ -42,7 +47,7 @@ describe('the number grid', () => {
     for (const target of [10, 16, 24]) {
       const dealt = makeNumberGrid(target, random);
       expect(dealt).toHaveLength(16);
-      expect(dealt.every((n) => Number.isInteger(n) && n >= 1 && n <= 9)).toBe(true);
+      expect(dealt.every((n) => numberPool(target).includes(n))).toBe(true);
       expect(allWays(dealt, target, 3).length).toBeGreaterThanOrEqual(4);
     }
   });
@@ -67,5 +72,23 @@ describe('the number grid', () => {
     });
     expect(total).toBe(100);
     expect(makeTarget(Array(16).fill(1), 16).text).toBe(Array(16).fill(1).join(' + ') + ' = 16');
+  });
+});
+
+describe('the numbers to make', () => {
+  it('runs from 5 to 30, then on to 100, and deals every one a grid with ways to find', () => {
+    expect(TARGETS.slice(0, 26)).toEqual(Array.from({ length: 26 }, (_, i) => i + 5));
+    expect(TARGETS.at(-1)).toBe(100);
+    let seed = 7;
+    const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    for (const target of TARGETS) {
+      const dealt = makeNumberGrid(target, random);
+      expect(allWays(dealt, target, 3).length, `make ${target}`).toBeGreaterThanOrEqual(6);
+    }
+  });
+  it('deals 1 to 9 up to 20, and bigger numbers its tens and factors too', () => {
+    expect(new Set(numberPool(20))).toEqual(new Set([1, 2, 3, 4, 5, 6, 7, 8, 9]));
+    expect([...new Set(numberPool(100))].filter((n) => n > 9)).toEqual([10, 20, 25, 30, 40, 50]);
+    expect([...new Set(numberPool(36))].filter((n) => n > 9)).toEqual([10, 12, 18]);
   });
 });
