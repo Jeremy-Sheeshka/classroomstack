@@ -19,8 +19,8 @@ Classroom tools you can reach for partway through a lesson, beside your own file
 
 A tool opened from the home page keeps its own separate storage; **Add it to a stack** brings it into a lesson as you left it. Why it's built this way: [design principles](docs/design-principles.md). To add a tool of your own: [Build a tool](docs/build-a-tool.md), or ask your own AI assistant to, with [its skill file](skills/build-a-tool/SKILL.md).
 
-[Run it yourself](docs/run-it-yourself.md) goes step by step: on your own computer, with
-students' devices, on your own hardware (no domain name needed), and making your own changes.
+[Run it yourself](docs/run-it-yourself.md) goes step by step: on your own computer, on your own
+hardware (no domain name needed), and making your own changes.
 
 > Status: **v1.0.0** came out on 1 December 2026, and [What's new](docs/release-notes.md) lists every change since.
 > [progress.md](progress.md) has the plan, the launch criteria and where things stand.
