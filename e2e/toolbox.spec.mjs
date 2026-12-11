@@ -503,6 +503,10 @@ test('the lock freezes the board: taps do nothing until the lock is held for 3 s
   await page.goto('/?add=lock');
   const lock = widget(page, 'lock'), button = lock.locator('button.lock');
   await expect(lock).toBeVisible();
+  // from a link, alone on its new stack, a tool sits in the middle of the 1600 x 900 board (in a corner it was missed)
+  const middle = await lock.evaluate((el) => [el.offsetLeft + el.offsetWidth / 2, el.offsetTop + el.offsetHeight / 2]);
+  expect(Math.abs(middle[0] - 800)).toBeLessThanOrEqual(1);
+  expect(Math.abs(middle[1] - 450)).toBeLessThanOrEqual(1);
   await page.getByRole('button', { name: 'Add Timer', exact: true }).click();
   const timer = widget(page, 'timer');
   await expect(timer).toBeVisible();

@@ -15,6 +15,9 @@ import { reducedMotion } from './data/prefs.js';
 loadFonts();
 applyPalette(loadPalette());
 const params = new URLSearchParams(location.search);
+// a link to a tool this saved copy of the app doesn't have yet (one added since): see setupOffline
+const asked = params.get('solo') || params.get('add');
+const newToolAt = asked && !isClassroomTool(asked) ? location.href : null;
 const workspace = ['workspace', 'add', 'projector', 'share', 'team', 'reset', 'signin', 'google'].some(key => params.has(key));
 const root = solo ? defineAsyncComponent(() => import('./SoloApp.vue'))
   : workspace ? defineAsyncComponent(() => import('./App.vue')) : ToolboxHome;
@@ -55,7 +58,7 @@ window.addEventListener('vite:preloadError', (event) => {
   event.preventDefault();
   location.reload();
 });
-setupOffline();
+setupOffline({ newToolAt });
 // Older saved live activities and the optional workspace can use a school server.
 if (solo && !isClassroomTool(solo)) checkAccount();
 else if (workspace && !solo) checkAccount().then(() => {

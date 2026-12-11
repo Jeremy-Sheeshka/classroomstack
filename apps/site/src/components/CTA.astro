@@ -1,24 +1,12 @@
 ---
-import { OPEN_TOOLS, tools, toolIcon } from '../site.js';
+import { OPEN_TOOLS, TOOL_TINT, tools, toolIcon } from '../site.js';
 // Galaxy orbit CTA, autogram-style: four rings of the app's own tool icons spin clockwise around "Start your
 // classroom stack" and its button (dead centre). The icons come from the tool catalogue, so the ring always
 // matches what the app offers. The three rings you can make out show 24 different tools (6, 8 and 10, as many as fit
 // without touching at small window sizes: a shuffled mix); the far one, blurred, shows a dozen more. The icons are spaced evenly round each ring, so none sits on another, with a little
 // scatter in angle, distance and size so the rings feel loose rather than like perfect concentric circles. Each
-// ring starts at its own rotation so they never align.
-
-const VIVID = [
-  { name:'blue',    hex:'#2B5CE6' },
-  { name:'indigo',  hex:'#5B4BE0' },
-  { name:'green',   hex:'#12A05A' },
-  { name:'teal',    hex:'#0E9E9A' },
-  { name:'pink',    hex:'#E13A8A' },
-  { name:'purple',  hex:'#8A3FE0' },
-  { name:'orange',  hex:'#E8611B' },
-  { name:'amber',   hex:'#E0A106' },
-  { name:'red',     hex:'#E23B2E' },
-  { name:'cyan',    hex:'#1B7FE0' },
-];
+// ring starts at its own rotation so they never align. Each tool keeps its own colour (TOOL_TINT in site.js), the one
+// it has in the hero.
 
 // Deterministic-ish shuffle, so neighbours in the catalogue don't sit side by side.
 const shuffled = [];
@@ -29,20 +17,17 @@ const shuffled = [];
   while (pool.length) { const i = Math.floor(rnd() * pool.length); shuffled.push(pool.splice(i, 1)[0]); }
 }
 
-// Balanced colours.
-const COLOR_STEP = 3;   // coprime with 10 → no adjacent colour repeats
-const COLOR_OFF  = { inner: 2, middle: 4, outer: 6, far: 8 };
-
 // Per-item scatter: radius factor (0.96–1.04), size factor (0.92–1.08), angle jitter (a few degrees).
-function ring(count, name, baseOffset, jitter, colorOff, startOffset) {
+function ring(count, name, baseOffset, jitter, startOffset) {
   return Array.from({ length: count }, (_, i) => {
+    const tool = shuffled[(startOffset + i) % shuffled.length];
     const baseAngle = baseOffset + (360 / count) * i;
     const j = (((i * 11 + 5) % 7) - 3) * jitter;
     const rFactor = 1 + (((i * 17 + 3) % 9) / 9 - 0.5) * 0.08;   // 0.96–1.04
     const sFactor = 1 + (((i * 7 + 1) % 9) / 9 - 0.5) * 0.16;   // 0.92–1.08
     return {
-      icon: toolIcon(shuffled[(startOffset + i) % shuffled.length], 64),
-      tint: VIVID[(i * COLOR_STEP + colorOff) % VIVID.length].name,
+      icon: toolIcon(tool, 64),
+      tint: TOOL_TINT[tool.type],
       a: ((baseAngle + j) % 360).toFixed(2),
       rf: rFactor.toFixed(3),
       sf: sFactor.toFixed(3),
@@ -50,10 +35,10 @@ function ring(count, name, baseOffset, jitter, colorOff, startOffset) {
   });
 }
 
-const inner = ring(6,  'inner',  10, 2, COLOR_OFF.inner, 0);
-const mid   = ring(8,  'middle', 18, 2, COLOR_OFF.middle, 6);
-const outer = ring(Math.min(10, Math.max(8, tools.length - 14)), 'outer', 26, 2, COLOR_OFF.outer, 14);
-const far   = ring(12, 'far',    34, 2, COLOR_OFF.far, 24);
+const inner = ring(6,  'inner',  10, 2, 0);
+const mid   = ring(8,  'middle', 18, 2, 6);
+const outer = ring(Math.min(10, Math.max(8, tools.length - 14)), 'outer', 26, 2, 14);
+const far   = ring(12, 'far',    34, 2, 24);
 ---
 <section class="people-orbit" data-od-id="galaxy-cta">
   <div class="orbit-ring orbit-ring-far" aria-hidden="true">

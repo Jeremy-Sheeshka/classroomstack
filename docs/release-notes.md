@@ -1,5 +1,12 @@
 # What's new
 
+## Every tool with its own icon, and links that open the newest version · December 11, 2026
+
+- **Links to new tools open the new version.** After an update, a link to a tool added since your browser saved the app (the website's Open it buttons) opens the new version straight away. Before, it opened the saved copy, which didn't have that tool yet, so nothing appeared until you pressed Update or reloaded.
+- **A tool opened on a new stack sits in the middle of the board.** The lock, a cover, a link or a background had landed small in the top corner, easy to miss.
+- **Every tool has an icon of its own.** Twenty-two new ones, among them a ruler, a protractor, a calculator, a piano, a xylophone, a metronome, a sudoku and a target for Learning goals, in All tools and on the website. Six tools had shared one "math" icon.
+- The website's closing rings show each tool in the same colour as at the top of the page.
+
 ## How many are left, and more numbers to make · December 10, 2026
 
 - **Letter grid: the words left to find.** Under the class's list, a count of the words still on the board ("34 words left to find") and a bar that fills as the class finds them, then "Every word found!". It counts the tool's own list of everyday words a grade 2 to 6 class knows, about 7,000 in English and 5,000 in French. A real word that isn't on that list still goes on the class's list, with a dashed edge, and the count stays the same: the class decides.

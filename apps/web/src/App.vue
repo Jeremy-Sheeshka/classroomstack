@@ -22,6 +22,7 @@ const RecentlyDeleted = defineAsyncComponent(() => import('./components/Recently
 // The quick timer and music controls load only while in use.
 const PresentationOverlays = defineAsyncComponent(() => import('./components/PresentationOverlays.vue'));
 import { isClassroomTool, TOOL_BY_TYPE } from '@classroomstack/catalog';
+import { BOARD } from '@classroomstack/core';
 import { repo, history } from './data/repo.js';
 import { lastScreen, resolveTeachingScreen, showOnScreen } from './data/place.js';
 import { useWorkspaceHistory } from './data/workspaceHistory.js';
@@ -172,7 +173,9 @@ async function runFind(it, { fromLink = false } = {}) {
       const def = TOOL_BY_TYPE[it.type];
       const made = await act(t('undo.newStackWith', { title: it.title }), async () => {
         const r = await repo.stacks.create({ classId: null, title: it.title });
-        await repo.widgets.add({ stackId: r.stack.id, screenId: r.screen.id, type: it.type, w: def.w, h: def.h, ...(it.data ? { data: it.data } : {}) });
+        // in the middle of the board: alone on it, a small tool in a corner (a lock, a link) was easy to miss
+        const x = Math.max(0, Math.round((BOARD.w - def.w) / 2)), y = Math.max(0, Math.round((BOARD.h - def.h) / 2));
+        await repo.widgets.add({ stackId: r.stack.id, screenId: r.screen.id, type: it.type, w: def.w, h: def.h, x, y, ...(it.data ? { data: it.data } : {}) });
         return r;
       });
       if (made && historyPage.value === from) {

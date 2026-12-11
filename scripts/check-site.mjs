@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { CLASSROOM_TOOLS as tools, CLASSROOM_GROUPS } from '../packages/catalog/src/index.js';
 // tools that work beside other tools open on a new stack (?add=) rather than on their own (?solo=)
 const onStack = new Set(CLASSROOM_GROUPS.filter((g) => g.onStack).flatMap((g) => g.types));
-import { HOSTED_ACCOUNTS } from '../apps/site/src/site.js';
+import { HOSTED_ACCOUNTS, TOOL_TINT } from '../apps/site/src/site.js';
 
 const DIST = 'apps/site/dist';
 const problems = [];
@@ -106,6 +106,11 @@ for (const f of walk(DIST).filter((f) => /\.(woff2?|ttf|otf|eot)$/i.test(f))) {
 }
 for (const l of ['inter-tight-OFL.txt', 'geist-OFL.txt']) if (!existsSync(join(DIST, 'licenses', l))) fail('fonts', `licenses/${l} is missing`);
 
+// every tool has a colour of its own, and the hero's tiles and the closing rings agree on it (TOOL_TINT in site.js)
+for (const t of tools) if (!TOOL_TINT[t.type]) fail('home', `${t.type} has no colour in TOOL_TINT (site.js)`);
+for (const [, type, tint] of readFileSync(new URL('../apps/site/src/components/Hero.astro', import.meta.url), 'utf8').matchAll(/tool: '([a-z0-9-]+)', (?:tint|lg): '([a-z]+)'/g)) {
+  if (TOOL_TINT[type] !== tint) fail('home', `the hero's ${type} is ${tint}, but TOOL_TINT (site.js, the rings) has ${TOOL_TINT[type]}`);
+}
 // the home page's clips of the app in a lesson (npm run shots -- site-demos), each with its poster
 for (const d of ['science', 'words', 'tree', 'map']) for (const ext of ['mp4', 'webp']) if (!exists(`/demos/${d}.${ext}`)) fail('home', `missing the ${d} demo (/demos/${d}.${ext})`);
 if (!exists('/tools/random-number.webp')) fail('home', 'missing the bingo caller picture');
