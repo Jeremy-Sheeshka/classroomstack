@@ -2,8 +2,8 @@
 
 You can run Classroom Stack on your own server, for yourself or a whole school. It's the same app as classroomstack.com, with accounts and sync.
 
-- **Full toolset.** One installation includes all classroom and collaboration features.
-- **Storage.** You choose the server and backup locations. Teachers can download, sync or deliberately share their own work.
+- **Full toolset:** one installation includes all classroom and collaboration features.
+- **Storage:** you choose the server and backup locations. Teachers can download, sync or deliberately share their own work.
 - **No account required:** anyone can still use the app in their own browser without signing in. Their work then stays in that browser.
 
 ## What you need
