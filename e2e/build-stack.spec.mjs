@@ -69,7 +69,7 @@ test('build, pair, rearrange, jump, type and resume without crossing lessons', a
 
 test('@a11y an editable sample fits its text on the board, including after resizing', async ({ page }, info) => {
   await page.goto('/?workspace&build');
-  await button(page, 'Try a fractions lesson').click();
+  await button(page.getByRole('dialog', { name: 'Build a stack' }), 'Try a fractions lesson').click();
   const audit = await new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
   expect(audit.violations.filter(v => ['critical', 'serious'].includes(v.impact))).toEqual([]);
   await button(page, 'Create stack').click();
@@ -79,7 +79,14 @@ test('@a11y an editable sample fits its text on the board, including after resiz
   await expect(text).toHaveValue(/one half/);
   const fits = () => text.evaluate(el => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth);
   await expect.poll(fits).toBe(true);
+  // Chromium cannot resize a native full-screen window. Switch displays
+  // between presentations and verify the same lesson at the second size.
+  await tap(info, button(page, 'Exit (Esc)'));
+  await expect(button(page, 'Present')).toBeVisible();
+  await page.waitForFunction(() => !document.fullscreenElement);
   await page.setViewportSize({ width: 1024, height: 768 });
+  await tap(info, button(page, 'Present'));
+  await expect(page.locator('.stack-view.presenting')).toBeVisible();
   await expect.poll(fits).toBe(true);
   await tap(info, button(page, 'Next screen'));
   await expect(widget(page, 'fraction-circles')).toBeVisible();

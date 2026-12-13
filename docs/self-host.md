@@ -44,9 +44,7 @@ To skip that step, put `ADMIN_EMAIL=you@myschool.ca` and `ADMIN_PASSWORD=...` in
 
 By default, class lists, attendance and behaviour notes stay on the teacher’s computer. Text, drawings and uploaded files can still contain student information. Check them before syncing or sharing.
 
-A teacher can choose to keep one class's student information in their account, under **My class → Keep class lists, attendance and behaviour notes on this computer**. When a teacher turns that back on, the server deletes that class's student information straight away.
-
-Check your district's privacy rules before turning it off.
+Older classes can have student sync enabled. Check your district’s rules before importing class records. A teacher account can sync lessons without a class list.
 
 ## Settings
 

@@ -97,32 +97,29 @@ test('changes made offline reach the account when the connection comes back', as
   await expect(widget(other, 'letter-grid')).toBeVisible();
 });
 
-test('student information stays on the computer until the teacher syncs that class', async ({ page, browser }) => {
-  test.skip(true, 'My class left the navigation with the December 2026 tool review. TODO: check the same promise through the participation tracker\'s class lists.');
+test('a participation stack follows the teacher while its class list stays local by default', async ({ page, browser }) => {
   const email = newEmail('students');
   await signUp(page, email);
-  await page.getByRole('button', { name: 'My class' }).first().click();
-  await page.getByRole('button', { name: 'Make a class' }).click();
-  await page.getByRole('button', { name: 'Add the class list' }).first().click();
+  await newStackWith(page, 'Participation tracker');
+  const tracker = widget(page, 'participation');
+  await tracker.getByRole('button', { name: 'Class list', exact: true }).click();
+  await tracker.getByRole('button', { name: 'Add students' }).click();
   await page.getByLabel('Student names, one per line').fill('Ava\nBen');
   await page.getByRole('button', { name: 'Save students' }).click();
-  await expect(page.getByRole('button', { name: 'Open the profile for Ava' })).toBeVisible();
+  await expect(tracker).toContainText('Ava');
   await settle(page);
   await synced(page);
+
   const other = await computer(browser);
   await signIn(other, email);
   await synced(other);
-  await other.getByRole('button', { name: 'My class' }).first().click();
-  await expect(other.getByRole('button', { name: 'Add the class list' }).first()).toBeVisible(); // the class came, its students didn't
-  // the teacher chooses to keep this class's students in the account
-  await page.getByRole('checkbox', { name: /keep .* on this computer/i }).uncheck();
-  await settle(page);
-  await synced(page);
-  await settings(other);
-  await other.getByRole('button', { name: 'Sync now' }).click();
-  await synced(other);
-  await other.getByRole('button', { name: 'My class' }).first().click();
-  await expect(other.getByRole('button', { name: 'Open the profile for Ava' })).toBeVisible();
+  await (await stacks(other)).first().click();
+  const copy = widget(other, 'participation');
+  await copy.getByRole('button', { name: 'Class list', exact: true }).click();
+  await expect(copy.getByRole('button', { name: 'Add students' })).toBeVisible();
+  await expect(copy).not.toContainText('Ava');
+  await expect(tracker).toContainText('Ava');
+  // The per-class opt-in and deletion rules are covered by server/test/sync.test.ts.
 });
 
 test('a computer that already has its own work asks before adding it to the account', async ({ page, browser }) => {
@@ -225,7 +222,7 @@ test('a teacher shares a stack by link; someone without an account adds a copy',
   await page.getByRole('button', { name: 'Stack options' }).click();
   await page.getByRole('button', { name: 'Share…' }).click();
   const dialog = page.getByRole('dialog', { name: 'Share this stack' });
-  await expect(dialog).toContainText('leaves out teacher notes, class lists, participation tallies and live room codes');
+  await expect(dialog).toContainText('leaves out teacher notes, class lists, participation tallies, class forests and live room codes');
   await dialog.getByRole('button', { name: 'Share', exact: true }).click();
   const link = await dialog.getByLabel('Link').inputValue();
   expect(link).toMatch(/\/\?share=[\w-]{20,}$/);

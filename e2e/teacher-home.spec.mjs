@@ -32,7 +32,7 @@ test('choose favourite tools and start in the workspace without trapping the tea
 test('Teach again clears selected tools for a second class and resumes both copies independently', async ({ page }, info) => {
   await restoreWorkspaceBackup(page, async repo => { await repo.classes.create({ title: 'Division 4' }); });
   await page.goto('/?workspace&build');
-  await button(page, 'Try a fractions lesson').click();
+  await button(page.getByRole('dialog', { name: 'Build a stack' }), 'Try a fractions lesson').click();
   await button(page, 'Create stack').click();
   await expect(page.locator('.piece.on')).toHaveCount(1);
   await widget(page, 'text').locator('textarea').fill('Compare the two models.');
