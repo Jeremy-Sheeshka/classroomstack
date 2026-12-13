@@ -70,6 +70,7 @@ async function fromComputer(e) {
       <div class="tc-modal-head">
         <h3>{{ req.title || t('library.pickTitle') }}</h3>
         <div class="head-actions">
+          <button v-if="req.camera" class="btn-ghost" @click="done({ camera: true })">{{ t('desk.camera') }}</button>
           <button class="btn-primary" @click="input.click()">{{ t('library.fromComputer') }}</button>
           <button class="tc-modal-x" :aria-label="t('shortcuts.close')" @click="done(null)">×</button>
         </div>
@@ -97,6 +98,11 @@ async function fromComputer(e) {
 .picker-card { max-width: 980px; width: 100%; height: min(720px, calc(100vh - 40px)); height: min(720px, calc(100dvh - 40px)); }
 .picker-card .tc-modal-body { flex: 1; min-height: 0; overflow: auto; }
 .head-actions { display: flex; align-items: center; gap: 10px; }
+.head-actions button { min-height: 44px; }
+@media (max-width: 760px) {
+  .tc-modal-head { flex-wrap: wrap; gap: 6px; }
+  .head-actions { flex-wrap: wrap; gap: 6px; }
+}
 .link-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
 .link-form label { font-weight: 650; font-size: 14px; }
 .link-form .w-input { flex: 1 1 260px; min-width: 0; font-size: 14px; padding: 8px 10px; }

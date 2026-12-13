@@ -1,24 +1,18 @@
 ---
-// Owner action O16: rewrite this page in your own words. It says only what's true today.
 import Page from '../../layouts/Page.astro';
-import { OPEN_TOOLS, CONTACT, CONTACT_LABEL, SOURCE } from '../../site.js';
+import { BUILD_STACK, CONTACT, CONTACT_LABEL, SOURCE } from '../../site.js';
 ---
 <Page title="About" heading="About Classroom Stack"
-  description="Classroom Stack is made by a classroom teacher, for the screen at the front of the room."
-  lede="Made by a teacher, for the screen at the front of the room.">
+  description="A free, open-source classroom board built by a teacher in British Columbia. Use your own materials and teach the same lesson to another class."
+  lede="Built by a classroom teacher in British Columbia.">
   <article class="prose">
-    <p>
-      Classroom Stack is made by a classroom teacher.
-      Start with any of the classroom tools, or save your own handout and tools together as a lesson you can teach again.
-    </p>
-    <ul>
-      <li>It’s free and open source, so teachers can use, adapt and host the whole project. <a href={SOURCE}>Read the source code</a>.</li>
-      <li>Students never need accounts, and their information stays on your computer unless you choose otherwise.</li>
-      <li>It’s made for the teacher’s computer and the smartboard (district laptops, Chromebooks, Macs and interactive whiteboards), with nothing to install.</li>
-      <li>It’s in English and French, with Canadian spelling.</li>
-      <li>A school can run it on its own server.</li>
-    </ul>
-    <p>Ideas, problems or kind words: <a href={CONTACT}>{CONTACT_LABEL}</a>.</p>
-    <p><a class="btn btn-primary" href={OPEN_TOOLS.href}>{OPEN_TOOLS.label}</a></p>
+    <p>A class is watching a video. The worksheet is in another tab. You want to write on it while everyone can still see the experiment.</p>
+    <p>Classroom Stack puts both on the board. Add a screen for the discussion and another for independent work. Together those screens make a <strong>stack</strong> you can teach again.</p>
+    <h2>Use it in your classroom</h2>
+    <p>Open a <a href="/tools/">single tool</a> or start with a sample lesson. Use the app in English or French on a computer connected to a projector or smartboard. Students don’t need accounts.</p>
+    <p><a class="btn btn-primary" href={BUILD_STACK.href}>{BUILD_STACK.label}</a></p>
+    <h2>Free and open source</h2>
+    <p>Use it in your browser, adapt the <a href={SOURCE}>source code</a> or <a href="/self-host/">run a school server</a> for teacher accounts, sync and sharing.</p>
+    <p>Suggest a change or report a problem on <a href={CONTACT}>{CONTACT_LABEL}</a>. Please leave out student information.</p>
   </article>
 </Page>

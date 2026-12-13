@@ -3,7 +3,7 @@ import { reactive, ref } from 'vue';
 import { repo, store } from './repo.js';
 import { setLocale } from '../kit/i18n.js';
 
-export const prefs = reactive({ locale: 'en-CA', sounds: true, reducedMotion: 'system', timeFormat: '12h', weekStart: 1, tips: true, dock: null });
+export const prefs = reactive({ locale: 'en-CA', sounds: true, reducedMotion: 'system', timeFormat: '12h', weekStart: 1, tips: true, compactTools: false, dock: null });
 /** True once the saved preferences have loaded (so nothing flashes with the defaults first). */
 export const prefsReady = ref(false);
 

@@ -5,17 +5,17 @@
 // A clip plays only while it's on screen, muted, and goes on to the next one at its end, unless the visitor
 // chose one (it plays again) or paused it. With reduced motion they wait for a press. Styles: global.css (.demo-*).
 const DEMOS = [
-  { id: 'science', title: 'A video beside the worksheet', text: 'Fill in the worksheet with the pen while the video plays.', alt: 'A stack presented on the board: Bill Nye’s video on heat plays beside a worksheet on changes in state, and the pen writes Gas and Solid into its table and circles how the particles move.' },,
-  { id: 'words', title: 'A word game', text: 'Swipe words across the letters before time’s up.', alt: 'The letter grid on the board: words swiped across the letters join the list, then time runs out and a new class best shows.' },
-  { id: 'map', title: 'A map quiz', text: 'Spin a name, and that student finds the province.', alt: 'The Map of Canada quiz beside the name picker: the wheel picks a student, and the province asked for is found on the map.' },
-  { id: 'tree', title: 'Grow a tree', text: 'Each student who finishes waters it, and it grows a little.', alt: 'Grow a tree on the board: the class’s tree, with earlier trees behind it, gets rained on and grows.' },
+  { id: 'science', title: 'Science', text: 'Write on a worksheet as the video plays.', alt: 'A teacher writes Gas and Solid on a worksheet beside Bill Nye’s video on heat.' },
+  { id: 'words', title: 'Word hunt', text: 'Swipe across letters to beat the class record.', alt: 'Words appear beside the letter grid as students swipe. The timer ends with a new class best.' },
+  { id: 'map', title: 'Map quiz', text: 'Spin the wheel. Who can find the province?', alt: 'The wheel picks a student to find a province on the map of Canada.' },
+  { id: 'tree', title: 'Grow a tree', text: 'Each student waters the tree as they finish.', alt: 'Rain falls and a new tree grows in front of the class forest.' },
 ];
 ---
 <section class="intro" data-od-id="intro">
   <div class="container">
     <p class="intro-copy">
-      Your handout, a video, the timer, the name picker and a map, on one screen for the class.
-      It sets up in minutes, so you’re not jumping between tabs while you teach.
+      Put a video beside your worksheet. On the next screen, give the class a question and a timer.
+      Save the whole lesson as a <b>stack</b>.
     </p>
     <div class="demo" id="demo">
       <div class="demo-frame">

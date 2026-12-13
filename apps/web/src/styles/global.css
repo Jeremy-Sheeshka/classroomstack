@@ -307,8 +307,6 @@ a { color: inherit; text-decoration: none; }
 .dock-tile:hover { transform: translateY(-3px); background: var(--cloud); border-color: var(--line-strong); box-shadow: 0 4px 10px rgba(17,17,53,.10), 0 8px 18px rgba(17,17,53,.08); }
 .dock-tile.present { border-color: var(--dt); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--dt), 0 3px 8px rgba(17,17,53,.10); }
 .dock-tile .icon { width: 24px; height: 24px; }
-/* minimal-accent dock: strip pastel washes so glyphs read as clean ink line-art */
-.dock-tile .icon svg [fill*='#'] { fill: none; }
 /* small balanced accent hues for the tile dots only */
 .dock-tile:nth-child(8n+1){ --dt:#2B5CE6; } .dock-tile:nth-child(8n+2){ --dt:#E13A8A; }
 .dock-tile:nth-child(8n+3){ --dt:#12A05A; } .dock-tile:nth-child(8n+4){ --dt:#E0A106; }

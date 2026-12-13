@@ -1,75 +1,30 @@
 ---
 import Page from '../../layouts/Page.astro';
-import { tools } from '../../site.js';
-
-const uses = {
-  'random-number': ['Bingo', 'Use the cards already on pupils’ desks. Draw one number at a time and check a win against the marked board.'],
-  dice: ['Making numbers', 'Roll three dice and ask for the biggest number the class can make with the digits, then the smallest.'],
-  'letter-grid': ['A word game', 'Put up the letters and start the timer. As the class calls out words, type them in: each one is checked against the grid and joins the list on the board.'],
-  'teaching-clock': ['Elapsed time', 'Set the clock to 2:50. Ask what time it will be in twenty minutes. Move the minute hand and reveal the answer.'],
-  'number-line': ['Counting on', 'Mark 27 and ask how far it is to 40. Draw the jump to 30, then to 40, and add the two together.'],
-  'fraction-strips': ['Comparing fractions', 'Shade two thirds and three quarters. The class decides which is bigger before you line them up.'],
-  'base-ten': ['Regrouping', 'Build 34 with blocks, then take away 17. Break a ten into ones when there aren’t enough to take.'],
-  timer: ['Work time', 'Start ten minutes for a quiet write. Everyone can see how long is left without asking.'],
-  participation: ['Finished journals', 'Each student taps their first name on the board when they’re done, so the list is there without you writing it up. Turns you record stay at your desk.'],
-  'grow-tree': ['Finishing together', 'Name the tree after today’s task. Each pupil taps when they finish, and the class watches its tree grow.'],
-  'name-picker': ['Taking turns', 'Spin for who answers next. Nobody is picked twice until everyone has had a turn.'],
-  'group-maker': ['Making groups', 'Split the class into groups of four for stations, and move a name if two friends land together.'],
-  'number-grid': ['Making 10', 'Put up 10 and the class finds ways to make it, swiping across neighbouring numbers: 5 and 5, 2 and 8, or 2 and 5 multiplied. Each way goes on the list as an equation.'],
-  'word-guess': ['Science words', 'Choose the science words and let the class guess a letter at a time. The clue tells them what kind of word it is.'],
-  scoreboard: ['Team games', 'Keep score for two teams during a review game. Tap a team’s number to give it a point.'],
-  'hundreds-chart': ['Skip counting', 'Count by 5s and watch the pattern appear. Then cover a number and ask what’s hiding.'],
-  text: ['A question to keep up', 'Type the question you want everyone thinking about and leave it up beside the sheet.'],
-  video: ['A video beside the notes', 'Put a YouTube video next to the notes sheet, and pause it to fill in the next blank together.'],
-  embed: ['A website you use often', 'Keep a website, slides or a Google Doc open inside your stack, so it’s there the next time you teach the lesson.'],
-  'canada-map': ['Provinces and territories', 'Tap a province to show its name, then quiz the class on where each one is.'],
-  'world-map': ['Continents and oceans', 'Find where a story takes place, then colour the continents the class has read about.'],
-  poster: ['A poster for the wall', 'Blow a picture up across several sheets of paper, print them and tape them together.'],
-  certificates: ['Awards', 'Make a certificate for one student, or a set for the whole class, and print them.'],  stations: ['Literacy centres', 'Put up four stations and let the tool make the groups from your class list. Start the timer, and when time is up, everyone moves to the next station.'],
-  'learning-goals': ['Today’s goal', 'Write what the class is learning and two or three “I can” lines. Tick each one off as the lesson gets there.'],
-  'math-champion': ['Around the world', 'Two students come up to the board and race to tap the answer. The winner stays and the next student steps up. Five right in a row makes the champion.'],
-  'quiz-board': ['Unit review', 'Make a board of your own questions by category and points. Teams take turns picking a square and answering, and their points add up on the board.'],
-  'flip-tiles': ['Vocabulary reveal', 'Put this week’s words behind numbered tiles. A student picks a number, the tile turns over, and the class uses the word in a sentence.'],
-  'tic-tac-toe': ['Indoor recess', 'Two teams take turns at the board. The score carries on from game to game.'],
-  'connect-four': ['Four in a row', 'Two teams take turns dropping counters. Ask a review question first, and a right answer earns the turn.'],
-  'dots-boxes': ['A game to end the day', 'Teams take turns joining two dots. Closing a box wins it, and another turn.'],
-  sudoku: ['Logic warm-up', 'Start with a 4 × 4 puzzle that has exactly one answer. The class talks through which number has to go where, and a hint helps when they’re stuck.'],
-  'fraction-circles': ['Equivalent fractions', 'Shade one quarter of one circle and two eighths of another. The class sees they cover the same part.'],
-  'number-bonds': ['Ways to make 20', 'Put up 20 as the whole and change the parts: 12 and 8, then 15 and 5. Hide a part and ask what’s missing.'],
-  money: ['Making change', 'Put coins and bills on the mat and count them together. Then set a price and work out the change from a $20 bill.'],
-  'problem-generator': ['A problem for everyone', 'Put up a numbered set of 25 problems, all different. Each student solves the one with their number, then you show the answers.'],
-  calculator: ['Checking estimates', 'Estimate 125 × 4 together first, then type it in with the answer hidden, and show it once everyone has a guess.'],
-  'graph-maker': ['Our favourite weather', 'Count hands for each kind of weather, then show the same numbers as a bar graph and as a pictograph.'],
-  geoboard: ['Area and perimeter', 'Stretch a band around some pegs and ask for its area and perimeter, then show them to check.'],
-  'pattern-blocks': ['Fractions of a hexagon', 'How many triangles cover a hexagon? How many rhombuses? Drag them on and find out.'],
-  'coordinate-grid': ['Hidden ships', 'Teams call out points like (3, 4) to find the hidden ships. Or plot three points and join them to make a triangle.'],
-  ruler: ['Measuring in centimetres', 'Lay the ruler over a picture of a leaf and read its length, to the millimetre.'],
-  protractor: ['Measuring angles', 'Move the arms to make a 50° angle, then ask whether it’s acute, right or obtuse.'],
-  'word-builder': ['Changing one letter', 'Build “cat”, then change one letter at a time: hat, hot, hop.'],
-  'bubble-letters': ['A banner for the door', 'Type “Welcome back!”, print it across several sheets, and let the class colour the letters in.'],
-  'step-by-step': ['Showing your thinking', 'Show 23 × 4 one step at a time: split 23 into 20 and 3, multiply each, then add. Each step can be read aloud.'],
-  'sticky-notes': ['Brainstorming', 'Add a note for each idea the class calls out, then drag them into groups.'],
-  venn: ['Comparing animals', 'Sort words about cats and dogs into two circles, with what they share in the middle.'],
-  draw: ['Drawing a problem', 'Draw 3 groups of 4 to show what 3 × 4 means.'],
-  piano: ['Music class', 'Play the starting note for a song, or let a student pick out a tune.'],
-  xylophone: ['Playing a song', 'Choose a song and play it on the coloured bars, or let students make up their own.'],
-  metronome: ['A steady beat', 'Set the tempo and start the beat for clapping, counting or reading aloud together.'],
-  tuner: ['Tuning ukuleles', 'Play a string near the microphone and turn the peg until the marker sits in the middle.'],
-  'rhythm-builder': ['Reading rhythms', 'Build two bars of ta and ti-ti, then play them back while the class claps along.'],
-  'note-reading': ['Naming notes', 'Show a note on the treble staff and the class names it. The score keeps count.'],
-  'pixel-art': ['A pixel picture', 'Colour in a picture together, one square at a time, or make a pattern with the mirror.'],
-  lock: ['Keeping the board as it is', 'Lock the board before students come up to it. Taps do nothing until you hold the lock for 3 seconds.'],
-  background: ['A calm background', 'Pick a soft colour for reading time, or put one of your own pictures behind the tools.'],
-  cover: ['Hiding the answer', 'Lay a card over the answer on your sheet and tap it when the class is ready to check.'],
-  link: ['A link for the class', 'Put a button on your stack that opens your class page in a new tab.'],
-  sticker: ['A bit of fun', 'Put a sticker on the board when the class has earned it.'],
-};
+import { TEACHING_GROUPS } from '@classroomstack/catalog';
+import { toolCopy } from '../../toolCopy.js';
+import { BUILD_STACK } from '../../site.js';
 ---
-<Page title="Choosing a tool" heading="Which tool would you reach for?"
-  description="Examples of using each Classroom Stack tool during a lesson, from checking a bingo card to keeping a website open beside your notes.">
+<Page title="Lesson ideas" active="ideas"
+  description="Try a class reading goal, a number talk or a map quiz. Find a short activity for every Classroom Stack tool."
+  lede="Choose a group for quick activities you can try at the board.">
   <article class="prose">
-    {tools.map(tool => (
-      <section><h2>{uses[tool.type][0]}</h2><p>{uses[tool.type][1]}</p><p><a href={`/tools/${tool.type}/`}>{tool.name}</a></p></section>
+    {TEACHING_GROUPS.map((group, index) => (
+      <details open={index === 0}>
+        <summary>{group.label}</summary>
+        {group.tools.map(tool => (
+          <p class="idea"><a href={`/tools/${tool.type}/`}>{tool.name}</a><span>{toolCopy[tool.type][1]}</span></p>
+        ))}
+      </details>
     ))}
+    <h2>Try a whole lesson</h2>
+    <p><a href={BUILD_STACK.href}>{BUILD_STACK.label}</a> and choose <strong>Try a fractions lesson</strong>. Compare strips, shade a circle and give partners two minutes to draw a half two ways.</p>
   </article>
 </Page>
+
+<style>
+  .idea { display: grid; grid-template-columns: 164px 1fr; gap: 0 20px; }
+  .idea a { font-weight: 500; align-self: start; }
+  @media (max-width: 620px) {
+    .idea { grid-template-columns: 1fr; }
+  }
+</style>

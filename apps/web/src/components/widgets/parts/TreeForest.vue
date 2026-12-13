@@ -10,6 +10,7 @@ const props = defineProps({
   interactive: Boolean, // at the desk a marker opens its tree; on the board the markers are only labels
   label: { type: String, default: '' },
   focus: Boolean,
+  growthMs: { type: Number, default: 3800 },
 });
 const emit = defineEmits(['choose', 'unsupported']);
 const host = ref(null);
@@ -36,7 +37,7 @@ function place(list) {
     el.style.zIndex = String(list.length - i);
   });
 }
-const plain = () => props.trees.map(({ id, seed, stage }) => ({ id, seed, stage }));
+const plain = () => props.trees.map(({ id, seed, stage }) => ({ id, seed, stage, growthMs: props.growthMs }));
 
 onMounted(async () => {
   try {

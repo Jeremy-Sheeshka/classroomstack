@@ -2,7 +2,7 @@
 // Webcam / document camera: a camera shown live on the board. Nothing is recorded or sent anywhere.
 // Freeze holds the picture while you take the camera away; "Save a picture" keeps one in your files.
 // The camera turns off as soon as the widget leaves the screen.
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onUnmounted } from 'vue';
 import { useWidgetState } from '../../kit/widgetState.js';
 import { repo } from '../../data/repo.js';
 import { act, toast } from '../../data/status.js';
@@ -12,7 +12,7 @@ import { t } from '../../kit/i18n.js';
 const props = defineProps({ widget: Object });
 const s = useWidgetState(props, { deviceId: '', mirror: false, rotate: 0, zoom: 1 });
 const video = ref(null);
-const state = ref('checking'); // checking | idle | starting | live | denied | none | error
+const state = ref('idle'); // idle | starting | live | denied | none | error
 const devices = ref([]);
 const frozen = ref('');
 let stream = null;
@@ -41,14 +41,7 @@ async function start() {
     state.value = e.name === 'NotAllowedError' ? 'denied' : e.name === 'NotFoundError' ? 'none' : 'error';
   }
 }
-// Start by itself when the browser already allows the camera; otherwise wait for a tap.
-onMounted(async () => {
-  try {
-    const p = navigator.permissions && (await navigator.permissions.query({ name: 'camera' }));
-    if (p && p.state === 'granted') { start(); return; }
-  } catch { /* this browser can't say: wait for a tap */ }
-  if (state.value === 'checking') state.value = 'idle';
-});
+// A saved lesson or a shared copy always waits for the teacher to turn the camera on.
 onUnmounted(stop);
 
 function chooseCamera(id) { s.deviceId = id; frozen.value = ''; start(); }
@@ -74,8 +67,7 @@ async function snapshot() {
       <video v-show="state === 'live' && !frozen" ref="video" class="feed" :style="view" muted playsinline :aria-label="t('widgets.webcam.live')"></video>
       <img v-if="frozen" :src="frozen" class="feed" :style="view" :alt="t('widgets.webcam.still')" />
       <div v-if="state !== 'live'" class="msg w-fill">
-        <template v-if="state === 'checking'"></template>
-        <template v-else-if="state === 'starting'"><span class="w-muted">{{ t('widgets.webcam.starting') }}</span></template>
+        <template v-if="state === 'starting'"><span class="w-muted">{{ t('widgets.webcam.starting') }}</span></template>
         <template v-else>
           <span v-if="state !== 'idle'" class="w-muted">{{ t('widgets.webcam.' + state) }}</span>
           <button class="w-btn primary" @click="start">{{ state === 'idle' ? t('widgets.webcam.turnOn') : t('widgets.webcam.tryAgain') }}</button>

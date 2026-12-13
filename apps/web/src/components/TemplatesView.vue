@@ -1,5 +1,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
+import StarterChoices from './StarterChoices.vue';
+import StackBuilder from './StackBuilder.vue';
 import WidgetIcon from './WidgetIcon.vue';
 import PaletteEditor from './PaletteEditor.vue';
 import CardPreview from './CardPreview.vue';
@@ -11,6 +13,7 @@ import { t, tx } from '../kit/i18n.js';
 import { account, api } from '../data/account.js';
 import { ui } from '../data/ui.js';
 import { useDialogFocus } from '../kit/dialogFocus.js';
+const starter = ref('');
 const dialogCard = ref(null);
 useDialogFocus(dialogCard);
 
@@ -88,6 +91,8 @@ async function removeMine(tpl) {
     </div>
     <div class="tc-panel">
       <div v-if="tab === 'templates'" class="tc-templates">
+        <StarterChoices v-if="!search && category === 'all'" @choose="id => starter = id" />
+        <StackBuilder v-if="starter" :starter="starter" :classes="classes" @close="starter = ''" @open="id => emit('open', id)" />
         <div class="tc-chips">
           <button v-for="c in shownCats" :key="c.id" class="chip" :class="{ active: category === c.id }" :aria-pressed="category === c.id" @click="emit('category', c.id)">{{ tx(c.label) }}</button>
         </div>

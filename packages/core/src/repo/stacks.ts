@@ -1,4 +1,5 @@
 import type { StackDoc, ScreenDoc } from '../schemas.ts';
+import { sessionData, type SessionOptions } from '../session.ts';
 import { NotFoundError } from '../errors.ts';
 import { byOrder, nextOrder, type Ctx } from './context.ts';
 import { previewWidget, type Preview } from '../preview.ts';
@@ -58,9 +59,9 @@ export function stacksRepo(ctx: Ctx) {
     });
   }
 
-  async function markOpened(id: string) {
+  async function markOpened(id: string, screenId?: string) {
     const t = ctx.now();
-    return store.patch('stacks', id, { lastOpenedAt: t }, { now: t });
+    return store.patch('stacks', id, { lastOpenedAt: t, ...(screenId ? { lastScreenId: screenId } : {}) }, { now: t });
   }
 
   async function recent(limit = 5): Promise<StackDoc[]> {
@@ -71,18 +72,26 @@ export function stacksRepo(ctx: Ctx) {
   }
 
   /** Copy a stack with all its screens and widgets under new ids. */
-  async function duplicate(id: string): Promise<StackDoc> {
-    const src = await store.get('stacks', id);
-    if (!src) throw new NotFoundError(`stack ${id} not found`);
+  async function copyStack(id: string, session?: SessionOptions): Promise<StackDoc> {
     return store.transaction(async (tx) => {
-      const siblings = await tx.list('stacks', { where: { classId: src.classId }, includeTrashed: true });
+      const src = await tx.get('stacks', id);
+      if (!src || src.trashedAt) throw new NotFoundError(`stack ${id} not found`);
+      const classId = session ? session.classId : src.classId;
+      if (session && classId) {
+        const group = await tx.get('classes', classId);
+        if (!group || group.trashedAt) throw new NotFoundError('class not found');
+      }
+      const siblings = await tx.list('stacks', { where: { classId }, includeTrashed: true });
       const copy = await tx.insert('stacks', {
         ...src,
         ...ctx.meta(),
-        title: `${src.title} (copy)`.slice(0, 160),
+        classId,
+        lessonId: session ? src.lessonId || src.id : null,
+        title: (session?.title.trim() || `${src.title} (copy)`).slice(0, 160),
         order: nextOrder(siblings),
         pinned: false,
         lastOpenedAt: null,
+        lastScreenId: null,
       });
       const screenMap = new Map<string, string>();
       for (const s of await tx.list('screens', { where: { stackId: id } })) {
@@ -91,11 +100,18 @@ export function stacksRepo(ctx: Ctx) {
       }
       for (const w of await tx.list('widgets', { where: { stackId: id } })) {
         if (w.screenId && !screenMap.has(w.screenId)) continue; // widget on a trashed screen
-        await tx.insert('widgets', { ...w, ...ctx.meta(), stackId: copy.id, screenId: w.screenId ? screenMap.get(w.screenId)! : null });
+        let data = session ? sessionData(w, session, classId !== src.classId) : w.data;
+        if (w.type === 'link' && typeof data.screenId === 'string') {
+          data = { ...data, screenId: screenMap.get(data.screenId) ?? null };
+        }
+        await tx.insert('widgets', { ...w, data, ...ctx.meta(), stackId: copy.id, screenId: w.screenId ? screenMap.get(w.screenId)! : null });
       }
       return copy;
     });
   }
+
+  const duplicate = (id: string) => copyStack(id);
+  const teachAgain = (id: string, options: SessionOptions) => copyStack(id, options);
 
   async function trash(id: string) {
     const t = ctx.now();
@@ -120,5 +136,5 @@ export function stacksRepo(ctx: Ctx) {
     return out;
   }
 
-  return { list, get, create, update, reorder, markOpened, recent, duplicate, trash, restore, previews };
+  return { list, get, create, update, reorder, markOpened, recent, duplicate, teachAgain, trash, restore, previews };
 }

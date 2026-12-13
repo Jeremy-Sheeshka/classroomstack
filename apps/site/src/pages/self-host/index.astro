@@ -1,11 +1,9 @@
 ---
-// The guide itself is docs/self-host.md, the same file the repo ships, so the two can't disagree.
 import Page from '../../layouts/Page.astro';
+import Guide from '../../components/Guide.astro';
 import * as guide from '../../../../../docs/self-host.md';
-const html = (await guide.compiledContent()).replace(/<h1[^>]*>[\s\S]*?<\/h1>/, '');
 ---
-<Page title="Self-host" active="self-host" heading="Run it on your school's server"
-  description="Run the full Classroom Stack on a server your school controls. Choose the host, account settings and backups, and connect pupils for live activities."
-  lede="Host the full open-source board for one classroom or a whole school. Teachers can save locally, sync their boards and choose what to share.">
-  <article class="prose" set:html={html} />
+<Page title="Self-host" active="self-host" heading="Run a school server"
+  description="Set up Classroom Stack for one teacher or a school. Manage accounts, sync lessons across computers and back up your school’s files.">
+  <Guide document={guide} visible={2} />
 </Page>

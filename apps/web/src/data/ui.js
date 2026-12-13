@@ -14,8 +14,8 @@ function openPicker(request) {
  * Ask the teacher to choose a file (from the Library or this computer). Resolves to the file, or null.
  * `exts` narrows the kinds further, e.g. { kinds: ['document'], exts: ['txt', 'csv'] }.
  */
-export function pickFile({ kinds = null, exts = null, title = '', folder = '/' } = {}) {
-  return openPicker({ kinds, exts, title, folder, multiple: false, max: 1 });
+export function pickFile({ kinds = null, exts = null, title = '', folder = '/', camera = false } = {}) {
+  return openPicker({ kinds, exts, title, folder, camera, multiple: false, max: 1 });
 }
 
 /** Several files at once (Memory match pictures). Resolves to an array of files, or null if cancelled. */

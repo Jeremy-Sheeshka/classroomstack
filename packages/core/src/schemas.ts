@@ -77,6 +77,11 @@ export const StackSchema = z.object({
   notes: or(text(20000), ''),
   pinned: or(z.boolean(), false),
   lastOpenedAt: orNull(iso),
+  // Optional for older backups and local-only lessons. A stale ID after
+  // deleting a screen falls back to the first screen when resuming.
+  lastScreenId: z.optional(z.nullable(id)),
+  // A teaching session is an ordinary stack. Losing the original never loses the lesson.
+  lessonId: z.optional(z.nullable(id)),
   background: orNull(BackgroundSchema),
 });
 
@@ -172,6 +177,9 @@ export const PrefsSchema = z.object({
   timeFormat: or(z.enum(['12h', '24h']), '12h'),
   weekStart: or(z.union([z.literal(0), z.literal(1)]), 1),
   tips: or(z.boolean(), true),
+  compactTools: or(z.boolean(), false),
+  startInStacks: z.optional(z.boolean()),
+  favourites: z.optional(list(pattern(/^[a-z0-9-]{1,40}$/), 8)),
   // the tools on the dock, in order (the teacher's own choice); null: the usual everyday ones
   dock: orNull(list(pattern(/^[a-z0-9-]{1,40}$/), 24)),
 });

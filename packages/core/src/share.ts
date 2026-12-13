@@ -16,7 +16,7 @@ const setupKeys: Record<string, readonly string[]> = {
   'hall-pass': ['max', 'place'],
   lunch: ['choices'],
   'check-in': ['set', 'question'],
-  stations: ['stations', 'durationMs', 'sound', 'autoNext'],
+  stations: ['stations', 'numbered', 'durationMs', 'sound', 'autoNext'],
   'birthday-cake': [],
   certificates: ['title', 'design', 'colour', 'awards', 'paper'],
   rubric: ['title', 'levels', 'rows'],
@@ -35,10 +35,27 @@ const setupKeys: Record<string, readonly string[]> = {
   'quiz-game': ['lines', 'seconds'],
 };
 
+export function teachingSetup(type: string, data: SharedWidget['data']) {
+  const keys = Object.hasOwn(setupKeys, type) ? setupKeys[type] : undefined;
+  if (!keys) return data;
+  return Object.fromEntries(keys.filter(key => Object.hasOwn(data, key)).map(key => [key, data[key]]));
+}
+
+// A single tool can contain named forests for several classes. Only the visible
+// goal belongs in a shared lesson. The client and server can both apply this.
+export function treeSetup(data: SharedWidget['data']) {
+  const trees = Array.isArray(data.trees) ? data.trees : [];
+  const tree = trees.find(t => t?.id === data.currentId) ?? trees.at(-1);
+  return {
+    classSize: tree?.target ?? data.classSize ?? 24,
+    shared: tree?.shared ?? data.shared ?? false,
+    goalTitle: tree?.title ?? data.goalTitle ?? '',
+    cooldown: data.cooldown ?? 6,
+  };
+}
+
 function shareWidget(widget: SharedWidget): SharedWidget {
-  const keys = Object.hasOwn(setupKeys, widget.type) ? setupKeys[widget.type] : undefined;
-  if (!keys) return widget;
-  const data = Object.fromEntries(keys.filter((key) => Object.hasOwn(widget.data, key)).map((key) => [key, widget.data[key]]));
+  const data = widget.type === 'grow-tree' ? treeSetup(widget.data) : teachingSetup(widget.type, widget.data);
   return { ...widget, data };
 }
 

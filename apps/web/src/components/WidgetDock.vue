@@ -3,8 +3,10 @@ import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
 // The dock: the board's own tools first (a file or link, the pen, text), then the teacher's tools: the
 // ones they pinned, or else the ones they've put on boards most lately, then All tools.
 import WidgetIcon from './WidgetIcon.vue';
-import { WIDGETS, WIDGET_BY_TYPE } from '../widgets.js';
-import { CLASSROOM_GROUPS, CLASSROOM_TOOLS, isClassroomTool } from '@classroomstack/catalog';
+import ToolFilters from './ToolFilters.vue';
+import { useToolFilter, fold } from '../kit/toolFilter.js';
+import { WIDGET_BY_TYPE } from '../widgets.js';
+import { CLASSROOM_TOOLS, isClassroomTool } from '@classroomstack/catalog';
 import { repo } from '../data/repo.js';
 import { act } from '../data/status.js';
 import { useLive } from '../data/live.js';
@@ -108,24 +110,20 @@ function togglePin(wd) {
   }
   setDock(list);
 }
-function pick(wd) { moreOpen.value = false; query.value = ''; add(wd); }
-const query = ref('');
-const groups = computed(() => {
-  const q = query.value.trim().toLowerCase();
-  const all = [...WIDGETS].filter((w) => w.category !== 'activity' && (!q || (w.name + ' ' + w.description + ' ' + tx(w.name) + ' ' + tx(w.description)).toLowerCase().includes(q)));
-  // the same three groups, in the same order, as the Classroom tools page
-  return CLASSROOM_GROUPS.map((g) => ({ id: g.id, tools: g.types.map((type) => all.find((w) => w.type === type)).filter(Boolean) })).filter((g) => g.tools.length);
-});
+const { query, category, groups, reset } = useToolFilter();
+// Dismiss and reopen to continue a search. Picking a tool finishes it.
+function pick(wd) { moreOpen.value = false; reset(); add(wd); }
 function isPresent(type) { return props.present.includes(type); }
 
 // Widgets the teacher saved from a screen (the ☆ on a widget's toolbar), ready to add again.
 const savedLive = useLive(() => repo.savedWidgets.list(), ['savedWidgets']);
 const saved = computed(() => {
-  const q = query.value.trim().toLowerCase();
-  return (savedLive.value.value || []).filter((sw) => !q || sw.name.toLowerCase().includes(q));
+  if (category.value) return [];
+  const q = fold(query.value);
+  return (savedLive.value.value || []).filter((sw) => !q || fold(sw.name).includes(q));
 });
 const iconOf = (type) => (WIDGET_BY_TYPE[type] ? WIDGET_BY_TYPE[type].icon : 'Widget Library');
-function pickSaved(sw) { moreOpen.value = false; query.value = ''; emit('add-saved', sw); }
+function pickSaved(sw) { moreOpen.value = false; reset(); emit('add-saved', sw); }
 async function removeSaved(sw) {
   if (!window.confirm(t('dock.removeSavedConfirm', { name: sw.name }))) return;
   await act(null, () => repo.savedWidgets.remove(sw.id));
@@ -167,7 +165,7 @@ async function removeSaved(sw) {
 
     <!-- all tools, grouped, with search -->
     <div v-if="moreOpen" ref="panel" class="tools-panel" role="dialog" :aria-label="t('dock.allTools')">
-      <input ref="searchEl" v-model="query" class="tools-search" :placeholder="t('dock.findPlaceholder')" :aria-label="t('dock.findTool')" />
+      <ToolFilters ref="searchEl" v-model:query="query" v-model:category="category" />
       <div class="tools-scroll">
         <section v-if="saved.length" class="tools-group">
           <h4>{{ t('dock.myWidgets') }}</h4>
@@ -178,7 +176,7 @@ async function removeSaved(sw) {
             </div>
           </div>
         </section>
-        <p v-if="!query" class="tools-hint">
+        <p v-if="!query && !category" class="tools-hint">
           <span>{{ t('dock.pinHint') }}</span>
           <button v-if="ownDock" class="hint-link" @click="setDock(null)">{{ t('dock.usual') }}</button>
         </p>
@@ -189,8 +187,8 @@ async function removeSaved(sw) {
               <button class="tool-item" :class="{ present: isPresent(wd.type) }" :title="tx(wd.description)" :data-tool-type="wd.type" @click="pick(wd)">
                 <WidgetIcon :name="wd.icon" :size="22" /><span>{{ tx(wd.name) }}</span>
               </button>
-              <button class="pin" :class="{ on: pinned(wd.type) }" :aria-pressed="pinned(wd.type)" :aria-label="t(pinned(wd.type) ? 'dock.unpin' : 'dock.pin', { name: tx(wd.name) })" :title="t(pinned(wd.type) ? 'dock.unpin' : 'dock.pin', { name: tx(wd.name) })" @click="togglePin(wd)">
-                <svg viewBox="0 0 24 24" width="15" height="15" :fill="pinned(wd.type) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 6 4 4v2h-5v6l-1 1-1-1v-6H6v-2l4-4z" /></svg>
+              <button v-if="!BOARD_TOOLS.includes(wd.type)" class="pin" :class="{ on: pinned(wd.type) }" :aria-pressed="pinned(wd.type)" :aria-label="t(pinned(wd.type) ? 'dock.unpin' : 'dock.pin', { name: tx(wd.name) })" :title="t(pinned(wd.type) ? 'dock.unpin' : 'dock.pin', { name: tx(wd.name) })" @click="togglePin(wd)">
+                <svg viewBox="0 0 24 24" width="18" height="18" :fill="pinned(wd.type) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 6 4 4v2h-5v6l-1 1-1-1v-6H6v-2l4-4z" /></svg>
               </button>
             </div>
           </div>
@@ -202,27 +200,25 @@ async function removeSaved(sw) {
 </template>
 
 <style scoped>
-.tools-panel { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); width: min(640px, calc(100cqw - 24px)); max-height: min(60vh, 520px); max-height: min(60dvh, 520px); display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; /* 24 = its items' 10 + its 14 */ box-shadow: var(--shadow-lg); padding: 14px; z-index: 70; }
-.tools-search { border: 1px solid var(--line-strong); border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none; }
-.tools-search:focus { border-color: var(--signal); }
+.tools-panel { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); width: min(760px, calc(100cqw - 24px)); max-height: min(60vh, 520px); max-height: min(60dvh, 520px); display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; /* 24 = its items' 10 + its 14 */ box-shadow: var(--shadow-lg); padding: 14px; z-index: 70; }
 .tools-scroll { overflow: auto; display: flex; flex-direction: column; gap: 12px; }
 .tools-group h4 { font: 700 12px/1 var(--font-head); color: var(--muted); margin-bottom: 6px; }
-.tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
-.tool-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); font-size: 13px; font-weight: 600; text-align: left; color: var(--ink); }
+.tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 205px), 1fr)); gap: 6px; }
+.tool-item { display: flex; min-height: 48px; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); font-size: 14px; font-weight: 600; text-align: left; color: var(--ink); }
 .tool-item:hover { background: var(--cloud); border-color: var(--line-strong); }
 .tool-item.present { border-color: var(--signal); }
 .tools-empty { color: var(--muted); font-size: 13px; padding: 8px; }
 .saved-item { position: relative; display: flex; }
-.saved-item .tool-item { flex: 1; min-width: 0; padding-right: 30px; }
+.saved-item .tool-item { flex: 1; min-width: 0; padding-right: 46px; }
 .saved-item .tool-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.saved-x { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); width: 24px; height: 24px; border-radius: 6px; color: var(--muted); font-size: 15px; display: grid; place-items: center; }
+.saved-x { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 6px; color: var(--muted); font-size: 15px; display: grid; place-items: center; }
 .saved-x:hover { background: var(--cloud); color: var(--ink); }
 .tools-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12.5px; color: var(--muted); }
 .hint-link { color: var(--signal-ink); font-weight: 700; text-decoration: underline; font-size: inherit; }
 .pin-item { position: relative; display: flex; }
-.pin-item .tool-item { flex: 1; min-width: 0; padding-right: 30px; }
+.pin-item .tool-item { flex: 1; min-width: 0; padding-right: 46px; }
 .pin-item .tool-item span { min-width: 0; overflow-wrap: anywhere; } /* long names wrap, as before the pins */
-.pin { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; color: var(--muted); opacity: .45; }
+.pin { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 7px; display: grid; place-items: center; color: var(--muted); opacity: .85; }
 .pin-item:hover .pin, .pin:focus-visible, .pin.on { opacity: 1; }
 .pin.on { color: var(--signal); }
 .pin:hover { background: var(--cloud); color: var(--ink); }

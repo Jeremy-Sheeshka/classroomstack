@@ -333,3 +333,27 @@ test('a QR code with a code that doesn\'t exist says so, with the code kept to f
   await expect(page.getByLabel('Code')).toHaveValue('000000');
   await expect(page.getByRole('button', { name: 'Join', exact: true })).toBeVisible();
 });
+
+test('Continue opens the exact screen last used on a second computer, even with a local place', async ({ page, browser }) => {
+  const email = newEmail('screen');
+  await signUp(page, email);
+  await newStackWith(page, 'Timer');
+  await synced(page);
+  const other = await computer(browser);
+  await signIn(other, email);
+  await synced(other);
+  await newStackWith(other, 'Teaching clock');
+  await other.getByRole('button', { name: 'Add screen', exact: true }).click();
+  await other.getByRole('button', { name: 'Add Letter grid', exact: true }).click();
+  await settle(other);
+  await synced(other);
+  await settings(page);
+  await page.getByRole('button', { name: 'Sync now', exact: true }).click();
+  await synced(page);
+  await stacks(page);
+  const resume = page.getByRole('region', { name: 'Continue where you left off' });
+  await expect(resume).toContainText('Screen 2');
+  await resume.getByRole('button', { name: 'Open', exact: true }).click();
+  await expect(widget(page, 'letter-grid')).toBeVisible();
+  await expect(widget(page, 'timer')).toHaveCount(0);
+});

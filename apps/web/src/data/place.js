@@ -1,4 +1,4 @@
-// Continue and the Library use the same teaching screen. Only its two IDs are kept on this browser.
+// Keep this browser’s target for the Library, even if another computer opens a different stack.
 import { shallowRef } from 'vue';
 import { createRepo, kindOf, parseLinkFile, parseRows } from '@classroomstack/core';
 import { TOOL_BY_TYPE } from '@classroomstack/catalog';
@@ -31,7 +31,8 @@ export async function resolveTeachingScreen(saved, source = repo) {
   }
   if (!stack) return null;
   const screens = await source.screens.list(stack.id);
-  const screen = screens.find((s) => s.id === saved?.screenId) || screens[0];
+  const screenId = saved?.stackId === stack.id ? saved.screenId : stack.lastScreenId;
+  const screen = screens.find((s) => s.id === screenId) || screens[0];
   return screen ? { stack, screen, isFirst: screen.id === screens[0].id } : null;
 }
 

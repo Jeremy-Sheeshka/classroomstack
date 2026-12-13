@@ -93,7 +93,7 @@ onBeforeUnmount(() => {
     <template v-if="usable">
       <!-- a strip above the tool, never over it: tools keep their own controls along their top edge -->
       <header class="solo-bar">
-        <a class="solo-back" href="/" @click="followLink">← {{ t('toolbox.back') }}</a>
+        <a class="solo-back" href="/?tools" @click="followLink">← {{ t('toolbox.back') }}</a>
         <h1 class="solo-name">{{ name }}</h1>
         <button class="solo-btn" :aria-label="t('stack.settingsFor', { name })" :title="t('stack.hudSettings')" @click="settingsOpen = !settingsOpen"><WidgetIcon name="Gear" :size="16" /></button>
         <button class="solo-btn" :aria-label="t('solo.fullScreen')" :title="t('solo.fullScreen')" @click="fullScreen">⤢</button>

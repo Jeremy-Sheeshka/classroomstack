@@ -1,11 +1,9 @@
 ---
 import Page from '../../layouts/Page.astro';
+import Guide from '../../components/Guide.astro';
 import * as notes from '../../../../../docs/release-notes.md';
-const html = (await notes.compiledContent()).replace(/<h1[^>]*>[\s\S]*?<\/h1>/, '');
 ---
-<Page title="What's new" heading="What's new"
-  description="What's new in Classroom Stack, version by version.">
-  <article class="prose">
-    <Fragment set:html={html} />
-  </article>
+<Page title="What’s new"
+  description="See the latest changes to building, presenting and reusing lessons in Classroom Stack. Browse earlier updates by date.">
+  <Guide document={notes} />
 </Page>

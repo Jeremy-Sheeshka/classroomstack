@@ -1,12 +1,13 @@
 ---
 import Page from '../../layouts/Page.astro';
-import { CLASSROOM_GROUPS } from '@classroomstack/catalog';
+import { TEACHING_GROUPS } from '@classroomstack/catalog';
+import { toolCopy } from '../../toolCopy.js';
 import { toolIcon, openTool } from '../../site.js';
 ---
-<Page title="Classroom tools" active="tools" heading="Classroom tools"
-  description="Classroom tools that open in one tap: a timer, a name picker, games, math and music tools, maps, and a video or website beside your sheet. Each runs in your browser.">
+<Page title="Classroom tools" active="tools" lede="Tap a name for a lesson idea or open a tool to try it."
+  description="Find free tools for your classroom board. Start a timer, make groups, model fractions or put a video beside a handout.">
   <div class="tools container">
-    {CLASSROOM_GROUPS.map((group) => (
+    {TEACHING_GROUPS.map((group) => (
       <section class="tool-group" aria-labelledby={'group-' + group.id}>
         <h2 id={'group-' + group.id}>{group.label}</h2>
         <ul class="tools-grid">
@@ -15,8 +16,8 @@ import { toolIcon, openTool } from '../../site.js';
               <span class="tool-icon" aria-hidden="true"><Fragment set:html={toolIcon(tool, 40)} /></span>
               <div class="tool-text">
                 <h3><a class="tool-name" href={`/tools/${tool.type}/`}>{tool.name}</a></h3>
-                <p>{tool.description}</p>
-                <a class="tool-try" href={openTool(tool)} aria-label={`Open ${tool.name}`}>Open tool</a>
+                <p>{toolCopy[tool.type][0]}</p>
+                <a class="tool-try" href={openTool(tool)} aria-label={group.onStack ? `Start a stack with ${tool.name}` : `Open tool – ${tool.name}`}>{group.onStack ? 'Start a stack' : 'Open tool'}</a>
               </div>
             </li>
           ))}
@@ -29,11 +30,11 @@ import { toolIcon, openTool } from '../../site.js';
 <style>
   .tool-group + .tool-group { margin-top: 34px; }
   .tool-group h2 { font: 600 20px/1.2 var(--font-head); color: var(--ink); margin: 0 0 12px; }
-  .tools-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .tools-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; }
   .tool { display: flex; gap: 14px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 14px; }
   .tool-icon { flex: none; width: 48px; height: 48px; border-radius: 12px; background: var(--cloud); display: grid; place-items: center; color: var(--ink); }
   .tool-text { display: flex; flex-direction: column; gap: 3px; font-size: 14px; color: var(--muted); line-height: 1.4; }
   .tool-name { color: var(--ink); font-weight: 500; font-size: 15px; text-decoration: none; }
   .tool-name:hover { text-decoration: underline; text-underline-offset: 2px; }
-  .tool-try { align-self: flex-start; margin-top: 4px; font-size: 13.5px; font-weight: 500; color: var(--signal-ink); text-decoration: underline; text-underline-offset: 2px; }
+  .tool-try { align-self: flex-start; display: inline-flex; align-items: center; min-height: 36px; margin-bottom: -7px; font-size: 13.5px; font-weight: 500; color: var(--signal-ink); text-decoration: underline; text-underline-offset: 2px; }
 </style>

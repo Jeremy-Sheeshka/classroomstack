@@ -1,24 +1,29 @@
 ---
 import Page from '../../layouts/Page.astro';
 ---
-<Page title="Privacy" active="privacy" heading="What Classroom Stack keeps"
-  description="Where classroom boards, participation records and live answers are stored, who can see them, and how teachers can export or delete their work."
-  lede="What travels depends on how the board is used.">
+<Page title="Privacy" active="privacy" heading="Where your work is saved"
+  description="See what stays in your browser, what a Classroom Stack server receives and what others can see when you share a lesson or run a live activity."
+  lede="Your browser saves your work. Signing in, sharing a stack or starting a live activity can send data to a server.">
   <article class="prose">
-    <h2>On the teacher’s device</h2>
-    <p>Without signing in, boards, files and settings are saved in this browser. A downloaded backup includes classroom records. Keep it somewhere appropriate for the class. A linked teaching folder is read from this device.</p>
-    <h2>On a classroom server</h2>
-    <p>Signing in can sync stacks, widget contents and stored files to the server. Names typed into an ordinary text box are part of the board. The separate class lists, attendance and behaviour records stay on this device unless the teacher enables student sync for that class.</p>
-    <h2>When pupils join</h2>
-    <p>A live poll or exit ticket sends a response and a random browser identifier to the classroom server. The same device can revise an answer while the activity is open. Multiple people using one device can replace each other’s answer. New exit tickets hide answers from the display until the teacher chooses to show them. Avoid names or identifying details in an answer.</p>
-    <p>A quiz discussion counts responses from devices. Pupils can join without giving a nickname. Timed quiz competitions and buzzers ask for a nickname. Live rooms are held in server memory. Ending a room discards its responses. Idle rooms expire after two hours. A photograph, exported file or a person’s own copy has a separate lifetime.</p>
-    <h2>When teachers share</h2>
-    <p>Anyone with a stack link can copy its teaching content and included files. Shared copies omit teacher notes, class lists, participation tallies and active room codes. Review the drawings, text and files for identifying material. Removing a link stops future access through that link.</p>
-    <h2>Accounts, access and deletion</h2>
-    <p>The server keeps a teacher’s email, optional name and password hash or Google sign-in information. An administrator manages accounts. Administrative handover of a workspace requires the operator to enable it. Teachers can export or delete their own account in Settings.</p>
-    <p>The teacher’s browser can hold a copy after sign-out. Settings offers a way to remove it from a shared computer. The operator chooses the region, email service and backup retention for their installation. Contact that operator privately for an access or correction request.</p>
+    <h2>Using the browser app</h2>
+    <p>Without an account, your stacks, files and settings stay in this browser. A linked teaching folder stays on the device. Clearing browser data can erase your work. Download a backup and store it securely. It includes classroom records.</p>
+    <h2>Signing in on a server</h2>
+    <p>Sync can send stacks, tool contents and uploaded files to the server. That includes names in text, drawings or files. Class lists, attendance and behaviour records stay on the device unless you turn on student sync for that class.</p>
+    <h2>Sharing a lesson</h2>
+    <p>Anyone with the link can copy the lesson and its files. Shared copies leave out teacher notes, class lists, participation tallies, class forests and active room codes. Grow a tree shares the current goal and settings. Check text, drawings and files for identifying details before sharing. Removing the link stops future access through it. Existing copies remain.</p>
+    <h2>Running a live activity</h2>
+    <ul>
+      <li><strong>Polls and exit tickets</strong> send each answer and a random browser identifier to the server. Students can revise an answer while the activity is open. Students sharing a device can overwrite each other’s answers.</li>
+      <li><strong>New exit tickets</strong> hide answers from the class until you show them. Ask students to leave out names and identifying details.</li>
+      <li><strong>Quiz discussions</strong> count device responses. Nicknames are optional for discussions and required for timed competitions and buzzers.</li>
+    </ul>
+    <p>The server holds live rooms in memory. Ending a room discards responses. Idle rooms expire after two hours. Photos, exports and other copies can outlast the room.</p>
+    <h2>Managing an account</h2>
+    <p>The server stores your email, optional name and password hash or Google sign-in details. An administrator manages accounts. The operator must enable administrative handover before an administrator can transfer a workspace.</p>
+    <p>Use <strong>Settings</strong> to export your data or delete your account. Signing out can leave a local copy. On a shared computer, remove it in Settings.</p>
     <h2 id="districts">For school districts</h2>
-    <p>Check the host’s location, retention schedule, permissions, local-network access and your district’s requirements before using identifiable information. The app has no advertising or analytics SDK. A teacher-selected external video, link, optional email service or sign-in provider has its own data practices.</p>
-    <p><a href="/self-host/">Hosting and backup instructions</a></p>
+    <p>The operator chooses the hosting region, email service and backup retention. Contact the operator privately for access or corrections. Before using identifiable information, check the host’s location, retention schedule, permissions and network access against district requirements.</p>
+    <p>The app has no advertising or analytics SDK. External videos, websites, email services and sign-in providers have their own data practices.</p>
+    <p><a href="/self-host/">Server setup and backups</a></p>
   </article>
 </Page>

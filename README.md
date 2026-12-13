@@ -2,9 +2,22 @@
 
 Classroom tools you can reach for partway through a lesson, beside your own files, in lessons you can open again. It's free and open source (AGPL-3.0-only), and runs in a browser or on your own computer.
 
-- **Sixty-one tools in ten groups,** most of which work the moment they open, with nothing to type in first:
+## Try a lesson
+
+On the Classroom tools page, choose **Build a stack**. Try the fractions example or tap tools in teaching order. Each tap adds a screen. Choose **Add a tool beside** to put two together. Use the arrows to reorder screens, then **Create stack** to save your editable lesson. For a blank board, use **Open my stacks → New stack**.
+
+In the editor, add your own PDF or picture with **Add resource**. The current screen’s **⋯ → Fit tools to screen** arranges up to four movable tools. Use **Undo** to go back to your layout. In **Present**, the screen counter lets you jump to another part of this lesson. The arrows stop at the first and last screens.
+
+**My stacks → Customize home** lets you choose up to eight favourites and start here next time. **Teach again** makes a new copy for a class. Choose which tools to clear and keep earlier sessions available. The builder and Templates have six editable starters, including independent work, learning stations and a substitute teacher plan.
+
+**My stacks → Continue where you left off** reopens your last screen. The [guide to teaching with stacks](docs/teaching-with-stacks.md) covers the first lesson, offline use and moving between computers.
+
+## What's included
+
+- **Sixty-one tools in eleven groups,** most of which work the moment they open, with nothing to type in first:
   - **Your class:** Timer, Name picker, Groups, Participation tracker, Grow a tree, Station rotation and Learning goals.
-  - **Games:** Random number (a 1–100 bingo caller), Dice, Letter grid, Number grid (swipe neighbouring numbers to make 10, or any number you choose), Word guess, Scoreboard, Math Champion (two or three players race to tap the right answer; a streak of wins makes the champion), Quiz board, Flip tiles, Tic-tac-toe, Connect four, Dots and boxes and Sudoku.
+  - **Games:** Random number (a 1–100 bingo caller), Dice, Letter grid, Number grid (swipe neighbouring numbers to make 10, or any number you choose), Word guess, Scoreboard, Math Champion (two or three players race to tap the right answer; a streak of wins makes the champion), Quiz board and Flip tiles.
+  - **Brain breaks:** Tic-tac-toe, Connect four, Dots and boxes and Sudoku.
   - **Math:** Teaching clock, Number line, Fraction strips, Base-ten blocks, Hundreds chart, Fraction circles, Number bonds, Canadian money, Problem generator (one fact at a time, or a numbered set with a different problem for each student), Calculator and Graph maker.
   - **Shapes and measuring:** Geoboard, Pattern blocks, Coordinate grid, Ruler and Protractor.
   - **Words:** Word builder and Bubble letters.

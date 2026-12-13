@@ -43,6 +43,12 @@ setBackupAction(downloadBackup); // the out-of-space message offers a backup
 const view = ref('stacks');
 const activeStackId = ref(null);
 const category = ref('all');
+const TeachAgain = defineAsyncComponent(() => import('./components/TeachAgain.vue'));
+const sessionStack = ref(null);
+function openSession(id, focus) {
+  sessionStack.value = null;
+  openStack(id, focus);
+}
 const tcTab = ref('templates');
 const presenting = ref(false);
 const navState = ref(0); // 0 = full, 1 = sub-nav hidden, 2 = rail hidden
@@ -56,7 +62,13 @@ const { current: historyPage, libraryVisit } = navigation;
 const classesLive = useLive(() => repo.classes.list(), ['classes']);
 const stacksLive = useLive(() => repo.stacks.list(), ['stacks']);
 const templatesLive = useLive(() => repo.templates.list(), ['templates']);
-const placeContext = computed(() => historyPage.value.view === 'materials' ? historyPage.value : lastScreen.value);
+// Only Continue follows the latest synced stack. Never redirect a file
+// the teacher is adding in an open Library visit to a different computer's screen.
+const placeContext = computed(() => {
+  if (historyPage.value.view === 'materials') return historyPage.value;
+  if (account.status === 'signed-in' && historyPage.value.view === 'stacks') return null;
+  return lastScreen.value;
+});
 const placesLive = useLive(async () => {
   const target = placeContext.value;
   return { visit: target?.index ?? null, place: await resolveTeachingScreen(target) };
@@ -83,6 +95,7 @@ watchEffect(() => {
   const name = stack ? stack.title : VIEW_TITLE[view.value] ? t(VIEW_TITLE[view.value]) : '';
   document.title = name ? `${name} · Classroom Stack` : 'Classroom Stack';
 });
+watch(() => view.value, () => { sessionStack.value = null; });
 watch(() => view.value, () => nextTick(() => {
   const heading = document.querySelector('.app > main h2');
   if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
@@ -132,7 +145,6 @@ function openStack(id, focus = null) {
   activeStackId.value = id;
   view.value = 'stack';
   if (navState.value === 0) { navState.value = 1; autoCollapsed = true; }
-  if (!isProjector) act(null, () => repo.stacks.markOpened(id));
 }
 function leaveStack() {
   if (autoCollapsed && navState.value === 1) navState.value = 0;
@@ -298,19 +310,6 @@ const appClass = computed(() => ({
   'sidebar-hidden': !presenting.value && navState.value === 2,
 }));
 
-// Stacks in teaching order (class, then unit, then order) for previous/next while presenting.
-const stackSequence = computed(() => [...stacks.value].sort((a, b) => {
-  const fa = a.classId || '', fb = b.classId || '';
-  if (fa !== fb) return fa.localeCompare(fb);
-  const ua = a.unit || '', ub = b.unit || '';
-  if (ua !== ub) return ua.localeCompare(ub);
-  return (a.order || 0) - (b.order || 0);
-}).map((d) => d.id));
-const navContext = computed(() => {
-  const i = stackSequence.value.indexOf(activeStackId.value);
-  return { prev: i > 0 ? stackSequence.value[i - 1] : null, next: i >= 0 && i < stackSequence.value.length - 1 ? stackSequence.value[i + 1] : null };
-});
-
 function onKey(e) {
   if (ui.boardLocked) return; // a locked board ignores the keyboard (Esc still leaves real full screen: the browser's own)
   if (e.key === 'Escape' && presenting.value) { exitPresent(); return; }
@@ -421,14 +420,15 @@ onUnmounted(() => { window.removeEventListener('resize', fitPanels); window.remo
       :active-stack="activeStack" :stack-stats="stackStats" :class-title="classTitle" :active-stack-id="activeStackId" :category="category"
       @select-stack="openStack" @show-file="showLibraryFile" @new-stack="createStack" @new-class="createClass" @rename-class="renameClass" @rename-stack="renameStack"
       @move-stack="moveStackToClass" @set-notes="setStackNotes" @category="(c) => (category = c)" @nav="nav" />
-    <BoardView v-if="view === 'stacks'" :loaded="!stacksLive.loading.value" :stacks="stacks" :classes="classes" :screen-counts="screenCounts" :last-place="lastPlace" @present="presentStack"
+    <TeachAgain v-if="sessionStack" :stack="sessionStack" :stacks="stacks" :classes="classes" @close="sessionStack = null" @open="openSession" />
+    <BoardView v-if="view === 'stacks'" @teach="s => sessionStack = s" :loaded="!stacksLive.loading.value" :stacks="stacks" :classes="classes" :screen-counts="screenCounts" :last-place="lastPlace" @present="presentStack"
       @open="openStack" @new="createStack" @new-class="createClass()" @move-stack="moveStackToClass" @set-unit="setStackUnit"
       @set-notes="setClassNotes" @unit-notes="setUnitNotes" @rename-class="renameClass" @rename-stack="renameStack" @rename-unit="renameUnit" />
     <TemplatesView v-else-if="view === 'templates'" :templates="templates" :classes="classes" :category="category" :tab="tcTab"
       @open="openStack" @category="(c) => (category = c)" @tab="(t) => (tcTab = t)" />
     <StackView v-else-if="view === 'stack' && activeStackId" ref="stackViewRef" :key="activeStackId" :stack-id="activeStackId" :presenting="presenting"
-      :prev-id="navContext.prev" :next-id="navContext.next" :focus="stackFocus"
-      :projector="isProjector" @back="showHome" @present="present" @exit-present="exitPresent" @navigate="openStack" @stats="(s) => (stackStats = s)" />
+      :focus="stackFocus"
+      :projector="isProjector" @teach="sessionStack = activeStack" @back="showHome" @present="present" @exit-present="exitPresent" @navigate="openStack" @stats="(s) => (stackStats = s)" />
     <LibraryView v-else-if="view === 'materials'" :key="libraryVisit.index" :browse="libraryVisit.browse" :destination="lastPlace" @show-file="showLibraryFile" />
     <SettingsView v-else-if="view === 'settings'" />
     <ClassListEditor />

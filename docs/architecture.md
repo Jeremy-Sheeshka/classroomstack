@@ -68,6 +68,8 @@ The browser always keeps the working copy, so the app never waits for a network 
   and is pushed in the background; the server's changes come back by sequence number (`/sync/pull`).
   The newest edit wins. One tab leads the syncing (a Web Lock). Files upload before the documents that
   use them and download only when they're shown.
+- **Teaching sessions.** `stacks.teachAgain` creates an independent stack with an optional `lessonId` pointing at the original. A single transaction creates new screen and widget IDs and remaps internal screen links. `session.ts` applies the selected resets and strips roster data when changing classes. Each session keeps its own last screen even in local mode. Deleting the original leaves the copies usable.
+- **Continue where you left off.** A signed-in teacher’s board updates the stack’s optional `lastScreenId` with `lastOpenedAt` through `stacks.markOpened`. My stacks resolves the most recent stack and checks that the screen still belongs to it. A missing or deleted screen falls back to the first one. A projector only follows its controlling window. The Library keeps the destination chosen for the current visit. The local version keeps its existing browser bookmark.
 - **Student information** (class lists, attendance and the student log) stays on the device unless the
   class turns on `syncStudents`. Turning it off deletes that class's student documents from the server.
 - **Workspaces.** Each account has its own workspace; every query is scoped to it. Teams share stacks

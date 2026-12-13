@@ -10,7 +10,8 @@ export { TOOLS, TOOL_BY_TYPE } from './tools.js';
 // and backups, but isn't offered.
 export const CLASSROOM_GROUPS = [
   { id: 'class', label: 'Your class', types: ['timer', 'name-picker', 'group-maker', 'participation', 'grow-tree', 'stations', 'learning-goals'] },
-  { id: 'games', label: 'Games', types: ['random-number', 'dice', 'letter-grid', 'number-grid', 'word-guess', 'scoreboard', 'math-champion', 'quiz-board', 'flip-tiles', 'tic-tac-toe', 'connect-four', 'dots-boxes', 'sudoku'] },
+  { id: 'games', label: 'Games', types: ['random-number', 'dice', 'letter-grid', 'number-grid', 'word-guess', 'scoreboard', 'math-champion', 'quiz-board', 'flip-tiles'] },
+  { id: 'brain', label: 'Brain breaks', types: ['tic-tac-toe', 'connect-four', 'dots-boxes', 'sudoku'] },
   { id: 'math', label: 'Math', types: ['teaching-clock', 'number-line', 'fraction-strips', 'base-ten', 'hundreds-chart', 'fraction-circles', 'number-bonds', 'money', 'problem-generator', 'calculator', 'graph-maker'] },
   { id: 'shapes', label: 'Shapes and measuring', types: ['geoboard', 'pattern-blocks', 'coordinate-grid', 'ruler', 'protractor'] },
   { id: 'words', label: 'Words', types: ['word-builder', 'bubble-letters'] },
@@ -22,6 +23,9 @@ export const CLASSROOM_GROUPS = [
   { id: 'stack', label: 'On a stack', onStack: true, types: ['lock', 'background', 'cover', 'link', 'sticker'] },
 ].map(group => ({ ...group, tools: group.types.map(type => TOOL_BY_TYPE[type]) }));
 export const CLASSROOM_TOOLS = CLASSROOM_GROUPS.flatMap(group => group.tools);
+// Prioritize tools for teaching, leaving the website’s animated sequence in catalogue order.
+const order = ['class', 'show', 'math', 'shapes', 'words', 'games', 'music', 'maps', 'brain', 'make', 'stack'];
+export const TEACHING_GROUPS = [...CLASSROOM_GROUPS].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
 export const isClassroomTool = type => CLASSROOM_TOOLS.some(tool => tool.type === type);
 export { FEATURES } from './features.js';
 export { COMPETITOR_FEATURES } from './parity.js';

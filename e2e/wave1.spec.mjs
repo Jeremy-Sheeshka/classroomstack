@@ -106,11 +106,11 @@ test('Drum pad: record a loop and keep it', async ({ page }) => {
   await expect(widget(page, 'drum-pad').getByRole('button', { name: /Play loop/ })).toBeEnabled();
 });
 
-/** The camera starts by itself when the browser already allows it; otherwise it needs a tap. */
+/** Opening a saved stack always waits for a tap, even with camera permission. */
 async function cameraOn(w) {
   const on = w.getByRole('button', { name: 'Turn on the camera' });
-  await expect(w.locator('video:visible').or(on)).toBeVisible(); // the video is there, hidden, until it's live
-  if (await on.isVisible()) await on.click();
+  await expect(w.locator('video')).toBeHidden();
+  await on.click();
   await expect(w.locator('video')).toBeVisible();
 }
 

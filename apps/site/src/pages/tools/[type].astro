@@ -3,33 +3,36 @@
 // its own (?solo=, nothing saved is touched) or on a new stack (?add=). Built from the catalog, like the
 // list of every tool.
 import Page from '../../layouts/Page.astro';
-import { APP, tools, categories, toolIcon, toolPicture, openTool, opensOnStack } from '../../site.js';
+import { TEACHING_GROUPS } from '@classroomstack/catalog';
+import { toolCopy } from '../../toolCopy.js';
+import { APP, tools, toolIcon, toolPicture, openTool, opensOnStack } from '../../site.js';
 
 export function getStaticPaths() {
   return tools.map((tool) => ({ params: { type: tool.type }, props: { tool } }));
 }
 const { tool } = Astro.props;
-const category = categories.find((c) => c.id === tool.category);
-const others = category.tools.filter((t) => t.type !== tool.type);
+const category = TEACHING_GROUPS.find((g) => g.types.includes(tool.type));
+const others = category.tools.filter((t) => t.type !== tool.type).slice(0, 4);
 const picture = toolPicture(tool);
-const suffix = ' Free in your browser, with no account.';
-const description = tool.description.length + suffix.length <= 170 ? tool.description + suffix : tool.description;
+const [purpose, idea] = toolCopy[tool.type];
+const description = `${tool.name} for your classroom board. ${purpose} Free in your browser.`;
 ---
-<Page title={tool.name} active="tools" heading={tool.name} lede={tool.description}
+<Page title={tool.name} active="tools" heading={tool.name} lede={purpose}
   description={description}>
   <div class="tool-page container">
-    {picture
-      ? <img class="tool-picture" src={picture} alt={`${tool.name} in Classroom Stack`} width="960" height="600" />
-      : <div class="tool-picture tool-big-icon" aria-hidden="true"><Fragment set:html={toolIcon(tool, 120)} /></div>}
     <p class="tool-actions">
       {opensOnStack(tool)
-        ? <a class="btn btn-primary" href={openTool(tool)}>Open it on a new stack</a>
-        : <><a class="btn btn-primary" href={openTool(tool)}>Open it</a><a class="btn btn-secondary" href={`${APP}?add=${tool.type}`}>Add it to a stack</a></>}
+        ? <a class="btn btn-primary" href={openTool(tool)}>Start a new stack</a>
+        : <><a class="btn btn-primary" href={openTool(tool)}>Open tool</a><a class="btn btn-secondary" href={`${APP}?add=${tool.type}`}>Start a new stack</a></>}
     </p>
-    <p class="tool-note">Opens in your browser. No account required.</p>
+    <img class="tool-picture" src={picture} alt={`${tool.name} in Classroom Stack`} width="960" height="600" />
+    <section class="tool-idea">
+      <h2>Try it in class</h2>
+      <p>{idea}</p>
+    </section>
     {others.length > 0 && (
       <section class="tool-more">
-        <h2>More in {category.label}</h2>
+        <h2>Related tools</h2>
         <ul>
           {others.map((t) => (
             <li><a href={`/tools/${t.type}/`}><span class="tool-more-icon" aria-hidden="true"><Fragment set:html={toolIcon(t, 32)} /></span>{t.name}</a></li>
@@ -44,12 +47,10 @@ const description = tool.description.length + suffix.length <= 170 ? tool.descri
 <style>
   .tool-page { max-width: 1000px; }
   .tool-picture { display: block; width: 100%; height: auto; aspect-ratio: 960 / 600; border-radius: var(--r); border: 1px solid var(--border); background: var(--cloud); }
-  .tool-big-icon { display: grid; place-items: center; color: var(--ink); background: var(--surface); aspect-ratio: 960 / 320; }
-  .tool-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 26px 0 10px; }
-  .tool-note { text-align: center; color: var(--muted); font-size: 15px; }
-  .tool-note a { color: var(--signal-ink); text-decoration: underline; text-underline-offset: 2px; }
-  .tool-more { margin-top: 48px; }
-  .tool-more h2 { font-family: var(--font-head); font-weight: 500; font-size: 24px; letter-spacing: -0.02em; margin-bottom: 14px; }
+  .tool-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: -10px 0 28px; }
+  .tool-idea { margin-top: 24px; font-size: 17px; line-height: 1.55; }
+  .tool-more { margin-top: 36px; }
+  .tool-idea h2, .tool-more h2 { font-family: var(--font-head); font-weight: 500; font-size: 24px; letter-spacing: -0.02em; margin-bottom: 14px; }
   .tool-more ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
   .tool-more a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); color: var(--ink); text-decoration: none; font-size: 15px; }
   .tool-more a:hover { border-color: var(--border-strong); }

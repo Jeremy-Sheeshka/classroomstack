@@ -67,7 +67,7 @@ const CoinFlipWidget = lazy(() => import('./components/widgets/CoinFlipWidget.vu
 
 ## 4. Give it an icon
 
-Icons are drawn in one sketch style in `apps/web/src/icons.js` (`'Coin': '<circle … class="sketch"/>'`), with the drawing's bounds in `apps/web/src/iconBoxes.js`.
+Add a drawing to `toolIcons` in `apps/web/src/toolIcons.js` under the icon name you chose in the catalogue. A coin might start with `Coin: circle(12, 12, 9, gold) + circle(12, 12, 6)`. Keep strokes inside the 24 × 24 grid. Use the inherited ink colour for the outline and one of the file’s fill colours for emphasis. Check it at 22 px in All tools and in white on the site’s tiles. The older interface icons still use `icons.js` and `iconBoxes.js` for measured bounds.
 
 ## 5. Offer it
 

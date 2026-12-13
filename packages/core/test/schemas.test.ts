@@ -48,7 +48,7 @@ describe('schemas', () => {
 
   it('gives settings sensible Canadian defaults', () => {
     const s = SettingsSchema.parse({ ...meta, id: 'settings' });
-    expect(s.prefs).toEqual({ locale: 'en-CA', sounds: true, reducedMotion: 'system', timeFormat: '12h', weekStart: 1, tips: true, dock: null });
+    expect(s.prefs).toEqual({ locale: 'en-CA', sounds: true, reducedMotion: 'system', timeFormat: '12h', weekStart: 1, tips: true, compactTools: false, dock: null });
     expect(s.backupSnoozedUntil).toBeNull();
     expect(s.onboardingDone).toBe(false);
   });

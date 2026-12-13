@@ -1,12 +1,12 @@
-import { CLASSROOM_TOOLS, CLASSROOM_GROUPS, TOOL_CATEGORIES } from '@classroomstack/catalog';
+import { CLASSROOM_TOOLS, CLASSROOM_GROUPS } from '@classroomstack/catalog';
 import { icon } from '../../web/src/icons.js';
 
 /** Where the app lives. The public browser app can be used without an account. */
 export const APP = 'https://app.classroomstack.com/';
 export const SIGN_IN = APP + '?signin';
-/** The two ways into the app, with the same words wherever the site offers them: the tools, for someone new,
- *  is the main button; a teacher's own lessons are at the top right. */
-export const OPEN_TOOLS = { href: APP, label: 'Open classroom tools' };
+/** Explicit destinations also work when a teacher has customized their home screen. */
+export const OPEN_TOOLS = { href: APP + '?tools', label: 'Open classroom tools' };
+export const BUILD_STACK = { href: APP + '?workspace&build', label: 'Build a stack' };
 export const OPEN_STACKS = { href: APP + '?workspace', label: 'Open my stacks' };
 /** Where schools and questions go (owner action O16: hello@ still to be set up; until then, GitHub Issues). */
 export const CONTACT = 'https://github.com/Jeremy-Sheeshka/classroomstack/issues';
@@ -17,8 +17,6 @@ export const SOURCE = 'https://github.com/Jeremy-Sheeshka/classroomstack';
 export const HOSTED_ACCOUNTS = typeof process !== 'undefined' && process.env.HOSTED_ACCOUNTS === 'on';
 
 export const tools = CLASSROOM_TOOLS;
-export const categories = TOOL_CATEGORIES.filter(c => tools.some(t => t.category === c.id))
-  .map(c => ({ ...c, tools: tools.filter(t => t.category === c.id) }));
 export const toolIcon = (t, size = 40) => icon(t.icon, size);
 /** Each tool's colour on the website's tiles, the same wherever it shows: the hero's tools keep the hero's colours
  *  and its cards' (scripts/check-site.mjs compares them), and the closing rings never put two of a colour side by side. */

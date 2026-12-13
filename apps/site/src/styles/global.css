@@ -176,11 +176,10 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
   background: var(--ink-strong); color: #fff; border-radius: 999px;
 }
 .nav-cta:hover{ background: #262626; }
-/* On scroll: logo + title (left) and Sign in / Start free (right) fade away;
-   the centred menu stays. Nav gets a slightly stronger scrim so it stays legible. */
-.site-nav.scrolled .brand,
-.site-nav.scrolled .nav-actions{ opacity: 0; transform: translateY(-6px); pointer-events: none; }
-.site-nav.scrolled .nav-links{ background: rgba(17,17,17,0.06); box-shadow: 0 1px 2px rgba(17,17,17,0.05), 0 8px 28px rgba(17,17,17,0.10); }
+/* Keep the centre links readable as icons move underneath. Reveal side links on keyboard focus. */
+.site-nav.scrolled .brand:not(:focus-within),
+.site-nav.scrolled .nav-actions:not(:focus-within){ opacity: 0; transform: translateY(-6px); pointer-events: none; }
+.site-nav.scrolled .nav-links, .site-nav.scrolled .nav-toggle{ background: var(--cloud); box-shadow: 0 1px 2px rgba(17,17,17,0.05), 0 8px 28px rgba(17,17,17,0.10); }
 .nav-toggle{
   display: none; background: rgba(17,17,17,0.05); border: none;
   border-radius: 999px; width: 40px; height: 40px; cursor: pointer; color: var(--ink);
@@ -585,7 +584,7 @@ h3{ font-size: 20px; letter-spacing: -0.01em; }
   .nav-toggle{ display: grid; place-items: center; flex: 0 0 44px; height: 44px; }
   .nav-inner.open{ flex-wrap: wrap; height: auto; padding: 12px 0; }
   .site-nav.menu-open{ background: var(--bg); box-shadow: 0 12px 32px rgba(17,17,17,0.10); }
-  .site-nav.menu-open .brand, .site-nav.menu-open .nav-actions{ opacity: 1; transform: none; pointer-events: auto; }
+  .site-nav.scrolled.menu-open .brand, .site-nav.scrolled.menu-open .nav-actions{ opacity: 1; transform: none; pointer-events: auto; }
   .nav-inner.open .nav-links{
     order: 3;
     position: static; left: auto; transform: none;

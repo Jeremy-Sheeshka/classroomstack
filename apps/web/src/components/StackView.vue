@@ -11,7 +11,8 @@ import { linkName, rememberScreen, showOnScreen, widgetFor } from '../data/place
 import { repo } from '../data/repo.js';
 import { act, actWithUndo, toast } from '../data/status.js';
 import { whenSaved } from '../data/widgetData.js';
-import { BOARD } from '@classroomstack/core';
+import { screenRect } from '../kit/stackBuilder.js';
+import { BOARD, createRepo } from '@classroomstack/core';
 import { pickFile, ui } from '../data/ui.js';
 import { t, tx } from '../kit/i18n.js';
 import { findKeys } from '../kit/keys.js';
@@ -30,16 +31,19 @@ const props = defineProps({
   stackId: String,
   presenting: { type: Boolean, default: false },
   projector: { type: Boolean, default: false }, // this window is a presenter-view projector
-  prevId: { type: String, default: null },
-  nextId: { type: String, default: null },
   focus: { type: Object, default: null }, // { screenId, widgetId } to jump to (from Quick find)
 });
-const emit = defineEmits(['back', 'present', 'exit-present', 'navigate', 'stats']);
+const emit = defineEmits(['back', 'present', 'exit-present', 'navigate', 'stats', 'teach']);
 
 const board = useBoard(toRef(props, 'stackId'));
 const { screens, currentScreenId, visibleWidgets } = board;
-watch(() => board.currentScreen.value?.id, (id) => {
-  if (id && !props.projector) rememberScreen(props.stackId, id);
+watch(() => board.currentScreen.value?.id, (id, previous) => {
+  if (!id || props.projector) return;
+  rememberScreen(props.stackId, id);
+  const signedIn = account.status === 'signed-in';
+  // Sessions remember their own place even without an account.
+  const bookmark = signedIn || board.stack.value?.lessonId;
+  if (!previous || bookmark) act(null, () => repo.stacks.markOpened(props.stackId, bookmark ? id : undefined));
 });
 // for tools that go to another screen of this stack (Link's "go to a screen")
 provide('stackScreens', { screens, current: currentScreenId, go: (id) => { if (screens.value.some((x) => x.id === id)) currentScreenId.value = id; } });
@@ -202,14 +206,27 @@ watch(() => props.stackId, async () => { try { toolUse.value = await repo.widget
 async function addResource() {
   const stack = board.stack.value, screen = board.currentScreen.value;
   if (!stack || !screen || locked.value) return;
-  const file = await pickFile({ kinds: ['image', 'pdf', 'audio', 'video', 'link'], title: t('stack.resourceFor', { screen: screen.title }) });
-  if (file) await showOnScreen(file, { stack, screen });
+  const file = await pickFile({ kinds: ['image', 'pdf', 'audio', 'video', 'link'], camera: true, title: t('stack.resourceFor', { screen: screen.title }) });
+  if (file?.camera) {
+    if (!locked.value && board.currentScreen.value?.id === screen.id) await board.addWidget('webcam');
+  } else if (file) await showOnScreen(file, { stack, screen });
 }
 function addFromWidget(def) { board.addWidget(def.type, { w: def.w, h: def.h, data: def.data }); }
 const presentTypes = computed(() => [...new Set(visibleWidgets.value.map((w) => w.type))]);
 
 // ---- presenting: controls and cursor fade away when the mouse is still
 const controlsVisible = ref(true);
+const currentIndex = computed(() => screens.value.findIndex(s => s.id === currentScreenId.value));
+const jumpDialog = ref(null);
+function chooseScreen() {
+  jumpDialog.value.showModal();
+  jumpDialog.value.querySelector('[aria-current]')?.focus();
+}
+function jump(id) {
+  jumpDialog.value.close();
+  currentScreenId.value = id;
+  wake();
+}
 let idleTimer = null;
 let barFrame = 0;
 function wake() {
@@ -219,14 +236,14 @@ function wake() {
   clearTimeout(idleTimer);
   idleTimer = setTimeout(() => { if (props.presenting) controlsVisible.value = false; }, 2500);
 }
-watch(() => props.presenting, (p) => { if (p) wake(); else { clearTimeout(idleTimer); controlsVisible.value = true; } });
+watch(() => props.presenting, (p) => { if (p) wake(); else { clearTimeout(idleTimer); controlsVisible.value = true; } }, { immediate: true });
 onUnmounted(() => { clearTimeout(idleTimer); cancelAnimationFrame(barFrame); });
 
 // The buttons go to the first corner with nothing under them (top right, top left, then bottom right and
 // bottom left, beside the screen arrows), so they never cover a tool's own buttons, the arrows, or a
 // presentation overlay (timer or music controls); with none free, the least
 // covered one.
-const BAR_SPOTS = [{ top: 16, right: 20 }, { top: 16, left: 20 }, { bottom: 30, right: 76 }, { bottom: 30, left: 76 }];
+const BAR_SPOTS = [{ top: 16, right: 20 }, { top: 16, left: 20 }, { bottom: 22, right: 84 }, { bottom: 22, left: 84 }];
 const rootEl = ref(null);
 const barEl = ref(null);
 const barSpot = ref(0);
@@ -295,11 +312,12 @@ function spotWheel(e) { if (!spot.value || props.projector) return; e.preventDef
 const typing = (e) => e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
 // While the pen is out, Escape puts it away and Ctrl+Z takes back ink (before the app's own undo hears it).
 function onInkKey(e) {
-  if (!annotating.value || typing(e)) return;
+  if (!annotating.value || typing(e) || jumpDialog.value?.open) return;
   if (e.key === 'Escape') { toggleAnnotate(); e.preventDefault(); e.stopPropagation(); }
   else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { undoInk(); e.preventDefault(); e.stopPropagation(); }
 }
 function onKey(e) {
+  if (locked.value || props.projector || e.defaultPrevented || typing(e)) return;
   // D takes out the pen (and puts it away), editing or presenting
   if (e.key.toLowerCase() === 'd' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e) && !props.projector && !locked.value) { toggleAnnotate(); return; }
   // B rings the attention chime, editing or presenting
@@ -309,12 +327,12 @@ function onKey(e) {
     if (e.key.toLowerCase() === 'l' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e) && !props.projector) { toggleSpot(); return; }
     if (spot.value && (e.key === '+' || e.key === '=')) { spotSize(40); return; }
     if (spot.value && (e.key === '-' || e.key === '_')) { spotSize(-40); return; }
-    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { if (!board.goToScreen(1) && props.nextId) emit('navigate', props.nextId); e.preventDefault(); }
-    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { if (!board.goToScreen(-1) && props.prevId) emit('navigate', props.prevId); e.preventDefault(); }
+    // Keep native keyboard activation and never advance into another lesson.
+    if (e.key === ' ' && e.target.closest?.('button, [role="button"], [role="checkbox"], a')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { board.goToScreen(1); e.preventDefault(); wake(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { board.goToScreen(-1); e.preventDefault(); wake(); }
     return;
   }
-  if (locked.value) return; // a locked screen ignores edits from the keyboard too
-  if (typing(e)) return;
   if (placingId.value && e.key === 'Escape') { placingId.value = null; return; }
   const w = board.widgets.value.find((x) => x.id === selectedId.value);
   if (!w) return;
@@ -335,6 +353,9 @@ let nudgeTimer = null;
 // each time, from its centre, and kept on the board.
 function resizeBy(w, factor) {
   if (!w || w.locked) return;
+  // The toolbar moves with a resized widget. Keep it available for the
+  // next tap even when the previous button has moved out from the pointer.
+  selectedId.value = w.id;
   const nw = Math.round(Math.min(BOARD.w, Math.max(120, w.w * factor)));
   const nh = Math.round(Math.min(BOARD.h, Math.max(80, w.h * factor)));
   w.x = Math.round(Math.min(BOARD.w - nw, Math.max(0, w.x - (nw - w.w) / 2)));
@@ -631,6 +652,21 @@ function finishScreenMenu() {
   screenMenuFor.value = null;
   screenMenuButton?.focus();
 }
+// Keep deliberate overlays, shared tools and locked placements intact.
+const canArrange = computed(() => {
+  const tools = visibleWidgets.value;
+  return tools.length > 0 && tools.length <= 4 && tools.every(w =>
+    !w.locked && !w.rotation && w.screenId === currentScreenId.value && !isClear(w));
+});
+function arrange() {
+  finishScreenMenu();
+  if (!canArrange.value) return;
+  const items = [...visibleWidgets.value].sort((a, b) => a.x - b.x || a.y - b.y);
+  actWithUndo(t('stack.arrange'), () => repo.store.transaction(async tx => {
+    const { widgets } = createRepo(tx);
+    for (const [i, w] of items.entries()) await widgets.place(w.id, screenRect(w.type, i, items.length));
+  }), t('stack.arranged'));
+}
 function renameActiveScreen(screen) {
   finishScreenMenu();
   const name = window.prompt(t('undo.renameScreen'), screen.title);
@@ -724,6 +760,7 @@ watchEffect(() => {
       <button ref="stackMenuButton" class="tab-more bar-more" :aria-label="t('stack.options')" :aria-expanded="stackMenu" @click="stackMenu = !stackMenu; screenMenuFor = null">⋯</button>
       <div v-if="stackMenu" class="tab-menu stack-menu" @click.stop>
         <button @click="renameStack">{{ t('stack.rename') }}</button>
+        <button @click="stackMenu = false; emit('teach')">{{ t('session.teach') }}</button>
         <button @click="duplicateStack">{{ t('stack.duplicate') }}</button>
         <button @click="saveAsTemplate">{{ t('stack.saveTemplate') }}</button>
         <button @click="togglePin">{{ board.stack.value && board.stack.value.pinned ? t('stack.unpin') : t('stack.pin') }}</button>
@@ -749,6 +786,7 @@ watchEffect(() => {
           <button :disabled="screenMenuScreen.id === screens[0].id" @click="moveActiveScreen(screenMenuScreen, -1)">{{ t('stack.moveEarlier') }}</button>
           <button :disabled="screenMenuScreen.id === screens[screens.length - 1].id" @click="moveActiveScreen(screenMenuScreen, 1)">{{ t('stack.moveLater') }}</button>
         </template>
+        <button v-if="canArrange" @click="arrange">{{ t('stack.arrange') }}</button>
         <button @click="board.duplicateScreen(screenMenuScreen); screenMenuFor = null">{{ t('stack.duplicateScreen') }}</button>
         <button :disabled="screens.length <= 1" @click="confirmDeleteScreen(screenMenuScreen)">{{ t('stack.deleteScreen') }}</button>
       </div>
@@ -842,10 +880,23 @@ watchEffect(() => {
       <button class="ann-btn" @click="clearAnnotations">{{ t('stack.clear') }}</button>
       <button class="ann-btn done" @click="toggleAnnotate">{{ t('stack.done') }}</button>
     </div>
-    <button v-if="prevId || (presenting && screens.findIndex((s) => s.id === currentScreenId) > 0)" class="nav-arrow prev" :title="t('stack.previous')" :aria-label="t('stack.previousScreen')" @click="board.goToScreen(-1) || $emit('navigate', prevId)">&#8592;</button>
-    <button v-if="nextId || (presenting && screens.findIndex((s) => s.id === currentScreenId) < screens.length - 1)" class="nav-arrow next" :title="t('stack.next')" :aria-label="t('stack.nextScreen')" @click="board.goToScreen(1) || $emit('navigate', nextId)">&#8594;</button>
-    <!-- one row, so the buttons never overlap, however long their words (French) -->
-    <div v-if="presenting && !projector" ref="barEl" class="present-bar" :style="barStyle">
+    <template v-if="presenting && !projector && !locked && screens.length > 1">
+      <button v-if="currentIndex > 0" class="nav-arrow prev" :aria-label="t('stack.previousScreen')" @click="board.goToScreen(-1)">←</button>
+      <button v-if="currentIndex < screens.length - 1" class="nav-arrow next" :aria-label="t('stack.nextScreen')" @click="board.goToScreen(1)">→</button>
+      <dialog ref="jumpDialog" class="screen-picker" :aria-label="t('stack.screens')" @keydown.stop @close="wake">
+        <header>
+          <strong>{{ t('stack.screens') }}</strong>
+          <button class="btn-ghost" @click="jumpDialog.close()">{{ t('builder.cancel') }}</button>
+        </header>
+        <button v-for="(s, i) in screens" :key="s.id" :aria-current="currentScreenId === s.id ? 'page' : undefined" @click="jump(s.id)">
+          <b>{{ i + 1 }}</b>{{ s.title || t('stack.screenPlaceholder') }}
+        </button>
+      </dialog>
+    </template>
+    <div v-if="presenting && !projector && !locked" ref="barEl" class="present-bar" :style="barStyle">
+      <button v-if="screens.length > 1" class="present-btn jump-btn" :aria-label="t('stack.jump', { n: currentIndex + 1, total: screens.length })" aria-haspopup="dialog" @click="chooseScreen">
+        {{ currentIndex + 1 }} / {{ screens.length }} <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="m2 5 5 5 5-5" stroke="currentColor" fill="none" stroke-width="2"/></svg>
+      </button>
       <button class="present-btn draw-btn" :aria-pressed="annotating" @click="toggleAnnotate">{{ t('stack.ink.draw') }}</button>
       <button class="present-btn spot-btn" :aria-pressed="spot != null" :title="t('stack.spotlightHelp')" @click="toggleSpot">{{ t('stack.spotlight') }}</button>
       <button class="present-btn shade-btn" :aria-pressed="shade != null" :title="t('stack.shadeHelp')" @click="toggleShade">{{ t('stack.shade') }}</button>
@@ -856,13 +907,14 @@ watchEffect(() => {
 </template>
 
 <style scoped>
-.stack-top { position: absolute; top: 12px; left: 16px; right: 16px; z-index: 12; display: flex; align-items: center; gap: 12px; pointer-events: none; }
+.stack-top { position: absolute; top: 8px; left: 16px; right: 16px; z-index: 12; display: flex; align-items: center; gap: 12px; pointer-events: none; }
 .stack-top > * { pointer-events: auto; }
 .stack-bar { position: relative; display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; max-width: 34%; }
 .stack-bar.renaming { max-width: 52%; } /* room to see the whole name while it's being typed */
 .tabs-slot { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; pointer-events: none; }
 .stack-actions { flex: none; display: flex; align-items: center; gap: 8px; }
 .top-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font-weight: 600; font-size: 13px; white-space: nowrap; }
+.top-btn, .back-btn, .find-btn { min-height: 42px; }
 .top-btn.present { background: var(--signal); color: #fff; box-shadow: var(--shadow-md); }
 .top-btn.present:hover { background: var(--signal-ink); }
 .top-btn.annotate { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
@@ -878,14 +930,14 @@ watchEffect(() => {
 .stack-name { font: 700 14px/1.2 var(--font-head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .stack-name-input { font: 700 14px/1.2 var(--font-head); color: inherit; background: var(--surface); border: 1px solid var(--signal); border-radius: 6px; padding: 4px 8px; flex: 0 1 auto; min-width: 6ch; outline: none; }
 .bar-more { width: 30px; height: 30px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-size: 16px; }
-.stack-menu { position: absolute; top: 40px; left: 0; }
+.stack-menu { position: absolute; top: 46px; left: 0; }
 .tab-menu .danger { color: var(--red-ink); }
 .stack-tabs { pointer-events: auto; max-width: 100%; min-width: 0; display: flex; align-items: center; gap: 3px; background: rgba(255,255,255,.88); backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 999px; padding: 4px; box-shadow: var(--shadow-sm); }
 .tabs-scroll { min-width: 0; display: flex; align-items: center; gap: 3px; border-radius: 999px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
 .tabs-scroll.more-right { mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
 .tabs-scroll.more-left { mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent); }
 .tabs-scroll.more-left.more-right { mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
-.stack-tab { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; border: none; background: transparent; white-space: nowrap; transition: background .15s, color .15s; }
+.stack-tab { min-height: 36px; position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; border: none; background: transparent; white-space: nowrap; transition: background .15s, color .15s; }
 .stack-tab:hover { background: var(--cloud); color: var(--ink); }
 .stack-tab.active { background: var(--signal); color: #fff; }
 .stack-tab .n { min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--cloud); color: var(--muted); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; display: grid; place-items: center; }
@@ -893,9 +945,9 @@ watchEffect(() => {
 .stack-tab:has(.n:focus-visible) { outline: 2px solid var(--ink); outline-offset: -2px; }
 .stack-tab.add { flex: none; min-width: 40px; min-height: 32px; gap: 5px; color: var(--muted); }
 .stack-tab.add:hover { background: var(--lavender); color: var(--signal-ink); }
-.tab-more { color: inherit; padding: 0 2px; font-size: 14px; line-height: 1; }
-.tab-menu { position: fixed; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-lg); padding: 4px; display: flex; flex-direction: column; z-index: 60; color: var(--ink); }
-.tab-menu button { text-align: left; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; }
+.tab-more { min-width: 30px; color: inherit; padding: 0 2px; font-size: 14px; line-height: 1; }
+.tab-menu { max-height: calc(100dvh - 78px); overflow-y: auto; position: fixed; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-lg); padding: 4px; display: flex; flex-direction: column; z-index: 60; color: var(--ink); }
+.tab-menu button { min-height: 42px; text-align: left; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; }
 .tab-menu button:hover:not(:disabled) { background: var(--cloud); }
 .tab-menu button:disabled { color: var(--faint); }
 .stack-canvas { position: absolute; inset: 56px 0 84px 0; overflow: hidden; }
@@ -917,17 +969,23 @@ watchEffect(() => {
 .wt-btn { width: 34px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: var(--muted); font-size: 17px; }
 .wt-btn:hover { color: var(--ink); }
 .settings-float { position: absolute; top: 62px; right: 20px; z-index: 50; }
-.present-bar { position: absolute; z-index: 40; display: flex; gap: 8px; pointer-events: none; } /* its corner: barStyle */
+.screen-picker { width: min(480px, 92vw); max-height: 78dvh; margin: auto; border-radius: 16px; border: none; padding: 0 16px 16px; color: var(--ink); background: var(--paper); box-shadow: var(--shadow-lg); overscroll-behavior: contain; scroll-padding-top: 80px; }
+.screen-picker::backdrop { background: rgba(15,21,38,.42); }
+.screen-picker header { background: var(--paper); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; padding: 12px 0; font-size: 20px; }
+.screen-picker button { min-height: 44px; }
+.screen-picker > button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; font: 600 17px/1.3 var(--font-head); text-align: left; padding: 8px; border-radius: 9px; overflow-wrap: anywhere; }
+.screen-picker b { min-width: 2em; color: var(--signal-ink); }
+.screen-picker > button[aria-current], .screen-picker > button:hover { background: var(--signal-soft); }
+.present-bar { max-width: calc(100% - 40px); flex-wrap: wrap; position: absolute; z-index: 40; display: flex; gap: 8px; pointer-events: none; } /* its corner: barStyle */
 .present-bar > * { pointer-events: auto; } /* taps between the buttons, or on them faded away, reach the board */
 .present-btn.corner { position: absolute; top: 16px; right: 20px; z-index: 40; }
-.present-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--signal); color: #fff; font-weight: 600; font-size: 13px; box-shadow: var(--shadow-md); }
+.present-btn { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--signal); color: #fff; font-weight: 600; font-size: 13px; box-shadow: var(--shadow-md); }
 .present-btn:hover { background: var(--signal-ink); }
 .present-btn.exit { background: rgba(19,23,34,.86); } /* fully legible while shown; it fades away when the mouse is idle */
-.present-btn.shade-btn { background: rgba(19,23,34,.62); }
-.present-btn.draw-btn { background: rgba(19,23,34,.62); }
+.present-btn:is(.jump-btn,.shade-btn,.draw-btn,.spot-btn) { background: rgba(19,23,34,.8); }
 .present-btn.draw-btn[aria-pressed="true"] { background: var(--signal); }
 .present-btn.shade-btn[aria-pressed='true'] { background: var(--signal); }
-.present-btn.spot-btn { background: rgba(19,23,34,.62); }
+
 .present-btn.spot-btn[aria-pressed='true'] { background: var(--signal); }
 .spotlight { position: absolute; inset: 0; z-index: 899; pointer-events: none; }
 .shade { position: absolute; left: 0; right: 0; bottom: 0; z-index: 900; background: repeating-linear-gradient(180deg, #2a2f38 0 34px, #262b33 34px 36px); box-shadow: 0 -6px 18px rgba(0,0,0,.35); }
@@ -935,14 +993,17 @@ watchEffect(() => {
 .shade-grip span { width: 120px; height: 14px; border-radius: 999px; background: #e8e3d8; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
 .shade-grip:focus-visible span { outline: 3px solid var(--signal); outline-offset: 3px; }
 .present-btn.exit:hover { opacity: 1; }
-.nav-arrow { position: absolute; bottom: 24px; width: 44px; height: 44px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-md); color: var(--ink); font-size: 18px; display: grid; place-items: center; z-index: 30; }
+.nav-arrow { position: absolute; bottom: 12px; width: 52px; height: 52px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-md); color: var(--ink); font-size: 18px; display: grid; place-items: center; z-index: 30; }
 .nav-arrow:hover { background: var(--lavender); }
 .nav-arrow.prev { left: 20px; }
 .nav-arrow.next { right: 20px; }
-.presenting .nav-arrow { opacity: .35; }
+.presenting .nav-arrow { background: rgba(19,23,34,.8); color: white; font-size: 24px; }
 .presenting .nav-arrow:hover { opacity: 1; }
 .presenting .nav-arrow, .presenting .present-btn { transition: opacity .4s; }
-.idle .nav-arrow, .idle .present-btn { opacity: 0 !important; pointer-events: none; }
+.idle .nav-arrow:not(:focus-visible), .idle .present-btn:not(:focus-visible) { opacity: 0; pointer-events: none; }
+@media (any-pointer: coarse) {
+  .idle .nav-arrow:not(:focus-visible) { opacity: .82; pointer-events: auto; }
+}
 .idle { cursor: none; }
 /* the ink: what's drawn sits over every tool (and lets taps through); the pen's layer catches the pen */
 .ink-base { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1999; pointer-events: none; }

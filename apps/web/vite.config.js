@@ -57,7 +57,7 @@ export default defineConfig({
       manifest: {
         name: 'Classroom Stack',
         short_name: 'Classroom Stack',
-        description: 'Classroom tools for bingo, telling time, finding words and tracking participation.',
+        description: 'Build, present and reuse lessons with classroom tools and your own files.',
         lang: 'en-CA',
         start_url: '/',
         scope: '/',

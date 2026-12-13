@@ -1,0 +1,35 @@
+---
+// Keep the detailed instructions and release history in the repository’s Markdown.
+// Preserve the heading IDs so existing links still point to the right section.
+import { SOURCE } from '../site.js';
+const { document: guide, visible = 1 } = Astro.props;
+const html = (await guide.compiledContent())
+  .replace(/<h1[^>]*>[\s\S]*?<\/h1>/, '')
+  .replace(/href="([\w-]+\.md)/g, `href="${SOURCE}/blob/main/docs/$1`);
+const sections = html.split(/(?=<h2\b)/);
+const intro = sections[0].startsWith('<h2') ? '' : sections.shift();
+---
+<article class="prose">
+  <Fragment set:html={intro} />
+  {sections.map((section, index) => {
+    const heading = section.match(/^<h2 id="([^"]+)">([\s\S]*?)<\/h2>/);
+    if (index < visible || !heading) return <Fragment set:html={section} />;
+    return (
+      <details id={heading[1]}>
+        <summary set:html={heading[2]} />
+        <Fragment set:html={section.slice(heading[0].length)} />
+      </details>
+    );
+  })}
+</article>
+<script>
+  function openSection() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  }
+  openSection();
+  window.addEventListener('hashchange', openSection);
+</script>
+<style>
+  details { scroll-margin-top: 90px; }
+</style>

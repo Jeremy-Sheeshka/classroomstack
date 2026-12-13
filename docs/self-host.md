@@ -1,15 +1,13 @@
 # Self-hosting Classroom Stack
 
-You can run Classroom Stack on your own server, for yourself or a whole school. It's the same app as classroomstack.com, with accounts and sync.
+One installation includes all the tools, teacher accounts, lesson sharing and live activities. You choose where to store files and backups. Teachers can still work in their browser without signing in.
 
-- **Full toolset:** one installation includes all classroom and collaboration features.
-- **Storage:** you choose the server and backup locations. Teachers can download, sync or deliberately share their own work.
-- **No account required:** anyone can still use the app in their own browser without signing in. Their work then stays in that browser.
+To continue on another computer, sign in to the same server on both devices. Wait for **Synced** before switching, then open **My stacks → Continue where you left off**. Upload files from linked folders to the Library if you need them on both devices.
 
 ## What you need
 
-- **A server:** any computer or small server running Linux, with about 1 GB of memory and Docker with Compose.
-- **A domain name:** an address such as `classroom.myschool.ca`, pointing at that server. Ports 80 and 443 must be open to it.
+- A Linux computer with about 1 GB of memory and Docker with Compose.
+- A domain such as `classroom.myschool.ca` pointing at the server, with ports 80 and 443 open.
 
 HTTPS is required. Browsers only allow linked folders and the offline copy on secure pages. The included Caddy setup gets and renews the certificate for you.
 
@@ -44,7 +42,7 @@ To skip that step, put `ADMIN_EMAIL=you@myschool.ca` and `ADMIN_PASSWORD=...` in
 
 ## Student information
 
-Class lists, attendance and behaviour notes stay on each teacher's own computer by default. They don't go to the server.
+By default, class lists, attendance and behaviour notes stay on the teacher’s computer. Text, drawings and uploaded files can still contain student information. Check them before syncing or sharing.
 
 A teacher can choose to keep one class's student information in their account, under **My class → Keep class lists, attendance and behaviour notes on this computer**. When a teacher turns that back on, the server deletes that class's student information straight away.
 
@@ -57,7 +55,7 @@ Set these in `.env`, or in `docker-compose.yml`:
 | Setting | Default | What it does |
 |---|---|---|
 | `DOMAIN` | (required) | The address teachers use. Caddy gets its HTTPS certificate. |
-| `ADMIN_EXPORT` | Defaults to off. Enable only if an administrator should hand over another teacher’s workspace. Teachers can export their own. |
+| `ADMIN_EXPORT` | Off | Enable only if an administrator should hand over another teacher’s workspace. Teachers can export their own. |
 | `AUTH_MODE` | `single` | `single`: one owner. `multi`: teachers make their own accounts. |
 | `SIGNUP_DOMAINS` | (anyone) | Multi mode: the email domains that can make an account. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | (none) | Single mode: make the owner account at start (password at least 12 characters). |
@@ -96,7 +94,7 @@ sign-in, and for each one:
 
 - **Reset password:** a temporary password, shown once. They choose their own at the next sign-in.
 - **Sign out everywhere.**
-- **Download their work:** a backup file of the whole account, for whoever takes over the class. It
+- **Download their work** (when `ADMIN_EXPORT` is enabled) provides an account backup for whoever takes over the class. It
   opens in any browser, or on another server.
 - **Turn off:** for a teacher who has left. They can't sign in, and their work stays until you download or
   delete it.

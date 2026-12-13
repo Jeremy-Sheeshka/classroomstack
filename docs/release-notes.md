@@ -1,5 +1,15 @@
 # What's new
 
+## In this build
+
+- **Start a lesson.** Choose one of six editable starters, or build your own screen by screen. Put two tools side by side and use **Fit tools to screen** to tidy up.
+- **Teach again.** Make a copy for another class, choose what starts fresh and return to earlier sessions from the same lesson.
+- **Find a tool.** Search, switch to Compact view or keep up to eight favourites in My stacks. Games for a quick break have their own group.
+- **Grow a tree.** Set a shared goal, adjust the time between taps and keep separate class forests.
+- **Rotate stations.** Start with numbered groups or use a class list.
+- **Show a book.** Choose **Add resource → Document camera** and turn it on when you’re ready.
+- **Use two computers.** On a server with teacher accounts, sync or share your last stack from My stacks. Wait for **Synced** before switching computers.
+
 ## Every tool with its own icon, and links that open the newest version · December 11, 2026
 
 - **Links to new tools open the new version.** After an update, a link to a tool added since your browser saved the app (the website's Open it buttons) opens the new version straight away. Before, it opened the saved copy, which didn't have that tool yet, so nothing appeared until you pressed Update or reloaded.

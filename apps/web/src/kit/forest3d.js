@@ -342,7 +342,8 @@ export function createForest(canvas, { calm = false, focus = false, place = () =
     else if (sameFront && head.stage > frontTree.stage && !calm) {
       // watered: rain on it, then it grows into its new size
       frontTree.stage = head.stage;
-      growth = { from: shownStage, to: head.stage, start: performance.now() + 700 };
+      const duration = head.growthMs || GROW_MS;
+      growth = { from: shownStage, to: head.stage, start: performance.now() + Math.min(700, duration * .2), duration };
       water();
     } else {
       frontTree = { id: head.id, seed: head.seed, stage: head.stage, spot: spots[0] };
@@ -441,7 +442,7 @@ export function createForest(canvas, { calm = false, focus = false, place = () =
     if (!started) started = now;
     const t = (now - started) / 1000;
     if (growth && now >= growth.start) {
-      const p = Math.min(1, (now - growth.start) / GROW_MS);
+      const p = Math.min(1, (now - growth.start) / growth.duration);
       // drawn again about fifteen times a second while it grows: plenty to look smooth, light on the computer
       if (p >= 1 || now - grew > 66) { grew = now; drawFront(growth.from + (growth.to - growth.from) * easeInOut(p)); }
       if (p >= 1) growth = null;

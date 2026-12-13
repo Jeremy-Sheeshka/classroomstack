@@ -38,8 +38,17 @@ function exists(path) {
 
 // Check the public directory and every direct-launch link against the reviewed catalogue.
 const directory = readFileSync(join(DIST, 'tools/index.html'), 'utf8');
+const ideas = readFileSync(join(DIST, 'compare/index.html'), 'utf8');
 for (const tool of tools) {
-  if (!exists(`/tools/${tool.type}/`)) fail('tools', `missing ${tool.name}`);
+  const url = `/tools/${tool.type}/`;
+  if (!exists(url)) {
+    fail('tools', `missing ${tool.name}`);
+    continue;
+  }
+  if (!ideas.includes(`href="${url}"`)) fail('compare', `missing idea for ${tool.name}`);
+  const detail = readFileSync(join(DIST, url, 'index.html'), 'utf8');
+  if (!detail.includes(`?add=${tool.type}"`)) fail(url, 'missing new stack link');
+  if (!onStack.has(tool.type) && !detail.includes(`?solo=${tool.type}"`)) fail(url, 'missing standalone link');
   if (!directory.includes(`?${onStack.has(tool.type) ? 'add' : 'solo'}=${tool.type}"`)) fail('tools', `missing direct launch for ${tool.name}`);
 }
 for (const match of directory.matchAll(/\?(?:solo|add)=([a-z0-9-]+)"/g)) {
@@ -66,6 +75,7 @@ for (const file of pages) {
 
   // Links, images and scripts.
   for (const [, attr, url] of html.matchAll(/\s(href|src)="([^"]*)"/g)) {
+    if (/^[\w-]+\.md(?:#|$)/.test(url)) fail(page, `repository link "${url}" will not resolve on the website`);
     if (url === '#' || url === '') fail(page, `a dead ${attr}="${url}"`);
     else if (url.startsWith('/') && !url.startsWith('//') && !exists(url)) fail(page, `${attr}="${url}" doesn't exist`);
     else if (url.startsWith('#') && url.length > 1 && !new RegExp(`id="${url.slice(1)}"`).test(html)) fail(page, `link to ${url}, which isn't on the page`);

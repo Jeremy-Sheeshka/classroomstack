@@ -1,6 +1,8 @@
 <script setup>
 import { readableDay } from '../kit/day.js';
-import { computed } from 'vue';
+import { computed, defineAsyncComponent, ref } from 'vue';
+import TeacherTools from './TeacherTools.vue';
+import { account, sync } from '../data/account.js';
 import WidgetIcon from './WidgetIcon.vue';
 import InlineEdit from './InlineEdit.vue';
 import { openClassListEditor } from '../kit/classList.js';
@@ -10,8 +12,15 @@ import BackupReminder from './BackupReminder.vue';
 import CardPreview from './CardPreview.vue';
 import { repo } from '../data/repo.js';
 import { useLive } from '../data/live.js';
+const ShareDialog = defineAsyncComponent(() => import('./ShareDialog.vue'));
+const share = ref(null);
+async function syncNow() { (await import('../data/sync.js')).runSync(); }
+const StackBuilder = defineAsyncComponent(() => import('./StackBuilder.vue'));
+const building = ref(new URLSearchParams(location.search).has('build') ? 'blank' : null);
+if (building.value) window.history.replaceState(window.history.state, '', location.pathname + '?workspace');
+
 const props = defineProps({ loaded: { type: Boolean, default: true }, stacks: { type: Array, default: () => [] }, classes: { type: Array, default: () => [] }, screenCounts: { type: Object, default: () => ({}) }, lastPlace: Object });
-const emit = defineEmits(['open', 'new', 'new-class', 'rename-class', 'rename-stack', 'rename-unit', 'move-stack', 'set-unit', 'set-notes', 'unit-notes', 'present']);
+const emit = defineEmits(['open', 'new', 'new-class', 'rename-class', 'rename-stack', 'rename-unit', 'move-stack', 'set-unit', 'set-notes', 'unit-notes', 'present', 'teach']);
 // A picture of each stack's first screen for its card.
 const previewsLive = useLive(() => repo.stacks.previews(), ['stacks', 'screens', 'widgets']);
 const previews = computed(() => previewsLive.value.value || {});
@@ -53,12 +62,37 @@ function editUnitNotes(folder, unit) { const n = window.prompt(t('home.unitNotes
         <p v-if="loaded && !stacks.length" class="first-lesson">{{ t('home.firstRunText') }}</p>
       </div>
       <div class="board-head-actions">
-        <a class="btn-ghost" href="/">{{ t('toolbox.back') }}</a>
+        <a class="back-to-tools btn-ghost" href="/?tools">{{ t('toolbox.back') }}</a>
+        <button class="btn-ghost" @click="building = 'blank'"><WidgetIcon name="Layout" :size="17" />{{ t('builder.build') }}</button>
         <button class="btn-ghost" @click="emit('new-class')"><WidgetIcon name="plus" :size="14" />{{ t('home.newClass') }}</button>
         <button v-if="loaded" class="btn-primary" @click="emit('new')"><WidgetIcon name="plus" :size="14" />{{ t('home.newStack') }}</button>
       </div>
     </div>
 
+    <ShareDialog v-if="share" :stack-id="share.id" :stack-title="share.title" @close="share = null" />
+    <StackBuilder v-if="building" :classes="classes" :sample="building === 'sample'" @open="id => emit('open', id)" @close="building = null" />
+    <section v-if="loaded && !stacks.length && !classes.length" class="walkthrough">
+      <h3>{{ t('builder.exampleTitle') }}</h3>
+      <ol>
+        <li v-for="(type, i) in ['fraction-strips', 'fraction-circles', 'timer']" :key="type">
+          <div class="sample-screen" aria-hidden="true">
+            <svg v-if="type === 'fraction-strips'" viewBox="0 0 200 100" stroke-width="2" stroke-linejoin="round">
+              <rect x="10" y="12" width="180" height="34" rx="4" stroke="#2B5CE6" fill="#DFE9FF"/>
+              <rect x="10" y="12" width="90" height="34" rx="4" stroke="#2B5CE6" fill="#2B5CE6"/>
+              <path d="M10 55H190V89H10Z M55 55V89 M100 55V89 M145 55V89" stroke="#12876A" fill="#D5F6E5"/>
+            </svg>
+            <svg v-else-if="type === 'fraction-circles'" viewBox="0 0 200 100" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M49 8A42 42 0 0 1 49 92Z" fill="#2B5CE6"/>
+              <circle cx="49" cy="50" r="42"/><circle cx="151" cy="50" r="42"/>
+              <path d="M151 8V92M109 50H193"/>
+            </svg>
+            <template v-else>02:00</template>
+          </div>
+          <span>{{ i + 1 }}</span> {{ t('builder.preview.' + type) }}
+        </li>
+      </ol>
+      <button class="btn-ghost" @click="building = 'sample'">{{ t('builder.try') }}</button>
+    </section>
     <BackupReminder />
 
     <section v-if="lastPlace" class="continue" :aria-label="t('home.continue')">
@@ -68,10 +102,17 @@ function editUnitNotes(folder, unit) { const n = window.prompt(t('home.unitNotes
         <span class="continue-meta">{{ lastPlace.screen.title }}<template v-if="lastPlace.stack.lastOpenedAt"> · {{ t('home.opened', { when: when(lastPlace.stack.lastOpenedAt) }) }}</template></span>
       </div>
       <div class="continue-actions">
+        <button class="btn-ghost" @click="emit('teach', lastPlace.stack)">{{ t('session.teach') }}</button>
         <button class="btn-ghost" @click="emit('open', lastPlace.stack.id, { screenId: lastPlace.screen.id })">{{ t('home.open') }}</button>
         <button class="btn-primary" @click="emit('present', lastPlace.stack.id, { screenId: lastPlace.screen.id })">{{ t('home.present') }}</button>
       </div>
     </section>
+    <TeacherTools v-if="loaded" :returning="!!stacks.length">
+      <template v-if="account.status === 'signed-in'">
+        <button class="btn-ghost" :disabled="sync.status === 'syncing' || !!sync.decision" @click="syncNow">{{ sync.status === 'syncing' ? t('account.status.syncing') : t('account.syncNow') }}</button>
+        <button v-if="lastPlace" class="btn-ghost" :title="lastPlace.stack.title" @click="share = lastPlace.stack">{{ t('desk.share') }}</button>
+      </template>
+    </TeacherTools>
     <div v-for="c in grouped.classes" :key="c.cls.id" class="class-section">
       <div class="class-head">
         <span class="class-dot" :style="{ background: c.cls.colour || 'var(--signal)' }"></span>
@@ -94,7 +135,7 @@ function editUnitNotes(folder, unit) { const n = window.prompt(t('home.unitNotes
             <button class="deck-thumb" :aria-label="t('home.openNamed', { name: d.title || t('home.untitled') })" :style="{ background: colorFor(i) }" @click.stop="emit('open', d.id)"><CardPreview :preview="previews[d.id] || null" /></button>
             <div class="deck-body">
               <h3><span v-if="d.pinned" class="pin" :title="t('home.pinned')" :aria-label="t('home.pinned')">📌</span><InlineEdit trigger="dblclick" :value="d.title || ''" :placeholder="t('home.untitled')" @save="(v) => emit('rename-stack', d, v)" /></h3>
-              <div class="meta">{{ readableDay(d.createdAt, { short: true }) }} · {{ t('home.screens', { n: screenCount(d) }) }}</div>
+              <div class="meta"><span v-if="d.lessonId">{{ t('session.tag') }} · </span>{{ readableDay(d.createdAt, { short: true }) }} · {{ t('home.screens', { n: screenCount(d) }) }}</div>
               <button class="unit-badge" @click.stop="setUnit(d)">{{ d.unit || t('home.addUnit') }}</button>
               <div class="deck-foot">
                 
@@ -124,7 +165,7 @@ function editUnitNotes(folder, unit) { const n = window.prompt(t('home.unitNotes
             <button class="deck-thumb" :aria-label="t('home.openNamed', { name: d.title || t('home.untitled') })" :style="{ background: colorFor(i) }" @click.stop="emit('open', d.id)"><CardPreview :preview="previews[d.id] || null" /></button>
             <div class="deck-body">
               <h3><span v-if="d.pinned" class="pin" :title="t('home.pinned')" :aria-label="t('home.pinned')">📌</span><InlineEdit trigger="dblclick" :value="d.title || ''" :placeholder="t('home.untitled')" @save="(v) => emit('rename-stack', d, v)" /></h3>
-              <div class="meta">{{ readableDay(d.createdAt, { short: true }) }} · {{ t('home.screens', { n: screenCount(d) }) }}</div>
+              <div class="meta"><span v-if="d.lessonId">{{ t('session.tag') }} · </span>{{ readableDay(d.createdAt, { short: true }) }} · {{ t('home.screens', { n: screenCount(d) }) }}</div>
               <button class="unit-badge" @click.stop="setUnit(d)">{{ d.unit || t('home.addUnit') }}</button>
               <div class="deck-foot">
                 
@@ -143,7 +184,23 @@ function editUnitNotes(folder, unit) { const n = window.prompt(t('home.unitNotes
 </template>
 
 <style scoped>
+.back-to-tools { display: none; }
+:global(.app.sidebar-hidden .back-to-tools) { display: inline-flex; }
+.walkthrough { max-width: 860px; margin-bottom: 20px; padding: 20px; background: var(--signal-soft); border-radius: 16px; }
+.walkthrough h3 { font: 700 19px/1.3 var(--font-head); }
+.walkthrough ol { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 16px 0; }
+.sample-screen { width: 100%; aspect-ratio: 2; display: grid; place-items: center; background: var(--surface); border-radius: 8px; margin-bottom: 10px; font: 800 clamp(26px, 4vw, 54px)/1 var(--font-head); letter-spacing: -.04em; }
+.sample-screen svg { width: 84%; }
+.walkthrough li { font-size: 14px; font-weight: 550; }
+.walkthrough span { display: inline-grid; place-content: center; width: 24px; height: 24px; margin-right: 3px; border-radius: 50%; background: var(--signal-ink); color: white; }
+.walkthrough button { min-height: 44px; color: var(--signal-ink); font-weight: 650; }
+@media (max-width: 650px) {
+  .walkthrough ol { grid-template-columns: 1fr; }
+  .sample-screen { display: none; }
+  .continue { flex-wrap: wrap; }
+}
 .first-lesson { max-width: 52ch; margin-top: 6px; color: var(--muted); line-height: 1.5; }
+.board-head-actions button { min-height: 44px; }
 .board-head-actions { flex: 0 1 auto; flex-wrap: wrap; max-width: 100%; }
 .continue { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; margin-bottom: 22px; border-radius: 16px; background: var(--signal-soft); border: 1px solid var(--line); }
 .continue-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -152,6 +209,10 @@ function editUnitNotes(folder, unit) { const n = window.prompt(t('home.unitNotes
 .continue-meta { font-size: 13px; color: var(--muted); }
 .deck-thumb { display: block; width: 100%; }
 .deck-thumb:focus-visible { outline-offset: -4px; }
-.continue-actions { display: flex; gap: 8px; flex: none; }
+.continue-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.continue-actions button { min-height: 44px; }
+.continue { flex-wrap: wrap; }
+.continue-text { flex: 1 1 190px; }
+.continue-meta { overflow-wrap: anywhere; }
 .pin { font-size: .8em; margin-right: 4px; }
 </style>
