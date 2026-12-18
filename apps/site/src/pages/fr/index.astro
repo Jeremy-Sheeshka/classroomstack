@@ -1,0 +1,37 @@
+---
+// The home page in French, for French-speaking teachers in Canada: the same sections as the English page
+// (src/pages/index.astro), with the words from src/i18n.js and links that open the app in French (?lang=fr-CA).
+// The rest of the site is in English; the app itself is in both languages.
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Hero from '../../components/Hero.astro';
+import Intro from '../../components/Intro.astro';
+import Steps from '../../components/Steps.astro';
+import Features from '../../components/Features.astro';
+import Facts from '../../components/Facts.astro';
+import CTA from '../../components/CTA.astro';
+import Footer from '../../components/Footer.astro';
+import { FR } from '../../i18n.js';
+
+const lang = FR;
+---
+
+<Layout
+  lang={lang}
+  translated
+  title="Classroom Stack · Un écran de classe gratuit pour enseigner"
+  description="Placez des outils de classe à côté de vos documents et de vos vidéos. Enregistrez vos écrans en leçon, présentez-la au tableau et réutilisez-la, gratuitement."
+>
+  <div class="page-clip">
+    <Nav lang={lang} />
+    <main id="main-content">
+      <Hero lang={lang} />
+      <Intro lang={lang} />
+      <Steps lang={lang} />
+      <Features lang={lang} />
+      <Facts lang={lang} />
+      <CTA lang={lang} />
+    </main>
+    <Footer lang={lang} />
+  </div>
+</Layout>

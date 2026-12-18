@@ -2,7 +2,7 @@
 // The marketing site's claims audit and link check (M02, M05, M10, M11): node scripts/check-site.mjs
 // Builds apps/site, then checks the built pages:
 // - every internal link, image and script resolves, and no link is a dead "#";
-// - every page has one h1, a title, a description, a canonical address, a social image and en-CA;
+// - every page has one h1, a title, a description, a canonical address, a social image and en-CA (fr-CA under /fr/);
 // - every image has alt text;
 // - tool counts agree with the catalog and the named tools exist;
 // - the product is free and open source, and sign-in appears only for a server with accounts;
@@ -38,14 +38,14 @@ function exists(path) {
 
 // Check the public directory and every direct-launch link against the reviewed catalogue.
 const directory = readFileSync(join(DIST, 'tools/index.html'), 'utf8');
-const ideas = readFileSync(join(DIST, 'compare/index.html'), 'utf8');
+const ideas = readFileSync(join(DIST, 'lesson-ideas/index.html'), 'utf8');
 for (const tool of tools) {
   const url = `/tools/${tool.type}/`;
   if (!exists(url)) {
     fail('tools', `missing ${tool.name}`);
     continue;
   }
-  if (!ideas.includes(`href="${url}"`)) fail('compare', `missing idea for ${tool.name}`);
+  if (!ideas.includes(`href="${url}"`)) fail('lesson-ideas', `missing idea for ${tool.name}`);
   const detail = readFileSync(join(DIST, url, 'index.html'), 'utf8');
   if (!detail.includes(`?add=${tool.type}"`)) fail(url, 'missing new stack link');
   if (!onStack.has(tool.type) && !detail.includes(`?solo=${tool.type}"`)) fail(url, 'missing standalone link');
@@ -85,7 +85,8 @@ for (const file of pages) {
   // Page basics.
   const h1s = (html.match(/<h1\b/g) || []).length;
   if (h1s !== 1) fail(page, `${h1s} h1 headings (one, please)`);
-  if (!/<html lang="en-CA"/.test(html)) fail(page, 'not marked lang="en-CA"');
+  const lang = page.startsWith('/fr/') ? 'fr-CA' : 'en-CA'; // the French home page (src/i18n.js)
+  if (!html.includes(`<html lang="${lang}"`)) fail(page, `not marked lang="${lang}"`);
   if (!/<title>[^<]{5,}<\/title>/.test(html)) fail(page, 'no title');
   const desc = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
   if (desc.length < 50 || desc.length > 170) fail(page, `the description is ${desc.length} characters (50–170)`);
@@ -102,6 +103,7 @@ for (const file of pages) {
   const signIn = /href="[^"]*\?signin"/.test(html);
   if (HOSTED_ACCOUNTS !== signIn) fail(page, HOSTED_ACCOUNTS ? 'missing the configured sign-in link' : 'a sign-in link to a static installation');
   if (/\b(get Pro|Stripe|subscription|school plans?|pricing)\b/i.test(words)) fail(page, 'commercial copy on the open-source site');
+  for (const [, n] of words.matchAll(/\b(\d{2,3}) outils\b/gi)) if (Number(n) !== tools.length) fail(page, `says "${n} outils", but there are ${tools.length} stable tools`);
   for (const [, n, kind] of words.matchAll(/\b(\d{2,3})\+? (widgets|tools)\b/gi)) {
     if (Number(n) !== tools.length) fail(page, `says "${n} ${kind}", but there are ${tools.length} stable tools`);
   }

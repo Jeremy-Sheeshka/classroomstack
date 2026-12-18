@@ -1,5 +1,9 @@
 ---
 import { BUILD_STACK, TOOL_TINT, tools, toolIcon } from '../site.js';
+import { EN, inLang, tr } from '../i18n.js';
+
+const { lang = EN } = Astro.props;
+const t = (english) => tr(lang, english);
 // Galaxy orbit CTA, autogram-style: four rings of the app's own tool icons spin clockwise around "Try a sample lesson" and its button (dead centre). The icons come from the tool catalogue, so the ring always
 // matches what the app offers. The three rings you can make out show 24 different tools (6, 8 and 10, as many as fit
 // without touching at small window sizes: a shuffled mix); the far one, blurred, shows a dozen more. The icons are spaced evenly round each ring, so none sits on another, with a little
@@ -70,9 +74,9 @@ const far   = ring(12, 'far',    34, 2, 24);
   </div>
 
   <div class="orbit-center">
-    <h3 class="orbit-title">Try a sample lesson</h3>
-    <a class="btn btn-primary orbit-start" href={BUILD_STACK.href} data-od-id="cta-galaxy">{BUILD_STACK.label}</a>
-    <p class="orbit-note">Choose one of six starters or make your own.</p>
+    <h3 class="orbit-title">{t('Try a sample lesson')}</h3>
+    <a class="btn btn-primary orbit-start" href={inLang(BUILD_STACK.href, lang)} data-od-id="cta-galaxy">{t(BUILD_STACK.label)}</a>
+    <p class="orbit-note">{t('Choose one of six starters or make your own.')}</p>
   </div>
 
   <div class="orbit-fade-left" aria-hidden="true"></div>

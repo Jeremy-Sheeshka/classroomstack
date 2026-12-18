@@ -3,24 +3,28 @@
 // npm run shots -- site-tools), in whole rows of four, three or two. Each opens that tool. Every tool, and what
 // each one does, is on the Tools page.
 import { tools, FEATURED, toolPicture, openTool } from '../site.js';
+import { EN, inLang, tr } from '../i18n.js';
+
+const { lang = EN } = Astro.props;
+const t = (english) => tr(lang, english);
 ---
 <section class="meet-stack" id="features" data-od-id="meet-the-stack">
   <div class="container">
     <div class="section-label reveal">
-      <h2>Try a tool</h2>
-      <p class="lede">Tap to open one now. Save your favourites in My stacks.</p>
+      <h2>{t('Try a tool')}</h2>
+      <p class="lede">{t('Tap to open one now. Save your favourites in My stacks.')}</p>
     </div>
     <ul class="tool-pictures">
       {FEATURED.map((tool) => (
         <li>
-          <a href={openTool(tool)}>
+          <a href={inLang(openTool(tool), lang)}>
             <img src={toolPicture(tool)} width="960" height="600" alt="" loading="lazy" decoding="async" />
-            <span class="tool-name">{tool.name}</span>
+            <span class="tool-name">{t(tool.name)}</span>
           </a>
         </li>
       ))}
     </ul>
-    <p class="see-all"><a href="/tools/" class="btn btn-secondary">See all {tools.length} tools</a></p>
+    <p class="see-all"><a href="/tools/" class="btn btn-secondary">{t('See all {n} tools').replace('{n}', String(tools.length))}</a></p>
   </div>
 </section>
 

@@ -9,6 +9,13 @@ export const prefsReady = ref(false);
 
 async function load() {
   try { Object.assign(prefs, (await repo.settings.get()).prefs); } catch (e) { console.error('[classroomstack] settings', e); }
+  // The French home page (classroomstack.com/fr/) links here with ?lang=fr-CA: open in French and keep it,
+  // as a tool opened on its own already does (SoloApp). The teacher can change it back in Settings.
+  const asked = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('lang');
+  if ((asked === 'fr-CA' || asked === 'en-CA') && asked !== prefs.locale) {
+    prefs.locale = asked;
+    try { await repo.settings.update({ prefs: { locale: asked } }); } catch (e) { console.error('[classroomstack] settings', e); }
+  }
   await setLocale(prefs.locale);
   prefsReady.value = true;
 }

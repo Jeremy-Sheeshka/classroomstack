@@ -73,3 +73,18 @@ export const toolCopy = {
   link: ['Jump to another screen or open a website.', 'Add a button on the last screen that takes the class back to the opening question.'],
   sticker: ['Place a sticker on your lesson screen.', 'Put a sticker beside the first task on a handout so everyone knows where to start.'],
 };
+
+// A few more lines for the tools teachers search for most, shown on their own pages under "In a lesson".
+// Each says what the tool does today, in the app's own words; check the tool before changing one.
+export const toolGuide = {
+  timer: 'Type a time such as 5 or 2:30, or add and take away a minute, then start it. Pause it when the class needs a moment and carry on where it stopped. A chime sounds when the time is up, so you can keep teaching instead of watching the clock.',
+  'name-picker': 'Add your class once and the name picker and the group maker both use the list. Spin a wheel or turn over cards to choose who answers next. No one is picked twice until everyone has had a turn.',
+  'random-number': 'Set the range, such as 1 to 100, and turn on No repeats. Every number called stays on the screen, and the tool counts how many are left, so it works as a bingo caller. A smaller range picks a page, a question or a group.',
+  'teaching-clock': 'Drag the hands and the time updates as you go. Show it as digital time or in words, switch to 24-hour time, ask for a random time or hide the time so students read the clock themselves. For elapsed time, set the minute hand to move by 1, 5 or 15 minutes.',
+  'base-ten': 'Drag thousands, hundreds, tens and ones onto the place value mat to build a number. Trade ten of a kind for one of the next, or double-tap a block to break it into ten. Switch to decimals for tenths and hundredths, and hide the total to ask “What number is this?”',
+  'fraction-strips': 'Shade pieces of the strips to compare fractions side by side. Label the pieces as fractions, decimals or percents, or hide the labels so students reason from the picture. Shade 2/3 and 3/4 to see which is greater.',
+  'number-line': 'Choose whole numbers, fractions or decimals and the part of the line to show. Draw jumps to model adding, subtracting or counting on, and undo a jump to try again. Hide the labels when you want students to name the marks.',
+  'hundreds-chart': 'Colour numbers to show a pattern, cover them to ask what is hidden, or use Count by to skip-count. The chart runs 1–100, 0–99 or 1–120, and the hundredths grid shows the shaded squares as a decimal.',
+  money: 'Drag Canadian coins and bills, from nickels to $100 bills, onto the mat and count them, or hide the total and ask how much is there. In Make change, set a price and what was paid, then build the change: the tool checks it and can show the fewest pieces. Cash totals round to the nearest 5¢, as they do in Canadian stores.',
+  'canada-map': 'Tap a province or territory to see its name and capital. In Quiz, students find each place or name the province or territory with a given capital, and the map keeps the score. In Colour, shade the places the class has visited or is learning about.',
+};

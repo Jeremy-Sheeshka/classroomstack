@@ -1,18 +1,36 @@
 ---
+import { EN, HOME, tr } from '../i18n.js';
+
 interface Props {
   title?: string;
   description?: string;
+  /** schema.org nodes for this page (structured data for search engines), written as one JSON-LD @graph. */
+  jsonLd?: Record<string, unknown>[];
+  /** The page's language: en-CA, or fr-CA for the French home page (src/i18n.js). */
+  lang?: string;
+  /** Set on the two home pages, which are the same page in English and French: hreflang links to both. */
+  translated?: boolean;
 }
 
 const {
   title = 'Classroom Stack · A free classroom screen for teachers',
   description = 'Put classroom tools beside your own handouts and videos. Save the screens as a lesson, present it on your smartboard and teach it again for free.',
+  jsonLd = [],
+  lang = EN,
+  translated = false,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const alternates = translated
+  ? [...Object.entries(HOME), ['x-default', HOME[EN]]].map(([hreflang, path]) => ({ hreflang, href: new URL(path, Astro.site).href }))
+  : [];
 const image = new URL('/og.png', Astro.site).href;
+// "<" is escaped so no name or description can end the script early. It's data, not a script, so the CSP doesn't apply.
+const structuredData = jsonLd.length
+  ? JSON.stringify({ '@context': 'https://schema.org', '@graph': jsonLd }).replace(/</g, '\\u003c')
+  : '';
 ---
 <!DOCTYPE html>
-<html lang="en-CA">
+<html lang={lang}>
 <head>
   <meta charset="UTF-8">
   <script is:inline>document.documentElement.classList.add('js')</script>
@@ -20,20 +38,25 @@ const image = new URL('/og.png', Astro.site).href;
   <title>{title}</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta name="description" content={description}>
+  <meta name="robots" content="max-image-preview:large">
   <link rel="canonical" href={canonical}>
+  {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href}>)}
   <link rel="sitemap" href="/sitemap.xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Classroom Stack">
+  <meta property="og:locale" content={lang.replace('-', '_')}>
   <meta property="og:title" content={title}>
   <meta property="og:description" content={description}>
   <meta property="og:url" content={canonical}>
   <meta property="og:image" content={image}>
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content={tr(lang, 'Classroom Stack. Plan. Stack. Teach. The classroom screen your lessons run on, free in your browser.')}>
   <meta name="twitter:card" content="summary_large_image">
+  {structuredData && <script is:inline type="application/ld+json" set:html={structuredData} />}
 </head>
 <body>
-  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <a href="#main-content" class="skip-link">{tr(lang, 'Skip to main content')}</a>
   <slot />
   <script>
     (function () {

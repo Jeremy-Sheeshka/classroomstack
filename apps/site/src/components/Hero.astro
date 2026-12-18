@@ -7,6 +7,10 @@
 // The styles live in global.css (.hero-*), as they did in 1.0.
 
 import { OPEN_TOOLS, tools, toolIcon, fileIcon } from '../site.js';
+import { EN, inLang, tr } from '../i18n.js';
+
+const { lang = EN } = Astro.props;
+const t = (english, context) => tr(lang, english, context);
 
 const tool = Object.fromEntries(tools.map((t) => [t.type, t]));
 // A tile or logo shows a tool's own icon, or the app's icon for a kind of file.
@@ -62,16 +66,16 @@ const motion = (it) => '--hero-item-delay:' + it.delay + 's;--hero-item-from-x:'
             {it.kind === 'snip' && (
               <div class="hero-snip">
                 <span class="hero-snip-logo" style={'background:' + LOGO[it.lg]}><Fragment set:html={glyph(it, 20)} /></span>
-                <span class="hero-snip-text"><span class="hero-snip-label">{it.label}</span></span>
+                <span class="hero-snip-text"><span class="hero-snip-label">{t(it.label)}</span></span>
               </div>
             )}
             {it.kind === 'article' && (
               <div class="hero-article">
-                <div class="hero-article-top"><span class="hero-article-logo" style={'background:' + LOGO[it.lg]}></span><span class="hero-article-title">{it.title}</span></div>
-                <div class="hero-article-meta">{it.meta}</div>
+                <div class="hero-article-top"><span class="hero-article-logo" style={'background:' + LOGO[it.lg]}></span><span class="hero-article-title">{t(it.title)}</span></div>
+                <div class="hero-article-meta">{t(it.meta)}</div>
               </div>
             )}
-            {it.kind === 'stat' && <div class="hero-stat"><div class="hero-stat-label">{it.label}</div><div class="hero-stat-num">{it.num}<span class="hero-stat-pill">{it.pct}</span></div></div>}
+            {it.kind === 'stat' && <div class="hero-stat"><div class="hero-stat-label">{t(it.label)}</div><div class="hero-stat-num">{it.num}<span class="hero-stat-pill">{t(it.pct, it.label)}</span></div></div>}
           </div>
         </div>
       ))}
@@ -82,10 +86,10 @@ const motion = (it) => '--hero-item-delay:' + it.delay + 's;--hero-item-from-x:'
             {it.kind === 'snip' && (
               <div class="hero-snip hero-snip--sm">
                 <span class="hero-snip-logo" style={'background:' + LOGO[it.lg]}><Fragment set:html={glyph(it, 14)} /></span>
-                <span class="hero-snip-text"><span class="hero-snip-label">{it.label}</span></span>
+                <span class="hero-snip-text"><span class="hero-snip-label">{t(it.label)}</span></span>
               </div>
             )}
-            {it.kind === 'stat' && <div class="hero-stat"><div class="hero-stat-label">{it.label}</div><div class="hero-stat-num">{it.num}<span class="hero-stat-pill">{it.pct}</span></div></div>}
+            {it.kind === 'stat' && <div class="hero-stat"><div class="hero-stat-label">{t(it.label)}</div><div class="hero-stat-num">{it.num}<span class="hero-stat-pill">{t(it.pct, it.label)}</span></div></div>}
           </div>
         </div>
       ))}
@@ -95,13 +99,13 @@ const motion = (it) => '--hero-item-delay:' + it.delay + 's;--hero-item-from-x:'
   <div class="hero-center-content">
     <h1 class="hero-title">Classroom Stack</h1>
     <p class="hero-tagline">
-      <span class="tag-word tag-word--blue">Plan.</span>
-      <span class="tag-word tag-word--red">Stack.</span>
-      <span class="tag-word tag-word--yellow">Teach.</span>
+      <span class="tag-word tag-word--blue">{t('Plan.')}</span>
+      <span class="tag-word tag-word--red">{t('Stack.')}</span>
+      <span class="tag-word tag-word--yellow">{t('Teach.')}</span>
     </p>
-    <p class="hero-sub">The classroom screen your lessons run on. Free in your browser, with nothing to install.</p>
+    <p class="hero-sub">{t('The classroom screen your lessons run on. Free in your browser, with nothing to install.')}</p>
     <div class="hero-ctas">
-      <a href={OPEN_TOOLS.href} class="btn btn-primary" data-od-id="cta-open-tools">{OPEN_TOOLS.label}</a>
+      <a href={inLang(OPEN_TOOLS.href, lang)} class="btn btn-primary" data-od-id="cta-open-tools">{t(OPEN_TOOLS.label)}</a>
     </div>
   </div>
 </section>

@@ -1,11 +1,14 @@
 ---
 import { OPEN_STACKS, SIGN_IN, HOSTED_ACCOUNTS } from '../site.js';
-const { active = '' } = Astro.props;
-const links = [['/tools/', 'Tools', 'tools'], ['/compare/', 'Lesson ideas', 'ideas'], ['/privacy/', 'Privacy', 'privacy'], ['/self-host/', 'Self-host', 'self-host']];
+import { EN, HOME, inLang, tr } from '../i18n.js';
+const { active = '', lang = EN } = Astro.props;
+const links = [['/tools/', 'Tools', 'tools'], ['/lesson-ideas/', 'Lesson ideas', 'ideas'], ['/privacy/', 'Privacy', 'privacy'], ['/self-host/', 'Self-host', 'self-host']];
+const t = (english) => tr(lang, english);
+const openStacks = inLang(OPEN_STACKS.href, lang);
 ---
 <header class="site-nav" data-od-id="nav">
   <div class="container nav-inner" id="navInner">
-    <a href="/" class="brand" id="brandMark" data-od-id="nav-brand" aria-label="Classroom Stack home">
+    <a href={HOME[lang]} class="brand" id="brandMark" data-od-id="nav-brand" aria-label={t('Classroom Stack home')}>
       <svg class="brand-mark" viewBox="0 0 200 200" aria-hidden="true">
         <g class="bm-card bm-c1"><rect x="-59" y="-42" width="118" height="84" rx="20" fill="var(--brand-red)"/></g>
         <g class="bm-card bm-c2"><rect x="-59" y="-42" width="118" height="84" rx="20" fill="var(--brand-yellow)"/></g>
@@ -17,16 +20,16 @@ const links = [['/tools/', 'Tools', 'tools'], ['/compare/', 'Lesson ideas', 'ide
       </svg>
       Classroom Stack
     </a>
-    <nav class="nav-links" id="primaryNav" aria-label="Primary">
-      <a href={OPEN_STACKS.href} class="nav-links-board">{OPEN_STACKS.label}</a>
-      {links.map(([href, label, id]) => <a href={href} class={active === id ? 'active' : undefined} aria-current={active === id ? 'page' : undefined}>{label}</a>)}
-      {HOSTED_ACCOUNTS && <a href={SIGN_IN} class="nav-links-signin">Sign in</a>}
+    <nav class="nav-links" id="primaryNav" aria-label={t('Primary')}>
+      <a href={openStacks} class="nav-links-board">{t(OPEN_STACKS.label)}</a>
+      {links.map(([href, label, id]) => <a href={href} class={active === id ? 'active' : undefined} aria-current={active === id ? 'page' : undefined}>{t(label)}</a>)}
+      {HOSTED_ACCOUNTS && <a href={SIGN_IN} class="nav-links-signin">{t('Sign in')}</a>}
     </nav>
     <div class="nav-actions">
-      {HOSTED_ACCOUNTS && <a href={SIGN_IN} class="nav-signin">Sign in</a>}
-      <a href={OPEN_STACKS.href} class="nav-cta" data-od-id="nav-cta">{OPEN_STACKS.label}</a>
+      {HOSTED_ACCOUNTS && <a href={SIGN_IN} class="nav-signin">{t('Sign in')}</a>}
+      <a href={openStacks} class="nav-cta" data-od-id="nav-cta">{t(OPEN_STACKS.label)}</a>
     </div>
-    <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="primaryNav">
+    <button class="nav-toggle" id="navToggle" aria-label={t('Menu')} aria-expanded="false" aria-controls="primaryNav">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
   </div>
@@ -69,7 +72,7 @@ const links = [['/tools/', 'Tools', 'tools'], ['/compare/', 'Lesson ideas', 'ide
 
 <script>
   const brandMark = document.getElementById('brandMark');
-  if (brandMark && location.pathname === '/') {
+  if (brandMark && (location.pathname === '/' || location.pathname === '/fr/')) {
     brandMark.addEventListener('click', (e) => {
       e.preventDefault();
       brandMark.classList.remove('is-spring');

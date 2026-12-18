@@ -4,6 +4,10 @@
 // science clip is the lesson from the owner's ETEC 534 presentation, credited under the clips).
 // A clip plays only while it's on screen, muted, and goes on to the next one at its end, unless the visitor
 // chose one (it plays again) or paused it. With reduced motion they wait for a press. Styles: global.css (.demo-*).
+import { EN, tr } from '../i18n.js';
+
+const { lang = EN } = Astro.props;
+const t = (english) => tr(lang, english);
 const DEMOS = [
   { id: 'science', title: 'Science', text: 'Write on a worksheet as the video plays.', alt: 'A teacher writes Gas and Solid on a worksheet beside Bill Nye’s video on heat.' },
   { id: 'words', title: 'Word hunt', text: 'Swipe across letters to beat the class record.', alt: 'Words appear beside the letter grid as students swipe. The timer ends with a new class best.' },
@@ -14,27 +18,27 @@ const DEMOS = [
 <section class="intro" data-od-id="intro">
   <div class="container">
     <p class="intro-copy">
-      Put a video beside your worksheet. On the next screen, give the class a question and a timer.
-      Save the whole lesson as a <b>stack</b>.
+      {t('Put a video beside your worksheet. On the next screen, give the class a question and a timer.')}{' '}
+      {t('Save the whole lesson as a')} <b>{t('stack')}</b>.
     </p>
     <div class="demo" id="demo">
       <div class="demo-frame">
         {DEMOS.map((d, i) => (
-          <video class={i === 0 ? 'on' : undefined} src={`/demos/${d.id}.mp4`} poster={`/demos/${d.id}.webp`} width="1280" height="720" muted playsinline preload="none" aria-label={d.alt}></video>
+          <video class={i === 0 ? 'on' : undefined} src={`/demos/${d.id}.mp4`} poster={`/demos/${d.id}.webp`} width="1280" height="720" muted playsinline preload="none" aria-label={t(d.alt)}></video>
         ))}
-        <button class="demo-toggle" type="button" aria-label="Play the clip">
+        <button class="demo-toggle" type="button" aria-label={t('Play the clip')} data-play={t('Play the clip')} data-pause={t('Pause the clip')}>
           <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
           <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>
         </button>
       </div>
-      <div class="demo-picks" role="group" aria-label="Choose a clip">
+      <div class="demo-picks" role="group" aria-label={t('Choose a clip')}>
         {DEMOS.map((d, i) => (
           <button class="demo-pick" type="button" aria-pressed={i === 0 ? 'true' : 'false'}>
-            <strong>{d.title}</strong> <span>{d.text}</span>
+            <strong>{t(d.title)}</strong> <span>{t(d.text)}</span>
           </button>
         ))}
       </div>
-      <p class="demo-credit">The science clip shows “Bill Nye The Science Guy on Heat” from Bill Nye’s YouTube channel, beside a worksheet from Super Simple Sheets.</p>
+      <p class="demo-credit">{t('The science clip shows “Bill Nye The Science Guy on Heat” from Bill Nye’s YouTube channel, beside a worksheet from Super Simple Sheets.')}</p>
     </div>
   </div>
 </section>
@@ -61,7 +65,7 @@ const DEMOS = [
   }
   function playing(on) {
     demo.classList.toggle('playing', on);
-    toggle.setAttribute('aria-label', on ? 'Pause the clip' : 'Play the clip');
+    toggle.setAttribute('aria-label', on ? toggle.dataset.pause : toggle.dataset.play);
   }
   clips.forEach((clip, i) => {
     clip.addEventListener('play', () => { if (i === now) playing(true); });

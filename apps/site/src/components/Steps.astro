@@ -1,5 +1,9 @@
 ---
 // How a lesson comes together, in three steps (.agents/product-marketing.md).
+import { EN, tr } from '../i18n.js';
+
+const { lang = EN } = Astro.props;
+const t = (english) => tr(lang, english);
 const steps = [
   ['Build a stack', 'Start with a sample lesson or choose the tools for each screen.'],
   ['Bring it to the board', 'Add your own PDF or show a book with the document camera. Present full screen.'],
@@ -9,11 +13,11 @@ const steps = [
 <section class="steps-section" id="how-it-works">
   <div class="container">
     <div class="section-label reveal">
-      <h2>How a lesson comes together</h2>
+      <h2>{t('How a lesson comes together')}</h2>
     </div>
     <ol class="steps">
       {steps.map(([title, text], i) => (
-        <li class="reveal"><span class="n" aria-hidden="true">{i + 1}</span><h3>{title}</h3><p>{text}</p></li>
+        <li class="reveal"><span class="n" aria-hidden="true">{i + 1}</span><h3>{t(title)}</h3><p>{t(text)}</p></li>
       ))}
     </ol>
   </div>

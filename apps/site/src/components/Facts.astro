@@ -1,5 +1,9 @@
 ---
 // The short answers to what a teacher asks before trying something new.
+import { EN, tr } from '../i18n.js';
+
+const { lang = EN } = Astro.props;
+const t = (english) => tr(lang, english);
 const facts = [
   ['Free to use', 'Teach a whole lesson without an account.'],
   ['Saved in your browser', 'Download a backup before clearing your browser data.'],
@@ -7,10 +11,10 @@ const facts = [
   ['Open source', 'Schools can run their own server to sync and share lessons.'],
 ];
 ---
-<section class="facts" aria-label="Good to know">
+<section class="facts" aria-label={t('Good to know')}>
   <div class="container">
     <dl>
-      {facts.map(([title, text]) => <div><dt>{title}</dt><dd>{text}</dd></div>)}
+      {facts.map(([title, text]) => <div><dt>{t(title)}</dt><dd>{t(text)}</dd></div>)}
     </dl>
   </div>
 </section>

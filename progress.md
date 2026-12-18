@@ -2,6 +2,38 @@
 
 This is the single source of truth for building Classroom Stack to launch. It's written so a brand-new session can pick up from here: read **Resume here**, then follow **The loop**.
 
+## Current work · 17 December 2026
+
+**An SEO pass on the site (asked for by the owner, 17 December).** Mostly `apps/site`; the app gained one change (`?lang=`, below), and `check-site`, `lighthouse-site` and `docs/build-a-tool.md` follow the moved page. The app's uncommitted teaching clock work from 13 December (`TeachingClockWidget.vue`, the two `widgets.js` locales, `e2e/toolbox.spec.mjs`) was left as it was.
+- **Structured data (JSON-LD), new:** `Layout.astro` takes a `jsonLd` list and writes it as one `@graph`.
+  - The home page has `WebSite` and `WebApplication` nodes. They say: free (CA$0), in a browser, English and French, AGPL, for teachers. There are no ratings or reviews, because none exist yet (O13).
+  - Every tool page has a `BreadcrumbList` (Classroom Stack › Classroom tools › the tool).
+- **Titles:**
+  - Tool pages read "Teaching clock · Free online classroom tool · Classroom Stack". Six use the everyday name of the thing: Random number generator, Random name picker, Group maker, Station rotation timer, Dice roller and Map of Canada quiz.
+  - The tools page is "Free online classroom tools".
+  - Headings on the pages are unchanged.
+- **Head tags:** `robots: max-image-preview:large`, `og:locale en_CA` and alt text for the share image.
+- **Then, asked for by the owner the same day:**
+  - **"What it does" on the ten most-searched tool pages:** timer, name picker, random number, teaching clock, base-ten blocks, fraction strips, number line, hundreds chart, Canadian money and the map of Canada.
+    - Each is two or three sentences (`toolGuide` in `apps/site/src/toolCopy.js`), written only from what the tool shows today.
+    - The source was the committed `locales/en-CA/widgets.js`, not the uncommitted teaching clock change.
+  - **Lesson ideas moved to `/lesson-ideas/`**, to match its title.
+    - `/compare/` answers with a 301 (`apps/site/public/_redirects`).
+    - Updated to match: the nav, the footer, `check-site`, `lighthouse-site` and `docs/build-a-tool.md`.
+  - **A French home page at `/fr/`**, the same sections as the English one.
+    - The words live in `apps/site/src/i18n.js`. Components show their English with `tr(lang, english)`, and tool names come from the app's `fr-CA/phrases.js`. A French page with an English string that has no French fails the build.
+    - Both home pages carry hreflang links (en-CA, fr-CA, x-default). The footer has Français / English.
+    - Its links open the app with `?lang=fr-CA`.
+    - `check-site` expects `lang="fr-CA"` under `/fr/` and checks "N outils" against the catalogue.
+    - The English pages are unchanged apart from the footer link and the home page's hreflang tags (compared page by page with the build before).
+  - **The app reads `?lang=fr-CA` / `?lang=en-CA` on any address** (`apps/web/src/data/prefs.js`), as solo mode already did, and keeps the choice in Settings.
+    - Checked in a browser on the dev server with a fresh profile: French from `?tools&lang=fr-CA`, still French on the next visit, English again with `?lang=en-CA`, and no page errors.
+- **Checks:** `check-site` PASS (72 pages) and `verify:quick` green. The full Playwright suite wasn't run. **Not deployed:** production waits for the owner's go (rule 8).
+- **Left for the owner:**
+  - O20 and O21 below.
+  - The French on `/fr/` is a first draft, like the app's before O15: have a French-speaking colleague read it, along with `french-review.csv`.
+  - The rest of the site (tool pages, lesson ideas, about) is English only. French tool pages could follow, from the same `i18n.js` and phrases.
+
 ## Current work · 9 December 2026
 
 **W11 (the owner's list of 9 December)** is in the table further down. Done: the 23-tool set (the number grid in; Work symbols, Noise meter, Webcam and Hot potato out at the owner's request), the pen, video and websites in stacks, drop and paste, the new dock, Word guess, Grow a tree in 3D with Water the tree, the letter grid's rounds and class best, and the site (no Prince Rupert line, hero, three recorded demos). Next:
@@ -342,6 +374,8 @@ Rewritten 7 December 2026 for the four reviewed tools (the earlier set timed too
 | O17 | Hosting backups: a storage bucket in Canada and an rclone remote for it on the server; `scripts/backup-offsite.sh` (nightly) and `scripts/restore-drill.sh` (monthly) do the rest and keep the privacy policy's 30 days (runbook: Backups; `scripts/check-site.mjs` lists every promise the site makes that depends on you) | launch | TODO |
 | O18 | Turn off Bot Fight Mode: Cloudflare dashboard → classroomstack.com → Security → Settings → Bot traffic → Bot fight mode. Its bot check is added to every page; the app's Content-Security-Policy blocks it (an error on each page load), and on the site it leaves a `cf_clearance` cookie | no errors in the browser; the deploy's live check | DONE (owner, 2026-12-08), but the bot check stayed: see O19 |
 | O19 | Deploy again: `node scripts/deploy-production.mjs --production --confirm=classroomstack.com`. The pages are now marked no-transform, which keeps Cloudflare's bot check out of them whatever the dashboard says; the deploy's live check confirms it. If it still finds the bot check, turn off JavaScript detections in the same Bot traffic settings | no errors in the browser | DONE (2026-12-08): deployed by the owner (`0d142e0`) and then by Claude (`aa426f8`, `4b15e30`); the bot check is gone |
+| O20 | Make www.classroomstack.com work: it has no DNS record, so typing "www" fails. In Cloudflare → classroomstack.com → DNS, add a proxied `CNAME www → classroomstack.com`, then Rules → Redirect Rules: `www.classroomstack.com/*` → `https://classroomstack.com/${1}`, 301, keep the query string | people who type www; one address for search engines | TODO (found 2026-12-17) |
+| O21 | Tell the search engines about the site: Google Search Console (a Domain property, verified with a DNS TXT record in Cloudflare) and Bing Webmaster Tools (it can import from Search Console; Bing also feeds ChatGPT and Copilot search). Submit `https://classroomstack.com/sitemap.xml` in both | being found in search | TODO (2026-12-17) |
 
 
 ### The launch path, in order

@@ -4,7 +4,7 @@
 // list of every tool.
 import Page from '../../layouts/Page.astro';
 import { TEACHING_GROUPS } from '@classroomstack/catalog';
-import { toolCopy } from '../../toolCopy.js';
+import { toolCopy, toolGuide } from '../../toolCopy.js';
 import { APP, tools, toolIcon, toolPicture, openTool, opensOnStack } from '../../site.js';
 
 export function getStaticPaths() {
@@ -15,10 +15,30 @@ const category = TEACHING_GROUPS.find((g) => g.types.includes(tool.type));
 const others = category.tools.filter((t) => t.type !== tool.type).slice(0, 4);
 const picture = toolPicture(tool);
 const [purpose, idea] = toolCopy[tool.type];
+const guide = toolGuide[tool.type];
 const description = `${tool.name} for your classroom board. ${purpose} Free in your browser.`;
+
+// The page title carries the words teachers search with ("free", "online", "classroom"), and for a few
+// tools the everyday name of the thing. The heading on the page stays the tool's own name.
+const SEARCH_NAME = {
+  'random-number': 'Random number generator',
+  'name-picker': 'Random name picker',
+  'group-maker': 'Group maker',
+  stations: 'Station rotation timer',
+  dice: 'Dice roller',
+  'canada-map': 'Map of Canada quiz',
+};
+const title = `${SEARCH_NAME[tool.type] ?? tool.name} · Free online classroom tool`;
+
+// Breadcrumbs for search results: Classroom Stack › Classroom tools › this tool.
+const crumb = (position, name, path) => ({ '@type': 'ListItem', position, name, item: new URL(path, Astro.site).href });
+const jsonLd = [{
+  '@type': 'BreadcrumbList',
+  itemListElement: [crumb(1, 'Classroom Stack', '/'), crumb(2, 'Classroom tools', '/tools/'), crumb(3, tool.name, `/tools/${tool.type}/`)],
+}];
 ---
-<Page title={tool.name} active="tools" heading={tool.name} lede={purpose}
-  description={description}>
+<Page title={title} active="tools" heading={tool.name} lede={purpose}
+  description={description} jsonLd={jsonLd}>
   <div class="tool-page container">
     <p class="tool-actions">
       {opensOnStack(tool)
@@ -26,6 +46,12 @@ const description = `${tool.name} for your classroom board. ${purpose} Free in y
         : <><a class="btn btn-primary" href={openTool(tool)}>Open tool</a><a class="btn btn-secondary" href={`${APP}?add=${tool.type}`}>Start a new stack</a></>}
     </p>
     <img class="tool-picture" src={picture} alt={`${tool.name} in Classroom Stack`} width="960" height="600" />
+    {guide && (
+      <section class="tool-idea">
+        <h2>What it does</h2>
+        <p>{guide}</p>
+      </section>
+    )}
     <section class="tool-idea">
       <h2>Try it in class</h2>
       <p>{idea}</p>

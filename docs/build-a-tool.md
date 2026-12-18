@@ -75,7 +75,7 @@ A tool in the catalogue can be added to old boards and backups, but teachers onl
 1. Add its `type` to a group.
 2. Give it a one-line description for the home page (`toolbox` in `apps/web/src/locales/en-CA.js` and `fr-CA/app.js`).
 3. Take its picture for the home page and the site: `TOOLS=coin-flip npm run shots -- site-tools`.
-4. Give it a classroom example on the site's "Which tool would you reach for?" page (`apps/site/src/pages/compare/index.astro`).
+4. Give it a classroom example on the site's "Which tool would you reach for?" page (`apps/site/src/pages/lesson-ideas/index.astro`).
 
 ## 6. Test it
 

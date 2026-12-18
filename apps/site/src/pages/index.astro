@@ -8,9 +8,40 @@ import Features from '../components/Features.astro';
 import Facts from '../components/Facts.astro';
 import CTA from '../components/CTA.astro';
 import Footer from '../components/Footer.astro';
+import { APP, SOURCE } from '../site.js';
+
+// Structured data: the site, and the free app it describes. Only what the site already says.
+// No ratings or reviews: there are none yet (O13), and they mustn't be made up.
+const home = new URL('/', Astro.site).href;
+const jsonLd = [
+  {
+    '@type': 'WebSite',
+    '@id': `${home}#website`,
+    url: home,
+    name: 'Classroom Stack',
+    inLanguage: 'en-CA',
+  },
+  {
+    '@type': 'WebApplication',
+    '@id': `${home}#app`,
+    name: 'Classroom Stack',
+    url: APP,
+    description: 'Put classroom tools beside your own handouts and videos. Save the screens as a lesson, present it on your smartboard and teach it again for free.',
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'Any (runs in a web browser)',
+    browserRequirements: 'Requires JavaScript.',
+    inLanguage: ['en-CA', 'fr-CA'],
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'CAD' },
+    audience: { '@type': 'EducationalAudience', educationalRole: 'teacher' },
+    license: 'https://www.gnu.org/licenses/agpl-3.0.html',
+    image: new URL('/og.png', Astro.site).href,
+    sameAs: [SOURCE],
+  },
+];
 ---
 
-<Layout>
+<Layout jsonLd={jsonLd} translated>
   <div class="page-clip">
     <Nav />
     <main id="main-content">
