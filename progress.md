@@ -33,9 +33,18 @@ This is the single source of truth for building Classroom Stack to launch. It's 
   - **From a fresh clone of GitHub's main**, not this folder: the teaching clock work from 13 December is still uncommitted here, and the deploy needs a clean main. The clone was deleted afterwards.
   - **A clone has no `.tmp/lighthouse-site.json`,** so `check-budgets` stops until `node scripts/lighthouse-site.mjs` has run there.
   - **The first measurement was 77,** taken while another job had the computer busy (load 13). The budget rightly stopped it, and the remeasure on a quiet computer (load 1.4) passed.
+- **19 December, at the owner's request ("can you do this for me"):**
+  - **O20 done:** www now redirects (see the table).
+  - **Smoother French on `/fr/`** (`885520e`).
+  - **An IndexNow key** (`apps/site/public/02797ea4bd28999436dc9741184ec53d.txt`). After the deploy, the 72 sitemap and old addresses went to IndexNow, which answered 202, so Bing and the other IndexNow engines know the site without an account.
+  - **Deployed** from a fresh clone: CI passed, staging and production both PASS.
+  - **Watch out, the home page's Lighthouse score is unreliable.** On the same build it was 74 on some runs and 95 on others, with the English home page byte-identical to `b092623`. The 74 runs come from the demo clip starting to download (`demos/science.mp4`, 1.1 MB) during the measurement, which puts Largest Contentful Paint at 8.6 s. On a phone-sized screen the clip frame sits right at the 45% IntersectionObserver threshold when the page loads, so font timing decides whether it plays.
+    - A run like that fails `check-budgets` for nothing; measuring again passes.
+    - Real visitors on slow phones can also see that late paint.
+    - Suggested fix: start the clips only after `load` (or after the first scroll), so they never compete with the first paint.
 - **Left for the owner:**
-  - O20 and O21 below.
-  - The French on `/fr/` is a first draft, like the app's before O15: have a French-speaking colleague read it, along with `french-review.csv`.
+  - O21 below.
+  - The French on `/fr/` has had a careful pass (19 December), but a French-speaking colleague's read is still welcome, along with `french-review.csv`.
   - The rest of the site (tool pages, lesson ideas, about) is English only. French tool pages could follow, from the same `i18n.js` and phrases.
 
 ## Current work · 9 December 2026
