@@ -28,7 +28,11 @@ This is the single source of truth for building Classroom Stack to launch. It's 
     - The English pages are unchanged apart from the footer link and the home page's hreflang tags (compared page by page with the build before).
   - **The app reads `?lang=fr-CA` / `?lang=en-CA` on any address** (`apps/web/src/data/prefs.js`), as solo mode already did, and keeps the choice in Settings.
     - Checked in a browser on the dev server with a fresh profile: French from `?tools&lang=fr-CA`, still French on the next visit, English again with `?lang=en-CA`, and no page errors.
-- **Checks:** `check-site` PASS (72 pages) and `verify:quick` green. The full Playwright suite wasn't run. **Not deployed:** production waits for the owner's go (rule 8).
+- **Checks:** `check-site` PASS (72 pages) and `verify:quick` green. CI passed for `b092623` (verify, and e2e: 449 passed, 5 skipped).
+- **Deployed 18 December at the owner's request ("publish it"):** `b092623`, staging then production. Both live checks passed (the site's 71 pages, the free app, the headers, the browser), and Lighthouse's lowest score was performance 95. The live site serves `/fr/`, `/lesson-ideas/` and the 301 from `/compare/`.
+  - **From a fresh clone of GitHub's main**, not this folder: the teaching clock work from 13 December is still uncommitted here, and the deploy needs a clean main. The clone was deleted afterwards.
+  - **A clone has no `.tmp/lighthouse-site.json`,** so `check-budgets` stops until `node scripts/lighthouse-site.mjs` has run there.
+  - **The first measurement was 77,** taken while another job had the computer busy (load 13). The budget rightly stopped it, and the remeasure on a quiet computer (load 1.4) passed.
 - **Left for the owner:**
   - O20 and O21 below.
   - The French on `/fr/` is a first draft, like the app's before O15: have a French-speaking colleague read it, along with `french-review.csv`.
