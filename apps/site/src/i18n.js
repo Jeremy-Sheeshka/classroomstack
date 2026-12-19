@@ -48,22 +48,22 @@ const fr = {
   'Done list': 'Qui a fini',
   // Intro and its clips
   'Put a video beside your worksheet. On the next screen, give the class a question and a timer.':
-    'Placez une vidéo à côté de votre fiche. Sur l’écran suivant, donnez une question et une minuterie à la classe.',
+    'Placez une vidéo à côté de votre fiche. Sur l’écran suivant, posez une question à la classe et lancez une minuterie.',
   'Save the whole lesson as a': 'Enregistrez toute la leçon dans une',
   stack: 'pile',
   Science: 'Sciences',
-  'Write on a worksheet as the video plays.': 'Écrivez sur une fiche pendant que la vidéo joue.',
+  'Write on a worksheet as the video plays.': 'Écrivez sur une fiche pendant la vidéo.',
   'A teacher writes Gas and Solid on a worksheet beside Bill Nye’s video on heat.':
     'On écrit Gas et Solid sur une fiche, à côté de la vidéo de Bill Nye sur la chaleur.',
   'Word hunt': 'Chasse aux mots',
-  'Swipe across letters to beat the class record.': 'Glissez sur les lettres pour battre le record de la classe.',
+  'Swipe across letters to beat the class record.': 'Glissez le doigt sur les lettres pour battre le record de la classe.',
   'Words appear beside the letter grid as students swipe. The timer ends with a new class best.':
-    'Des mots apparaissent à côté de la grille de lettres pendant que les élèves glissent. La minuterie s’arrête sur un nouveau record de classe.',
-  'Map quiz': 'Quiz de carte',
+    'Des mots apparaissent à côté de la grille à mesure que les élèves glissent le doigt sur les lettres. La minuterie s’arrête sur un nouveau record de classe.',
+  'Map quiz': 'Quiz sur la carte',
   'Spin the wheel. Who can find the province?': 'Faites tourner la roue. Qui trouvera la province?',
   'The wheel picks a student to find a province on the map of Canada.':
     'La roue désigne l’élève qui doit trouver une province sur la carte du Canada.',
-  'Each student waters the tree as they finish.': 'Chaque élève arrose l’arbre en finissant son travail.',
+  'Each student waters the tree as they finish.': 'Chaque élève arrose l’arbre quand son travail est terminé.',
   'Rain falls and a new tree grows in front of the class forest.':
     'La pluie tombe et un nouvel arbre pousse devant la forêt de la classe.',
   'Play the clip': 'Lire l’extrait',
@@ -95,7 +95,7 @@ const fr = {
     'Téléchargez une sauvegarde avant d’effacer les données de votre navigateur.',
   'Offline lessons': 'Leçons hors ligne',
   'Open your files before going offline. Websites and streaming need internet.':
-    'Ouvrez vos fichiers avant de vous déconnecter. Les sites Web et la diffusion en continu ont besoin d’Internet.',
+    'Ouvrez vos fichiers avant de passer hors ligne. Les sites Web et la diffusion en continu exigent une connexion Internet.',
   'Open source': 'Code source ouvert',
   'Schools can run their own server to sync and share lessons.':
     'Les écoles peuvent installer leur propre serveur pour synchroniser et partager des leçons.',
@@ -103,7 +103,7 @@ const fr = {
   'Try a sample lesson': 'Essayez une leçon modèle',
   'Choose one of six starters or make your own.': 'Choisissez l’une des six leçons de départ ou créez la vôtre.',
   // Footer
-  Terms: 'Conditions',
+  Terms: 'Conditions d’utilisation',
   Credits: 'Crédits',
   About: 'À propos',
   "What's new": 'Nouveautés',
